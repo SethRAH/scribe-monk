@@ -14,13 +14,33 @@ the shaded gaps between the cords, optional dashed tile lines, and a caption
 with the settings.
 
 1. Choose **mm** or **inches** (defaults: inches, Letter paper).
-2. Set the tile width/height, tiles across/down, and cord thickness.
+2. Size the grid (see below) and set the cord thickness.
 3. Choose the gap shading, outline and tile-line options.
 4. Pick paper size and orientation; optionally scale down to fit if the grid
    is too big for the page.
 5. **Download PDF** (to print) or **Download SVG** (to edit in a vector app).
 
 Your settings are remembered in this browser.
+
+### Sizing the grid
+
+- **Size by: Tile size** — enter the tile width and height and the tiles
+  across and down; the grid size follows.
+- **Size by: Area** — enter the area to fill (width and height) and the tiles
+  across; the tile size follows. With **Keep tiles square** on (the default),
+  tiles down is set to as many square tiles as fit in the area height, and a
+  note shows if the grid is shorter or taller than the area. Turn it off to
+  set tiles down yourself; the tiles then stretch to fill the area exactly.
+- **Fill printable area** sets the area to everything inside the page
+  margins for the chosen paper.
+
+### Cord thickness
+
+- **Scale with tiles** (the default) — set the cord as a percentage of
+  cord + gap: 50% means the cord and the gap between cords are the same
+  width. The cord keeps its look when you resize the tiles.
+- **Fixed thickness** — set the cord in mm or inches; it stays that thick
+  whatever the tile size.
 
 ### Printing: use 100% / "Actual size"
 

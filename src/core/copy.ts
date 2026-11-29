@@ -15,11 +15,11 @@ export const COPY = {
   areaSizePositive: 'Area width and height must be greater than zero.',
   colsRange: 'Tiles across must be a whole number from 1 to 200.',
   cordNegative: 'Cord thickness can’t be negative.',
-  cordRatioRange: 'Cord share must be from 0% to 98%.',
+  cordRatioRange: 'Cord thickness must be from 0% to 98% of cord + gap.',
   cordTooThick: (maxCordMm: number, unit: Unit) =>
     `Cord is too thick for this tile — the gaps vanish at ${fmtU(maxCordMm, unit)}.`,
   cordTooThickArea: (maxCordMm: number, unit: Unit) =>
-    `Cord is too thick for these tiles — the gaps vanish at ${fmtU(maxCordMm, unit)}. Use a thinner cord, a bigger area or fewer tiles.`,
+    `Cord is too thick for these tiles — the gaps vanish at ${fmtU(maxCordMm, unit)}. Use a thinner cord, a larger area or fewer tiles across.`,
 
   // ---- warnings ----
   scaledToFit: (scale: number) =>
@@ -27,15 +27,16 @@ export const COPY = {
   tooBig: (availW: string, availH: string) =>
     `The grid is larger than the printable area (${availW} × ${availH}). Reduce tiles, pick bigger paper, or tick “Scale down to fit”.`,
   tooBigArea: (availW: string, availH: string) =>
-    `The area is larger than the printable area (${availW} × ${availH}). Make the area smaller, pick bigger paper, tick “Scale down to fit”, or use “Fill printable area”.`,
+    `The area is larger than the page’s printable area (${availW} × ${availH}). Make the area smaller, pick bigger paper, tick “Scale down to fit”, or press “Fill printable area”.`,
 
   // ---- stats and live notes ----
   stats: (gw: string, gh: string, orient: string) => `Grid <b>${gw} × ${gh}</b> · page ${orient}`,
   /** Cord ratio = cord ÷ (cord + gap); shown with the live thickness. */
   cordShare: (ratio: number, cordMm: number, unit: Unit) =>
-    `cord ${pct(ratio)}% · gap ${100 - pct(ratio)}% · ${fmtU(cordMm, unit)} thick`,
-  gridHeightVsArea: (gh: string, areaH: string) => `Grid height ${gh} (area height ${areaH})`,
-  tileAspect: (tw: number, th: number) => `Tile aspect 1 : ${+(th / tw).toFixed(3)} (width : height)`,
+    `Cord ${pct(ratio)}% · gap ${100 - pct(ratio)}% (cord ${fmtU(cordMm, unit)} thick)`,
+  gridHeightVsArea: (gh: string, areaH: string) =>
+    `Square tiles make the grid ${gh} tall (area: ${areaH}). To match, change the area height or tiles across, or untick “Keep tiles square”.`,
+  tileAspect: (tw: number, th: number) => `Tile proportions 1 : ${+(th / tw).toFixed(3)} (width : height)`,
 
   // ---- downloads ----
   saved: (name: string) => `Saved ${name}`,
