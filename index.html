@@ -17,9 +17,25 @@
     <fieldset>
       <legend>Units</legend>
       <div class="seg" id="units">
-        <button type="button" data-u="mm" aria-pressed="false">mm</button>
-        <button type="button" data-u="in" aria-pressed="true">inches</button>
+        <button type="button" data-v="mm" aria-pressed="false">mm</button>
+        <button type="button" data-v="in" aria-pressed="true">inches</button>
       </div>
+    </fieldset>
+    <fieldset>
+      <legend>Size by</legend>
+      <div class="seg" id="sizeBy">
+        <button type="button" data-v="tile" aria-pressed="true">Tile size</button>
+        <button type="button" data-v="area" aria-pressed="false">Area</button>
+      </div>
+    </fieldset>
+    <fieldset id="areaBox" hidden>
+      <legend>Area</legend>
+      <div class="row">
+        <label><span>Width</span><input id="areaW" type="number" min="0" step="any"></label>
+        <label><span>Height</span><input id="areaH" type="number" min="0" step="any"></label>
+      </div>
+      <label class="check"><input id="squareLock" type="checkbox" checked> Keep tiles square</label>
+      <button class="btn alt small" id="fillArea" type="button">Fill printable area</button>
     </fieldset>
     <fieldset>
       <legend>Tile size</legend>
@@ -27,6 +43,7 @@
         <label><span>Width</span><input id="tw" type="number" min="1" step="any"></label>
         <label><span>Height</span><input id="th" type="number" min="1" step="any"></label>
       </div>
+      <div class="note" id="tileNote"></div>
     </fieldset>
     <fieldset>
       <legend>Grid</legend>
@@ -34,11 +51,23 @@
         <label><span>Tiles across</span><input id="cols" type="number" min="1" max="200" step="1"></label>
         <label><span>Tiles down</span><input id="rows" type="number" min="1" max="200" step="1"></label>
       </div>
+      <div class="note" id="gridNote"></div>
     </fieldset>
     <fieldset>
       <legend>Cord</legend>
-      <label><span>Thickness (measured across the cord)</span><input id="cord" type="number" min="0" step="any"></label>
-      <input id="cordRange" type="range" min="0" max="100" step="0.5" aria-label="Cord thickness slider">
+      <div class="seg" id="cordMode">
+        <button type="button" data-v="ratio" aria-pressed="true">Proportional</button>
+        <button type="button" data-v="fixed" aria-pressed="false">Fixed thickness</button>
+      </div>
+      <div id="ratioBox">
+        <label><span>Cord share of cord + gap (%)</span><input id="cordPct" type="number" min="0" max="98" step="any"></label>
+        <input id="ratioRange" type="range" min="0" max="98" step="1" aria-label="Cord share slider">
+      </div>
+      <div id="fixedBox" hidden>
+        <label><span>Thickness (measured across the cord)</span><input id="cord" type="number" min="0" step="any"></label>
+        <input id="cordRange" type="range" min="0" max="100" step="0.5" aria-label="Cord thickness slider">
+      </div>
+      <div class="note" id="cordNote"></div>
     </fieldset>
     <fieldset>
       <legend>Appearance</legend>

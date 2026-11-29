@@ -1,5 +1,5 @@
-/** Composes the plait grid + page decorations into the two output formats. */
-import { pageDecorations, plaitCaption } from '../core/decorations.ts';
+/** Composes the plait grid + page decorations into the two output formats. Takes resolved settings (core/sizing.ts). */
+import { pageDecorations, plaitCaption, plaitFilename, type CaptionArea } from '../core/decorations.ts';
 import { scaleTranslate } from '../core/draw.ts';
 import { layout, type Layout } from '../core/page.ts';
 import { gridSize, plaitShapes } from '../core/plait.ts';
@@ -9,6 +9,12 @@ import { svgDocument } from './svg.ts';
 
 /** Stroke allowance around the grid in the SVG view box, mm. */
 const SVG_PAD = 0.25;
+
+/** In area mode the caption and filename name the area as entered. */
+const captionArea = (s: Settings): CaptionArea | undefined => (s.sizeBy === 'area' ? { w: s.areaW, h: s.areaH } : undefined);
+
+/** Download filename for resolved settings. */
+export const downloadName = (s: Settings, ext: string): string => plaitFilename(s, s.unit, ext, captionArea(s));
 
 export function plaitLayout(s: Settings): Layout {
   const { gw, gh } = gridSize(plaitParams(s));
@@ -37,6 +43,6 @@ export function plaitPdf<D extends PdfSink>(s: Settings, create: (opts: PdfDocOp
   const doc = create({ unit: 'mm', format: [L.pw, L.ph].sort((x, y) => x - y), orientation: L.orient });
   const p = plaitParams(s);
   drawPdf(doc, plaitShapes(p, plaitStyle(s)), scaleTranslate(L.scale, L.ox, L.oy));
-  drawPdf(doc, pageDecorations(L, s.unit, plaitCaption(p, s.unit, L.scale)));
+  drawPdf(doc, pageDecorations(L, s.unit, plaitCaption(p, s.unit, L.scale, captionArea(s))));
   return doc;
 }

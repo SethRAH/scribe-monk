@@ -1,0 +1,112 @@
+/**
+ * Sizing: the one place that turns what the user edits (tile size or area,
+ * counts, cord thickness or cord ratio) into the resolved plait parameters.
+ *
+ * `resolveSettings` is pure. Its result has `tw`, `th`, `cols`, `rows` and
+ * `cord` matching the active modes, so layout, validation, caption and
+ * filename all read the same values. It never writes NaN: if an input is
+ * invalid (e.g. mid-typing), the values derived from it are left as they
+ * were and `validateSettings` reports the input.
+ *
+ * Derived values are only rewritten when they really disagree with the
+ * inputs (beyond float noise), so repeated edits and mode switches don't
+ * drift through float round trips.
+ */
+import { printableArea, type Orientation } from './page.ts';
+import { maxCord } from './plait.ts';
+import type { Settings } from './settings.ts';
+
+export const SIZE_BY = ['tile', 'area'] as const;
+export type SizeBy = (typeof SIZE_BY)[number];
+export const CORD_MODES = ['ratio', 'fixed'] as const;
+export type CordMode = (typeof CORD_MODES)[number];
+
+export const MAX_COUNT = 200;
+/** Highest cord ratio (cord ÷ (cord + gap)) the form and validation allow. */
+export const MAX_RATIO = 0.98;
+
+export const isPosNum = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v) && v > 0;
+export const isCount = (v: unknown): v is number => Number.isInteger(v) && (v as number) >= 1 && (v as number) <= MAX_COUNT;
+export const isRatio = (v: unknown): v is number =>
+  typeof v === 'number' && Number.isFinite(v) && v >= 0 && v <= MAX_RATIO;
+export const isCordLen = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v) && v >= 0;
+
+/** Relative tolerance below which a derived value counts as unchanged. */
+const DRIFT = 1e-12;
+const same = (a: number, b: number): boolean => Math.abs(a - b) <= DRIFT * Math.max(Math.abs(a), Math.abs(b));
+
+type LenKey = 'tw' | 'th' | 'areaW' | 'areaH' | 'cord';
+const setLen = (s: Settings, key: LenKey, v: number): void => {
+  if (Number.isFinite(v) && !(Number.isFinite(s[key]) && same(s[key], v))) s[key] = v;
+};
+
+/** Square tiles in a locked area: as many rows as fit inside the area height (at least 1, at most 200). */
+export const lockedRows = (areaH: number, tile: number): number =>
+  Math.min(MAX_COUNT, Math.max(1, Math.floor(areaH / tile + 1e-9)));
+
+/** Are these tile sides equal (to float noise)? */
+export const isSquare = (tw: number, th: number): boolean => same(tw, th);
+
+/** The settings with tile size, counts, area and cord resolved for the active modes. */
+export function resolveSettings(input: Settings): Settings {
+  const s: Settings = { ...input };
+  if (s.sizeBy === 'area') {
+    if (isPosNum(s.areaW) && isCount(s.cols)) {
+      setLen(s, 'tw', s.areaW / s.cols);
+      if (s.squareLock) {
+        setLen(s, 'th', s.tw);
+        if (isPosNum(s.areaH)) s.rows = lockedRows(s.areaH, s.tw);
+      } else if (isPosNum(s.areaH) && isCount(s.rows)) setLen(s, 'th', s.areaH / s.rows);
+    }
+  } else {
+    if (isPosNum(s.tw) && isCount(s.cols)) setLen(s, 'areaW', s.tw * s.cols);
+    if (isPosNum(s.th) && isCount(s.rows)) setLen(s, 'areaH', s.th * s.rows);
+  }
+  if (isPosNum(s.tw) && isPosNum(s.th)) {
+    const m = maxCord(s.tw, s.th);
+    if (s.cordMode === 'ratio') {
+      if (isRatio(s.cordRatio)) setLen(s, 'cord', s.cordRatio * m);
+    } else if (isCordLen(s.cord) && isRatio(s.cord / m) && !same(s.cord / m, s.cordRatio)) {
+      // Fixed mode keeps the ratio in step, so the saved ratio always matches the drawing.
+      s.cordRatio = s.cord / m;
+    }
+  }
+  return s;
+}
+
+/** The cord ratio for a thickness: cord ÷ maxCord = cord ÷ (cord + gap). */
+export const cordRatioOf = (cord: number, tw: number, th: number): number => cord / maxCord(tw, th);
+
+/** Switch "size by" without changing the drawing: the current values carry over. */
+export function setSizeBy(input: Settings, sizeBy: SizeBy): Settings {
+  const s = resolveSettings(input);
+  if (s.sizeBy === sizeBy) return s;
+  s.sizeBy = sizeBy;
+  // Non-square tiles would be squared by the lock, so it starts off for them.
+  if (sizeBy === 'area' && s.squareLock && !isSquare(s.tw, s.th)) s.squareLock = false;
+  return resolveSettings(s);
+}
+
+/** Switch cord mode, keeping the current thickness (clamped to the ratio range). */
+export function setCordMode(input: Settings, cordMode: CordMode): Settings {
+  const s = resolveSettings(input);
+  if (s.cordMode === cordMode) return s;
+  if (cordMode === 'ratio' && isCordLen(s.cord) && isPosNum(s.tw) && isPosNum(s.th)) {
+    const r = Math.min(MAX_RATIO, cordRatioOf(s.cord, s.tw, s.th));
+    if (!same(r, s.cordRatio)) s.cordRatio = r;
+  }
+  s.cordMode = cordMode;
+  return resolveSettings(s);
+}
+
+/**
+ * Area mode, area = the page's printable area. Under "auto" orientation the
+ * page is turned to match the current area's shape (wider than tall →
+ * landscape), then the square lock and the 200-tile limit apply as usual.
+ */
+export function fillPrintable(input: Settings): Settings {
+  const s = setSizeBy(input, 'area');
+  const orient: Orientation = s.orient === 'auto' ? (s.areaW > s.areaH ? 'landscape' : 'portrait') : s.orient;
+  const { availW, availH } = printableArea(s.paper, orient);
+  return resolveSettings({ ...s, areaW: availW, areaH: availH });
+}

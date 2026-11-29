@@ -7,6 +7,7 @@
     --accent:#7fb7a4; --accent-ink:#10201b; --warn:#f0b183; --warn-bg:#3a2a1e; }
 }
 *{box-sizing:border-box}
+[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);
   font:15px/1.4 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
 header{padding:18px 18px 6px}
@@ -45,3 +46,8 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 .paper svg{display:block}
 .hint{font-size:12px;color:var(--muted);margin-top:10px;line-height:1.5}
 header .tool{margin:10px 0 0;font:600 16px/1.2 Georgia,"Times New Roman",serif}
+.seg + *{margin-top:8px}
+input[readonly]{background:transparent;border-style:dashed;color:var(--muted)}
+.note{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;margin-top:6px;min-height:0}
+.note:empty{display:none}
+.btn.small{flex:none;min-width:0;width:100%;margin-top:4px;padding:8px 10px;font-size:13px}

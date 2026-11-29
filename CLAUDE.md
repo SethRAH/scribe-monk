@@ -37,7 +37,14 @@ All geometry is in **millimetres**; inches are a display unit only (`src/core/un
   - `geom.ts` — points/polygons, `clipRect` (Sutherland–Hodgman), area.
   - `page.ts` — paper presets, margins, `layout()` (orientation, too-big, scale-to-fit).
   - `decorations.ts` — caption + true-size check bar, drawn in page mm, never scaled.
-  - `settings.ts` — `Settings`, `DEFAULTS` (inches + Letter), validation.
+  - `settings.ts` — `Settings`, `DEFAULTS` (inches + Letter), parse (with old-save migration), validation.
+  - `sizing.ts` — `resolveSettings`: the one place that turns what the user edits
+    (tile size *or* area, counts, cord thickness *or* cord ratio) into the resolved
+    `tw`/`th`/`cols`/`rows`/`cord`. Also `setSizeBy`, `setCordMode`, `fillPrintable`.
+    The UI resolves after every edit and everything downstream reads resolved
+    values; don't duplicate sizing math elsewhere.
+  - `copy.ts` — all wording the code builds (errors, warnings, stats, notes).
+    Static labels are in `index.html`; caption/filename in `decorations.ts`.
   - `draw.ts` — the drawing IR (below) and transforms.
 - **`src/render/`** — backends that consume the IR: `svg.ts`, `pdf.ts` (written
   against a `PdfSink` subset of jsPDF, so tests can pass a recorder), and
@@ -66,6 +73,7 @@ generators; don't add shape kinds without a reason.
   styles and text (`tests/normalize.ts` puts both into a neutral form).
 - `tests/properties.test.ts` — seeded property tests (gaps inside the grid, clear
   of cords, none when cord ≥ max, mm↔in round trip).
+- `tests/sizing.test.ts` — resolver, mode switches, proportional cord, old-save migration.
 - `tests/layout.test.ts`, `tests/settings.test.ts`, `tests/draw.test.ts` — layout
   math, settings validation, the IR/transform seam.
 
@@ -81,7 +89,11 @@ the test, not a fixture refresh.
 
 localStorage key **`scribe-monk:plait:v1`** (schema v1). Namespaced because the
 `sethrah.github.io` origin is shared with other projects. `parseSettings` validates
-field by field and falls back to defaults for anything invalid. A breaking schema
+field by field and falls back to defaults for anything invalid. The sizing fields
+(`sizeBy`, `areaW`, `areaH`, `squareLock`, `cordMode`, `cordRatio`) were added to v1
+later: when missing they are derived from the saved drawing (area = tile × count,
+ratio = cord ÷ maxCord, proportional unless that ratio is > 98%), so old saves draw
+exactly as before; `tests/parity.test.ts` loads the goldens this way. A breaking schema
 change needs a new key/version, not a silent reinterpretation of v1.
 
 ## CI and deploy
