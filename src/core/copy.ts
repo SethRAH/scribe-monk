@@ -13,6 +13,8 @@ export const COPY = {
   tileSizePositive: 'Tile width and height must be greater than zero.',
   countsRange: 'Tiles across and down must be whole numbers from 1 to 200.',
   areaSizePositive: 'Area width and height must be greater than zero.',
+  tileSizeOutOfRange: 'Tile size is too small or too large to draw.',
+  areaTileOutOfRange: 'The tiles come out too small or too large to draw — change the area or tiles across.',
   colsRange: 'Tiles across must be a whole number from 1 to 200.',
   cordNegative: 'Cord thickness can’t be negative.',
   cordRatioRange: 'Cord thickness must be from 0% to 98% of cord + gap.',

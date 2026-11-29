@@ -30,6 +30,19 @@ export const isPosNum = (v: unknown): v is number => typeof v === 'number' && Nu
 export const isCount = (v: unknown): v is number => Number.isInteger(v) && (v as number) >= 1 && (v as number) <= MAX_COUNT;
 export const isRatio = (v: unknown): v is number =>
   typeof v === 'number' && Number.isFinite(v) && v >= 0 && v <= MAX_RATIO;
+/** A computed ratio (cord ÷ maxCord) within 98% allowing for float noise, e.g. (0.98 × max) ÷ max = 0.9800000000000001. */
+export const withinMaxRatio = (r: number): boolean => r >= 0 && r <= MAX_RATIO + 1e-12;
+
+/**
+ * Can the geometry draw this tile? Both sides positive and finite, and the
+ * term the gap geometry uses, 1/W² + 1/H², finite and non-zero (it isn't for
+ * sides beyond about 1e±154 mm, or for a derived tile that underflows to 0).
+ */
+export function isDrawableTile(tw: number, th: number): boolean {
+  if (!(isPosNum(tw) && isPosNum(th))) return false;
+  const k = 1 / (tw * tw) + 1 / (th * th);
+  return Number.isFinite(k) && k > 0;
+}
 export const isCordLen = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v) && v >= 0;
 
 /** Relative tolerance below which a derived value counts as unchanged. */
@@ -67,9 +80,12 @@ export function resolveSettings(input: Settings): Settings {
     const m = maxCord(s.tw, s.th);
     if (s.cordMode === 'ratio') {
       if (isRatio(s.cordRatio)) setLen(s, 'cord', s.cordRatio * m);
-    } else if (isCordLen(s.cord) && isRatio(s.cord / m) && !same(s.cord / m, s.cordRatio)) {
-      // Fixed mode keeps the ratio in step, so the saved ratio always matches the drawing.
-      s.cordRatio = s.cord / m;
+    } else if (isCordLen(s.cord) && withinMaxRatio(s.cord / m)) {
+      // Fixed mode keeps the ratio in step with the drawing while the cord is within 98% of the
+      // maximum. Above that the last in-range ratio is kept; switching to proportional then
+      // uses the live thickness clamped to 98% (setCordMode).
+      const r = Math.min(MAX_RATIO, s.cord / m);
+      if (!same(r, s.cordRatio)) s.cordRatio = r;
     }
   }
   return s;

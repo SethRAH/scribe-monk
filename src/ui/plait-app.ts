@@ -54,7 +54,6 @@ export function startPlaitApp(): void {
       const v = fieldText(S, id);
       if (v !== '') show(id, v);
     }
-    $('tw').step = $('th').step = $('cord').step = S.unit === 'in' ? '0.0625' : '0.5';
     $('tw').readOnly = $('th').readOnly = area;
     $('rows').readOnly = area && S.squareLock;
     $('areaBox').hidden = !area;

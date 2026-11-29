@@ -9,6 +9,8 @@ import {
   isCount,
   isPosNum,
   isRatio,
+  withinMaxRatio,
+  isDrawableTile,
   MAX_RATIO,
   resolveSettings,
   SIZE_BY,
@@ -103,7 +105,8 @@ const CHECKS: { [K in keyof Settings]: (v: unknown) => v is Settings[K] } = {
  * its default, except the sizing fields added later, which are derived from
  * the saved drawing so saves from before them draw exactly as they did:
  * area = tile size × count, cord ratio = cord ÷ maxCord, and cord mode is
- * proportional unless that ratio is above the 98% the ratio control allows.
+ * proportional unless that ratio is above the 98% the ratio control allows
+ * (allowing for float noise at the boundary).
  * The result is resolved (see sizing.ts).
  */
 export function parseSettings(raw: string | null): Settings {
@@ -124,7 +127,7 @@ export function parseSettings(raw: string | null): Settings {
   if (!has('areaH')) out.areaH = out.th * out.rows;
   const savedRatio = cordRatioOf(out.cord, out.tw, out.th);
   if (!has('cordRatio')) out.cordRatio = Math.min(savedRatio, MAX_RATIO);
-  if (!has('cordMode')) out.cordMode = savedRatio <= MAX_RATIO ? 'ratio' : 'fixed';
+  if (!has('cordMode')) out.cordMode = withinMaxRatio(savedRatio) ? 'ratio' : 'fixed';
   return resolveSettings(out);
 }
 
@@ -149,17 +152,22 @@ export function validateSettings(S: Settings): string[] {
   const errs: string[] = [];
   const area = S.sizeBy === 'area';
   if (area) {
-    if (!(isPosNum(S.areaW) && isPosNum(S.areaH))) errs.push(COPY.areaSizePositive);
-    if (S.squareLock ? !isCount(S.cols) : !(isCount(S.cols) && isCount(S.rows)))
-      errs.push(S.squareLock ? COPY.colsRange : COPY.countsRange);
+    const areaOk = isPosNum(S.areaW) && isPosNum(S.areaH);
+    const countsOk = S.squareLock ? isCount(S.cols) : isCount(S.cols) && isCount(S.rows);
+    if (!areaOk) errs.push(COPY.areaSizePositive);
+    if (!countsOk) errs.push(S.squareLock ? COPY.colsRange : COPY.countsRange);
+    // The tile is derived here, so it can still come out undrawable (e.g. underflow to 0).
+    if (areaOk && countsOk && !isDrawableTile(S.tw, S.th)) errs.push(COPY.areaTileOutOfRange);
   } else {
     if (!(S.tw > 0 && S.th > 0)) errs.push(COPY.tileSizePositive);
+    else if (!isDrawableTile(S.tw, S.th)) errs.push(COPY.tileSizeOutOfRange);
     if (!(isCount(S.cols) && isCount(S.rows))) errs.push(COPY.countsRange);
   }
+  if (!isDrawableTile(S.tw, S.th)) return errs;
   if (S.cordMode === 'ratio') {
     if (!isRatio(S.cordRatio)) errs.push(COPY.cordRatioRange);
   } else if (!(S.cord >= 0)) errs.push(COPY.cordNegative);
-  else if (S.tw > 0 && S.th > 0 && S.cord >= maxCord(S.tw, S.th))
+  else if (S.cord >= maxCord(S.tw, S.th))
     errs.push((area ? COPY.cordTooThickArea : COPY.cordTooThick)(maxCord(S.tw, S.th), S.unit));
   return errs;
 }

@@ -21,7 +21,10 @@ export interface PlaitParams {
  * centre to such a line, doubled: 1/√(1/W² + 1/H²).
  */
 export function maxCord(W: number, H: number): number {
-  return 1 / Math.sqrt(1 / (W * W) + 1 / (H * H));
+  const m = 1 / Math.sqrt(1 / (W * W) + 1 / (H * H));
+  // Same value, rearranged, where 1/W² overflows or underflows (sides beyond ~1e±154 mm).
+  // Normal sizes never reach this branch, so their results are unchanged.
+  return Number.isFinite(m) && m > 0 ? m : W / Math.hypot(1, W / H);
 }
 
 /** Overall grid size in mm. */
