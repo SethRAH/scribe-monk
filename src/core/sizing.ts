@@ -15,7 +15,6 @@
 import { printableArea, type Orientation } from './page.ts';
 import { maxCord } from './plait.ts';
 import type { Settings } from './settings.ts';
-import { fmt, fromUnit } from './units.ts';
 
 export const SIZE_BY = ['tile', 'area'] as const;
 export type SizeBy = (typeof SIZE_BY)[number];
@@ -110,35 +109,4 @@ export function fillPrintable(input: Settings): Settings {
   const orient: Orientation = s.orient === 'auto' ? (s.areaW > s.areaH ? 'landscape' : 'portrait') : s.orient;
   const { availW, availH } = printableArea(s.paper, orient);
   return resolveSettings({ ...s, areaW: availW, areaH: availH });
-}
-
-// ---------- form fields ----------
-
-/** Form fields that take typed numbers: lengths in the display unit, counts, and the cord share in %. */
-export const LENGTH_FIELDS = ['tw', 'th', 'areaW', 'areaH', 'cord'] as const;
-export const COUNT_FIELDS = ['cols', 'rows'] as const;
-export type Field = (typeof LENGTH_FIELDS)[number] | (typeof COUNT_FIELDS)[number] | 'cordPct';
-
-const isLengthField = (f: Field): f is (typeof LENGTH_FIELDS)[number] => (LENGTH_FIELDS as readonly string[]).includes(f);
-
-/** A field's value as the form shows it ('' when the stored value isn't a number). */
-export function fieldText(s: Settings, f: Field): string {
-  const v = f === 'cordPct' ? s.cordRatio : s[f];
-  if (!Number.isFinite(v)) return '';
-  if (f === 'cordPct') return (+(v * 100).toFixed(1)).toString();
-  return isLengthField(f) ? fmt(v, s.unit) : String(v);
-}
-
-/**
- * Apply typed text to a field and resolve. Re-entering the value the form
- * shows is a no-op, so stored mm never drifts through display rounding.
- */
-export function editField(input: Settings, f: Field, text: string): Settings {
-  const n = parseFloat(text);
-  if (Number.isFinite(n) && n === parseFloat(fieldText(input, f))) return resolveSettings(input);
-  const s: Settings = { ...input };
-  if (f === 'cordPct') s.cordRatio = n / 100;
-  else if (isLengthField(f)) s[f] = fromUnit(n, s.unit);
-  else s[f] = Math.round(n);
-  return resolveSettings(s);
 }

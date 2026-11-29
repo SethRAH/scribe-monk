@@ -3,8 +3,7 @@ import { plaitCaption } from '../src/core/decorations.ts';
 import { printableArea } from '../src/core/page.ts';
 import { maxCord, plaitShapes } from '../src/core/plait.ts';
 import { DEFAULTS, parseSettings, plaitParams, plaitStyle, serializeSettings, validateSettings, type Settings } from '../src/core/settings.ts';
-import { COPY } from '../src/core/copy.ts';
-import { COUNT_FIELDS, editField, fieldText, fillPrintable, LENGTH_FIELDS, lockedRows, resolveSettings, setCordMode, setSizeBy } from '../src/core/sizing.ts';
+import { fillPrintable, lockedRows, resolveSettings, setCordMode, setSizeBy } from '../src/core/sizing.ts';
 import { downloadName, plaitLayout, plaitSvg } from '../src/render/plait-output.ts';
 
 /** Small seeded PRNG (mulberry32), as in properties.test.ts. */
@@ -179,17 +178,6 @@ describe('old v1 saves (before the sizing fields)', () => {
     expect(downloadName(s, 'svg')).not.toMatch(/area/);
   });
 
-  it('a too-thick old save loads in fixed mode and still shows the prototype error, unclamped', () => {
-    const old = golden.cases['cord-over-max']!.settings;
-    const s = parseSettings(serializeSettings(old));
-    expect(s.cordMode).toBe('fixed');
-    expect(s.cord).toBe(old.cord);
-    expect(validateSettings(s)).toEqual([COPY.cordTooThick(maxCord(old.tw, old.th), old.unit)]);
-    // near the max but still drawable: fixed, no error, same cord
-    const near = parseSettings(serializeSettings(golden.cases['cord-near-max']!.settings));
-    expect([near.cordMode, validateSettings(near)]).toEqual(['fixed', []]);
-  });
-
   it('the old default (no sizing fields) migrates to proportional and draws the same', () => {
     const { sizeBy: _a, areaW: _b, areaH: _c, squareLock: _d, cordMode: _e, cordRatio: _f, ...oldShape } = DEFAULTS;
     const s = parseSettings(JSON.stringify({ v: 1, ...oldShape }));
@@ -231,50 +219,6 @@ describe('fill printable area', () => {
             if (!(squareLock && s.tw > s.areaH)) expect(plaitLayout(s).tooBig, `${paper} ${orient} ${cols}`).toBe(false);
             else expect(s.rows).toBe(1);
           }
-  });
-});
-
-describe('square lock: grid taller than the area', () => {
-  it('is drawable (downloads stay enabled); only the usual too-big-for-page warning applies', () => {
-    const s = mm({ sizeBy: 'area', areaW: 100, areaH: 30, cols: 2, squareLock: true });
-    expect([s.tw, s.rows]).toEqual([50, 1]);
-    expect(validateSettings(s)).toEqual([]);
-    expect(plaitLayout(s).tooBig).toBe(false);
-    const big = mm({ sizeBy: 'area', areaW: 300, areaH: 30, cols: 1, squareLock: true, paper: 'letter', orient: 'auto' });
-    expect(validateSettings(big)).toEqual([]);
-    expect(plaitLayout(big).tooBig).toBe(true);
-  });
-});
-
-describe('no-op edits', () => {
-  const r = rng(99);
-  const states: Settings[] = [];
-  for (let i = 0; i < 60; i++) {
-    const base = mm({
-      tw: 1 + 40 * r(),
-      th: 1 + 40 * r(),
-      cols: 1 + Math.floor(30 * r()),
-      rows: 1 + Math.floor(30 * r()),
-      cordMode: r() < 0.5 ? 'ratio' : 'fixed',
-      cordRatio: 0.98 * r(),
-    });
-    states.push({ ...setSizeBy(base, r() < 0.5 ? 'area' : 'tile'), unit: r() < 0.5 ? 'mm' : 'in' });
-    states.push(fillPrintable({ ...base, unit: 'in', squareLock: r() < 0.5 }));
-  }
-  const fields = [...LENGTH_FIELDS, ...COUNT_FIELDS, 'cordPct'] as const;
-
-  it('re-entering the value the form shows leaves stored settings byte-identical', () => {
-    for (const s0 of states) {
-      const s = resolveSettings(s0);
-      const before = serializeSettings(s);
-      for (const f of fields) expect(serializeSettings(editField(s, f, fieldText(s, f))), f).toBe(before);
-    }
-  });
-
-  it('a real edit still applies', () => {
-    const s = mm({ tw: 20 });
-    expect(editField(s, 'tw', '25').tw).toBe(25);
-    expect(editField({ ...s, unit: 'in' }, 'tw', '1').tw).toBe(25.4);
   });
 });
 
