@@ -29,7 +29,7 @@
       </div>
     </fieldset>
     <fieldset id="areaBox" hidden>
-      <legend>Area</legend>
+      <legend>Area to fill</legend>
       <div class="row">
         <label><span>Width</span><input id="areaW" type="number" min="0" step="any"></label>
         <label><span>Height</span><input id="areaH" type="number" min="0" step="any"></label>
@@ -56,12 +56,12 @@
     <fieldset>
       <legend>Cord</legend>
       <div class="seg" id="cordMode">
-        <button type="button" data-v="ratio" aria-pressed="true">Proportional</button>
+        <button type="button" data-v="ratio" aria-pressed="true">Scale with tiles</button>
         <button type="button" data-v="fixed" aria-pressed="false">Fixed thickness</button>
       </div>
       <div id="ratioBox">
-        <label><span>Cord share of cord + gap (%)</span><input id="cordPct" type="number" min="0" max="98" step="any"></label>
-        <input id="ratioRange" type="range" min="0" max="98" step="1" aria-label="Cord share slider">
+        <label><span>Thickness (% of cord + gap)</span><input id="cordPct" type="number" min="0" max="98" step="any"></label>
+        <input id="ratioRange" type="range" min="0" max="98" step="1" aria-label="Cord thickness, % of cord + gap">
       </div>
       <div id="fixedBox" hidden>
         <label><span>Thickness (measured across the cord)</span><input id="cord" type="number" min="0" step="any"></label>

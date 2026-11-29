@@ -4,18 +4,23 @@
  * output live in core/ and render/; wording lives in core/copy.ts.
  */
 import { COPY } from '../core/copy.ts';
-import { maxCord } from '../core/plait.ts';
+import { gridSize } from '../core/plait.ts';
 import { validateSettings, type Settings } from '../core/settings.ts';
 import {
+  COUNT_FIELDS,
+  cordRatioOf,
+  editField,
+  fieldText,
   fillPrintable,
-  MAX_RATIO,
+  LENGTH_FIELDS,
+  maxCordAllowed,
   resolveSettings,
   setCordMode,
   setSizeBy,
   type CordMode,
   type SizeBy,
 } from '../core/sizing.ts';
-import { fmt, fmtU, fromUnit, toUnit } from '../core/units.ts';
+import { fmtU, fromUnit, toUnit } from '../core/units.ts';
 import { downloadName, plaitLayout, plaitPdf, plaitSvg } from '../render/plait-output.ts';
 import { downloadFile } from './download.ts';
 import { loadSettings, saveSettings } from './storage.ts';
@@ -26,15 +31,11 @@ const $ = <T extends HTMLElement = HTMLInputElement>(id: string): T => {
   return el as T;
 };
 
-/** Length inputs, edited in the display unit and stored in mm. */
-const LENGTHS = ['tw', 'th', 'areaW', 'areaH', 'cord'] as const;
-const COUNTS = ['cols', 'rows'] as const;
+const FIELDS = [...LENGTH_FIELDS, ...COUNT_FIELDS, 'cordPct'] as const;
 
 export function startPlaitApp(): void {
   const S: Settings = loadSettings();
-  const u = (mm: number) => fmt(mm, S.unit);
   const uU = (mm: number) => fmtU(mm, S.unit);
-  const pct = (r: number) => (+(r * 100).toFixed(1)).toString();
 
   /** Show a value, but never rewrite the field the user is typing in. */
   const show = (id: string, v: string) => {
@@ -49,8 +50,10 @@ export function startPlaitApp(): void {
   const syncInputs = () => {
     const area = S.sizeBy === 'area';
     const ratio = S.cordMode === 'ratio';
-    for (const id of LENGTHS) if (Number.isFinite(S[id])) show(id, u(S[id]));
-    for (const id of COUNTS) if (Number.isFinite(S[id])) show(id, String(S[id]));
+    for (const id of FIELDS) {
+      const v = fieldText(S, id);
+      if (v !== '') show(id, v);
+    }
     $('tw').step = $('th').step = $('cord').step = S.unit === 'in' ? '0.0625' : '0.5';
     $('tw').readOnly = $('th').readOnly = area;
     $('rows').readOnly = area && S.squareLock;
@@ -59,11 +62,10 @@ export function startPlaitApp(): void {
     $('ratioBox').hidden = !ratio;
     $('fixedBox').hidden = ratio;
     if (Number.isFinite(S.cordRatio)) {
-      show('cordPct', pct(S.cordRatio));
       show('ratioRange', String(Math.round(S.cordRatio * 100)));
     }
     const rg = $('cordRange');
-    if (S.tw > 0 && S.th > 0) rg.max = toUnit(maxCord(S.tw, S.th) * MAX_RATIO, S.unit).toFixed(3);
+    if (S.tw > 0 && S.th > 0) rg.max = toUnit(maxCordAllowed(S.tw, S.th), S.unit).toFixed(3);
     rg.step = S.unit === 'in' ? '0.01' : '0.1';
     show('cordRange', String(toUnit(S.cord, S.unit)));
     $<HTMLSelectElement>('shade').value = S.shade;
@@ -79,11 +81,11 @@ export function startPlaitApp(): void {
 
   const notes = (on: boolean) => {
     const area = S.sizeBy === 'area';
-    const gh = S.th * S.rows;
+    const { gh } = gridSize(S);
     $('tileNote').textContent = on && area && !S.squareLock ? COPY.tileAspect(S.tw, S.th) : '';
     $('gridNote').textContent =
       on && area && S.squareLock && Math.abs(gh - S.areaH) > 1e-6 ? COPY.gridHeightVsArea(uU(gh), uU(S.areaH)) : '';
-    $('cordNote').textContent = on ? COPY.cordShare(S.cord / maxCord(S.tw, S.th), S.cord, S.unit) : '';
+    $('cordNote').textContent = on ? COPY.cordShare(cordRatioOf(S.cord, S.tw, S.th), S.cord, S.unit) : '';
   };
 
   const render = () => {
@@ -125,21 +127,8 @@ export function startPlaitApp(): void {
     render();
   };
 
-  for (const id of LENGTHS)
-    $(id).addEventListener('input', () => {
-      S[id] = fromUnit(parseFloat($(id).value), S.unit);
-      commit();
-    });
-  for (const id of COUNTS)
-    $(id).addEventListener('input', () => {
-      S[id] = Math.round(parseFloat($(id).value));
-      commit();
-    });
-  for (const id of ['cordPct', 'ratioRange'])
-    $(id).addEventListener('input', () => {
-      S.cordRatio = parseFloat($(id).value) / 100;
-      commit();
-    });
+  for (const id of FIELDS) $(id).addEventListener('input', () => commit(editField(S, id, $(id).value)));
+  $('ratioRange').addEventListener('input', () => commit(editField(S, 'cordPct', $('ratioRange').value)));
   $('cordRange').addEventListener('input', () => {
     S.cord = fromUnit(parseFloat($('cordRange').value), S.unit);
     commit();
