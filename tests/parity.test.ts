@@ -33,10 +33,15 @@ const golden = JSON.parse(readFileSync(new URL('./fixtures/prototype-golden.json
 };
 
 const EPS = 1e-9;
-/** The prototype's settings, passed through our storage validation (proves they're all accepted unchanged). */
+/**
+ * The prototype's settings, passed through our storage validation as a v1
+ * save from before the sizing fields existed: they are all accepted, migrate
+ * to tile mode, and resolve to exactly the saved tile size, counts and cord.
+ */
 const settingsOf = (c: { settings: Settings }): Settings => {
   const s = parseSettings(serializeSettings(c.settings));
-  expect(s).toEqual(c.settings);
+  expect(s).toMatchObject(c.settings);
+  expect(s.sizeBy).toBe('tile');
   return s;
 };
 

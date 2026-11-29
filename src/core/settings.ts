@@ -1,7 +1,23 @@
 /** User settings (schema v1), validated field by field. All lengths in mm. */
 import { PAPERS, type OrientChoice, type Paper } from './page.ts';
+import { COPY } from './copy.ts';
 import { maxCord, type PlaitParams, type PlaitStyle } from './plait.ts';
-import { fmtU, MM_PER_IN, type Unit } from './units.ts';
+import {
+  CORD_MODES,
+  cordRatioOf,
+  isCordLen,
+  isCount,
+  isPosNum,
+  isRatio,
+  withinMaxRatio,
+  isDrawableTile,
+  MAX_RATIO,
+  resolveSettings,
+  SIZE_BY,
+  type CordMode,
+  type SizeBy,
+} from './sizing.ts';
+import { MM_PER_IN, type Unit } from './units.ts';
 
 export const STORAGE_KEY = 'scribe-monk:plait:v1';
 export const SCHEMA_VERSION = 1;
@@ -18,26 +34,45 @@ export interface Settings extends PlaitParams {
   paper: Paper;
   orient: OrientChoice;
   fit: boolean;
+  /** Which values the user edits: tile size, or the area (tile size = area ÷ count). */
+  sizeBy: SizeBy;
+  /** Area size, mm. In tile mode kept equal to tw·cols × th·rows. */
+  areaW: number;
+  areaH: number;
+  /** Area mode: square tiles, tiles down follows from the area height. */
+  squareLock: boolean;
+  /** 'ratio': cord = cordRatio × maxCord, so it scales with the tile. 'fixed': `cord` as entered. */
+  cordMode: CordMode;
+  /** cord ÷ maxCord = cord ÷ (cord + gap), 0 … 0.98. */
+  cordRatio: number;
 }
 
-/** Owner decision: inches + Letter, round inch sizes (stored in mm like everything else). */
+const D_TILE = 0.75 * MM_PER_IN;
+const D_CORD = 0.25 * MM_PER_IN;
+
+/** Owner decision: inches + Letter, round inch sizes (stored in mm like everything else); proportional cord. */
 export const DEFAULTS: Readonly<Settings> = {
   unit: 'in',
-  tw: 0.75 * MM_PER_IN,
-  th: 0.75 * MM_PER_IN,
+  tw: D_TILE,
+  th: D_TILE,
   cols: 8,
   rows: 5,
-  cord: 0.25 * MM_PER_IN,
+  cord: D_CORD,
   shade: '205',
   outline: true,
   tiles: true,
   paper: 'letter',
   orient: 'auto',
   fit: false,
+  sizeBy: 'tile',
+  areaW: D_TILE * 8,
+  areaH: D_TILE * 5,
+  squareLock: true,
+  cordMode: 'ratio',
+  cordRatio: cordRatioOf(D_CORD, D_TILE, D_TILE),
 };
 
-const isPosNum = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v) && v > 0;
-const isCount = (v: unknown): v is number => Number.isInteger(v) && (v as number) >= 1 && (v as number) <= 200;
+const isBool = (v: unknown): v is boolean => typeof v === 'boolean';
 const isOneOf =
   <T extends string>(xs: readonly T[]) =>
   (v: unknown): v is T =>
@@ -47,21 +82,32 @@ const CHECKS: { [K in keyof Settings]: (v: unknown) => v is Settings[K] } = {
   unit: isOneOf(['mm', 'in'] as const),
   tw: isPosNum,
   th: isPosNum,
-  cols: isCount as (v: unknown) => v is number,
-  rows: isCount as (v: unknown) => v is number,
-  cord: (v): v is number => typeof v === 'number' && Number.isFinite(v) && v >= 0,
+  cols: isCount,
+  rows: isCount,
+  cord: isCordLen,
   shade: isOneOf(SHADES),
-  outline: (v): v is boolean => typeof v === 'boolean',
-  tiles: (v): v is boolean => typeof v === 'boolean',
+  outline: isBool,
+  tiles: isBool,
   paper: isOneOf(Object.keys(PAPERS) as Paper[]),
   orient: isOneOf(ORIENTS),
-  fit: (v): v is boolean => typeof v === 'boolean',
+  fit: isBool,
+  sizeBy: isOneOf(SIZE_BY),
+  areaW: isPosNum,
+  areaH: isPosNum,
+  squareLock: isBool,
+  cordMode: isOneOf(CORD_MODES),
+  cordRatio: isRatio,
 };
 
 /**
  * Parse saved settings. Anything that is not a v1 object yields the
  * defaults; within a v1 object each invalid or missing field falls back to
- * its default.
+ * its default, except the sizing fields added later, which are derived from
+ * the saved drawing so saves from before them draw exactly as they did:
+ * area = tile size × count, cord ratio = cord ÷ maxCord, and cord mode is
+ * proportional unless that ratio is above the 98% the ratio control allows
+ * (allowing for float noise at the boundary).
+ * The result is resolved (see sizing.ts).
  */
 export function parseSettings(raw: string | null): Settings {
   const out: Settings = { ...DEFAULTS };
@@ -73,11 +119,16 @@ export function parseSettings(raw: string | null): Settings {
   }
   if (typeof data !== 'object' || data === null || (data as { v?: unknown }).v !== SCHEMA_VERSION) return out;
   const rec = data as Record<string, unknown>;
+  const has = (key: keyof Settings): boolean => CHECKS[key](rec[key]);
   for (const key of Object.keys(CHECKS) as (keyof Settings)[]) {
-    const v = rec[key];
-    if (CHECKS[key](v)) (out as Record<keyof Settings, unknown>)[key] = v;
+    if (has(key)) (out as Record<keyof Settings, unknown>)[key] = rec[key];
   }
-  return out;
+  if (!has('areaW')) out.areaW = out.tw * out.cols;
+  if (!has('areaH')) out.areaH = out.th * out.rows;
+  const savedRatio = cordRatioOf(out.cord, out.tw, out.th);
+  if (!has('cordRatio')) out.cordRatio = Math.min(savedRatio, MAX_RATIO);
+  if (!has('cordMode')) out.cordMode = withinMaxRatio(savedRatio) ? 'ratio' : 'fixed';
+  return resolveSettings(out);
 }
 
 export function serializeSettings(s: Settings): string {
@@ -92,14 +143,31 @@ export const plaitStyle = (s: Settings): PlaitStyle => ({
   tiles: s.tiles,
 });
 
-/** Human-readable problems with the current settings (empty when drawable). Same rules and wording as the prototype. */
+/**
+ * Human-readable problems with resolved settings (empty when drawable). Each
+ * message names fields the user can edit in the active modes; tile mode with
+ * a fixed cord has the prototype's rules and wording.
+ */
 export function validateSettings(S: Settings): string[] {
   const errs: string[] = [];
-  if (!(S.tw > 0 && S.th > 0)) errs.push('Tile width and height must be greater than zero.');
-  if (!(Number.isInteger(S.cols) && S.cols >= 1 && S.cols <= 200 && Number.isInteger(S.rows) && S.rows >= 1 && S.rows <= 200))
-    errs.push('Tiles across and down must be whole numbers from 1 to 200.');
-  if (!(S.cord >= 0)) errs.push('Cord thickness can’t be negative.');
-  else if (S.tw > 0 && S.th > 0 && S.cord >= maxCord(S.tw, S.th))
-    errs.push(`Cord is too thick for this tile — the gaps vanish at ${fmtU(maxCord(S.tw, S.th), S.unit)}.`);
+  const area = S.sizeBy === 'area';
+  if (area) {
+    const areaOk = isPosNum(S.areaW) && isPosNum(S.areaH);
+    const countsOk = S.squareLock ? isCount(S.cols) : isCount(S.cols) && isCount(S.rows);
+    if (!areaOk) errs.push(COPY.areaSizePositive);
+    if (!countsOk) errs.push(S.squareLock ? COPY.colsRange : COPY.countsRange);
+    // The tile is derived here, so it can still come out undrawable (e.g. underflow to 0).
+    if (areaOk && countsOk && !isDrawableTile(S.tw, S.th)) errs.push(COPY.areaTileOutOfRange);
+  } else {
+    if (!(S.tw > 0 && S.th > 0)) errs.push(COPY.tileSizePositive);
+    else if (!isDrawableTile(S.tw, S.th)) errs.push(COPY.tileSizeOutOfRange);
+    if (!(isCount(S.cols) && isCount(S.rows))) errs.push(COPY.countsRange);
+  }
+  if (!isDrawableTile(S.tw, S.th)) return errs;
+  if (S.cordMode === 'ratio') {
+    if (!isRatio(S.cordRatio)) errs.push(COPY.cordRatioRange);
+  } else if (!(S.cord >= 0)) errs.push(COPY.cordNegative);
+  else if (S.cord >= maxCord(S.tw, S.th))
+    errs.push((area ? COPY.cordTooThickArea : COPY.cordTooThick)(maxCord(S.tw, S.th), S.unit));
   return errs;
 }

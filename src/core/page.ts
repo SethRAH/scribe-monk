@@ -45,13 +45,17 @@ export interface Layout {
   oy: number;
 }
 
+/** Page size after orientation and the printable area for the content, mm. */
+export function printableArea(paper: Paper, orient: Orientation): { pw: number; ph: number; availW: number; availH: number } {
+  let [pw, ph]: [number, number] = [...PAPERS[paper]];
+  if (orient === 'landscape') [pw, ph] = [ph, pw];
+  return { pw, ph, availW: pw - 2 * MARGIN, availH: ph - 2 * MARGIN - FOOTER };
+}
+
 /** Place content of size gw×gh (mm) on a page: centred horizontally, centred in the area above the footer. */
 export function layout(page: PageOptions, gw: number, gh: number): Layout {
-  let [pw, ph]: [number, number] = [...PAPERS[page.paper]];
   const orient: Orientation = page.orient === 'auto' ? (gw > gh ? 'landscape' : 'portrait') : page.orient;
-  if (orient === 'landscape') [pw, ph] = [ph, pw];
-  const availW = pw - 2 * MARGIN;
-  const availH = ph - 2 * MARGIN - FOOTER;
+  const { pw, ph, availW, availH } = printableArea(page.paper, orient);
   const tooBig = gw > availW + 1e-6 || gh > availH + 1e-6;
   let scale = 1;
   if (tooBig && page.fit) scale = Math.min(availW / gw, availH / gh);
