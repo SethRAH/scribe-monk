@@ -1,4 +1,6 @@
 import './style.css';
-import { startPlaitApp } from './ui/plait-app.ts';
+import { plait } from './blocks/plait.ts';
+import { plaitForm } from './ui/plait-form.ts';
+import { startToolPage } from './ui/tool-page.ts';
 
-startPlaitApp();
+startToolPage(plait, plaitForm);

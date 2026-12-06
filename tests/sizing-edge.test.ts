@@ -8,22 +8,22 @@
  * rather than a new dependency, so failures are reproducible from the seed.
  */
 import { readFileSync } from 'node:fs';
-import { COPY } from '../src/core/copy.ts';
+import { PLAIT_COPY as COPY } from '../src/core/plait-copy.ts';
 import { maxCord } from '../src/core/plait.ts';
-import { DEFAULTS, parseSettings, serializeSettings, validateSettings, type Settings } from '../src/core/settings.ts';
+import { isRatio, isSquare, lockedRows, MAX_COUNT, MAX_RATIO } from '../src/core/sizing.ts';
+import { fromUnit, toUnit } from '../src/core/units.ts';
 import {
+  DEFAULTS,
   fillPrintable,
-  isRatio,
-  isSquare,
-  lockedRows,
-  MAX_COUNT,
-  MAX_RATIO,
+  parseSettings,
+  plaitLayout,
   resolveSettings,
+  serializeSettings,
   setCordMode,
   setSizeBy,
-} from '../src/core/sizing.ts';
-import { fromUnit, toUnit } from '../src/core/units.ts';
-import { plaitLayout } from '../src/render/plait-output.ts';
+  validateSettings,
+  type Settings,
+} from './plait-settings.ts';
 
 const rng = (seed: number) => () => {
   seed |= 0;

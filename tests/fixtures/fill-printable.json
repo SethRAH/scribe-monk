@@ -1,0 +1,40 @@
+{
+  "generatedFrom": "main d03c8c5: serializeSettings(fillPrintable(parseSettings(input)))",
+  "cases": [
+    {
+      "name": "wide area, letter, auto",
+      "input": "{\"v\":1,\"unit\":\"mm\",\"tw\":30,\"th\":30,\"cols\":10,\"rows\":3,\"cord\":10.000000000000002,\"shade\":\"205\",\"outline\":true,\"tiles\":true,\"paper\":\"letter\",\"orient\":\"auto\",\"fit\":false,\"sizeBy\":\"area\",\"areaW\":300,\"areaH\":100,\"squareLock\":true,\"cordMode\":\"ratio\",\"cordRatio\":0.47140452079103173}",
+      "filled": "{\"v\":1,\"unit\":\"mm\",\"tw\":25.939999999999998,\"th\":25.939999999999998,\"cols\":10,\"rows\":7,\"cord\":8.646666666666667,\"shade\":\"205\",\"outline\":true,\"tiles\":true,\"paper\":\"letter\",\"orient\":\"auto\",\"fit\":false,\"sizeBy\":\"area\",\"areaW\":259.4,\"areaH\":181.9,\"squareLock\":true,\"cordMode\":\"ratio\",\"cordRatio\":0.47140452079103173}"
+    },
+    {
+      "name": "tall area, a4, auto",
+      "input": "{\"v\":1,\"unit\":\"mm\",\"tw\":10,\"th\":10,\"cols\":10,\"rows\":30,\"cord\":3.333333333333334,\"shade\":\"205\",\"outline\":true,\"tiles\":true,\"paper\":\"a4\",\"orient\":\"auto\",\"fit\":false,\"sizeBy\":\"area\",\"areaW\":100,\"areaH\":300,\"squareLock\":true,\"cordMode\":\"ratio\",\"cordRatio\":0.47140452079103173}",
+      "filled": "{\"v\":1,\"unit\":\"mm\",\"tw\":19,\"th\":19,\"cols\":10,\"rows\":13,\"cord\":6.333333333333334,\"shade\":\"205\",\"outline\":true,\"tiles\":true,\"paper\":\"a4\",\"orient\":\"auto\",\"fit\":false,\"sizeBy\":\"area\",\"areaW\":190,\"areaH\":263,\"squareLock\":true,\"cordMode\":\"ratio\",\"cordRatio\":0.47140452079103173}"
+    },
+    {
+      "name": "wide area, unlocked, a3, auto",
+      "input": "{\"v\":1,\"unit\":\"mm\",\"tw\":35.714285714285715,\"th\":30,\"cols\":7,\"rows\":3,\"cord\":10.828702045605251,\"shade\":\"205\",\"outline\":true,\"tiles\":true,\"paper\":\"a3\",\"orient\":\"auto\",\"fit\":false,\"sizeBy\":\"area\",\"areaW\":250,\"areaH\":90,\"squareLock\":false,\"cordMode\":\"ratio\",\"cordRatio\":0.47140452079103173}",
+      "filled": "{\"v\":1,\"unit\":\"mm\",\"tw\":57.142857142857146,\"th\":87.66666666666667,\"cols\":7,\"rows\":3,\"cord\":22.566709837088922,\"shade\":\"205\",\"outline\":true,\"tiles\":true,\"paper\":\"a3\",\"orient\":\"auto\",\"fit\":false,\"sizeBy\":\"area\",\"areaW\":400,\"areaH\":263,\"squareLock\":false,\"cordMode\":\"ratio\",\"cordRatio\":0.47140452079103173}"
+    },
+    {
+      "name": "tall area, unlocked, legal, auto",
+      "input": "{\"v\":1,\"unit\":\"mm\",\"tw\":30,\"th\":27.77777777777778,\"cols\":3,\"rows\":9,\"cord\":9.6082805253011,\"shade\":\"205\",\"outline\":true,\"tiles\":true,\"paper\":\"legal\",\"orient\":\"auto\",\"fit\":false,\"sizeBy\":\"area\",\"areaW\":90,\"areaH\":250,\"squareLock\":false,\"cordMode\":\"ratio\",\"cordRatio\":0.47140452079103173}",
+      "filled": "{\"v\":1,\"unit\":\"mm\",\"tw\":65.3,\"th\":35.733333333333334,\"cols\":3,\"rows\":9,\"cord\":14.777055483514,\"shade\":\"205\",\"outline\":true,\"tiles\":true,\"paper\":\"legal\",\"orient\":\"auto\",\"fit\":false,\"sizeBy\":\"area\",\"areaW\":195.9,\"areaH\":321.6,\"squareLock\":false,\"cordMode\":\"ratio\",\"cordRatio\":0.47140452079103173}"
+    },
+    {
+      "name": "from tile mode, wide grid, auto",
+      "input": "{\"v\":1,\"unit\":\"mm\",\"tw\":20,\"th\":20,\"cols\":12,\"rows\":5,\"cord\":6.666666666666668,\"shade\":\"205\",\"outline\":true,\"tiles\":true,\"paper\":\"letter\",\"orient\":\"auto\",\"fit\":false,\"sizeBy\":\"tile\",\"areaW\":240,\"areaH\":100,\"squareLock\":true,\"cordMode\":\"ratio\",\"cordRatio\":0.47140452079103173}",
+      "filled": "{\"v\":1,\"unit\":\"mm\",\"tw\":21.616666666666664,\"th\":21.616666666666664,\"cols\":12,\"rows\":8,\"cord\":7.205555555555555,\"shade\":\"205\",\"outline\":true,\"tiles\":true,\"paper\":\"letter\",\"orient\":\"auto\",\"fit\":false,\"sizeBy\":\"area\",\"areaW\":259.4,\"areaH\":181.9,\"squareLock\":true,\"cordMode\":\"ratio\",\"cordRatio\":0.47140452079103173}"
+    },
+    {
+      "name": "from tile mode, tall grid, auto",
+      "input": "{\"v\":1,\"unit\":\"mm\",\"tw\":20,\"th\":25,\"cols\":4,\"rows\":9,\"cord\":7.362101738323104,\"shade\":\"205\",\"outline\":true,\"tiles\":true,\"paper\":\"tabloid\",\"orient\":\"auto\",\"fit\":false,\"sizeBy\":\"tile\",\"areaW\":80,\"areaH\":225,\"squareLock\":true,\"cordMode\":\"ratio\",\"cordRatio\":0.47140452079103173}",
+      "filled": "{\"v\":1,\"unit\":\"mm\",\"tw\":64.85,\"th\":44.2,\"cols\":4,\"rows\":9,\"cord\":17.217304552786256,\"shade\":\"205\",\"outline\":true,\"tiles\":true,\"paper\":\"tabloid\",\"orient\":\"auto\",\"fit\":false,\"sizeBy\":\"area\",\"areaW\":259.4,\"areaH\":397.8,\"squareLock\":false,\"cordMode\":\"ratio\",\"cordRatio\":0.47140452079103173}"
+    },
+    {
+      "name": "wide area, explicit portrait",
+      "input": "{\"v\":1,\"unit\":\"mm\",\"tw\":30,\"th\":30,\"cols\":10,\"rows\":3,\"cord\":10.000000000000002,\"shade\":\"205\",\"outline\":true,\"tiles\":true,\"paper\":\"letter\",\"orient\":\"portrait\",\"fit\":false,\"sizeBy\":\"area\",\"areaW\":300,\"areaH\":100,\"squareLock\":true,\"cordMode\":\"ratio\",\"cordRatio\":0.47140452079103173}",
+      "filled": "{\"v\":1,\"unit\":\"mm\",\"tw\":19.59,\"th\":19.59,\"cols\":10,\"rows\":12,\"cord\":6.530000000000001,\"shade\":\"205\",\"outline\":true,\"tiles\":true,\"paper\":\"letter\",\"orient\":\"portrait\",\"fit\":false,\"sizeBy\":\"area\",\"areaW\":195.9,\"areaH\":245.39999999999998,\"squareLock\":true,\"cordMode\":\"ratio\",\"cordRatio\":0.47140452079103173}"
+    }
+  ]
+}
