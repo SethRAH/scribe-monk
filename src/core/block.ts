@@ -54,7 +54,11 @@ export interface BlockType<P> {
   /** Short caption for the page footer (the page adds any scale note). */
   caption(p: P, unit: Unit): string;
   filename(p: P, unit: Unit, ext: string): string;
-  /** Stats line parts (may contain <b>), shown before the page's own part. */
+  /**
+   * Stats line parts, shown before the page's own part. The page sets them as
+   * innerHTML, so they must be trusted HTML built from numbers and fixed
+   * wording (e.g. <b>): never interpolate user-entered text here.
+   */
   statsLines(p: P, L: Layout, unit: Unit): string[];
   /** Warning when the block is larger than the printable area and not scaled to fit. */
   tooBig(p: P, availW: number, availH: number, unit: Unit): string;

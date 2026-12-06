@@ -145,3 +145,11 @@ describe('plait block code', () => {
     },
   );
 });
+
+describe('static heading in index.html', () => {
+  it("matches the default block's title and blurb (shown before JS runs, then overwritten)", () => {
+    const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+    expect(/<h2 class="tool" id="toolTitle">([^<]*)<\/h2>/.exec(html)?.[1]).toBe(plait.title);
+    expect(/<p id="toolBlurb">([^<]*)<\/p>/.exec(html)?.[1]).toBe(plait.blurb);
+  });
+});
