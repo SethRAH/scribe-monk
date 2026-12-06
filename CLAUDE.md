@@ -39,6 +39,7 @@ All geometry is in **millimetres**; inches are a display unit only (`src/core/un
   - `block.ts` — the `BlockType` contract every block implements.
   - `page.ts` — paper presets, margins, `PageSettings` (unit, paper, orient, fit), `layout()` (orientation, too-big, scale-to-fit).
   - `record.ts` — the saved record: `{ v: 1, ...page settings, ...block params }`, key `scribe-monk:<type>:v1`.
+  - `checks.ts` — small type guards (`isBool`, `isOneOf`) shared by the parsers.
   - `decorations.ts` — caption + true-size check bar, drawn in page mm, never scaled.
   - `plait-params.ts` — `PlaitBlockParams`, defaults, parse (with old-save migration), validation.
   - `sizing.ts` — `resolveSettings`: the one place that turns what the user edits
@@ -57,6 +58,98 @@ All geometry is in **millimetres**; inches are a display unit only (`src/core/un
   `block-form.ts` (form contract), `plait-form.ts` (plait fields, from `template#form-plait`),
   `storage.ts` (localStorage), `download.ts` (Blob + `<a download>`). Entry: `src/main.ts`.
   Generic modules must not name a block (`tests/block.test.ts` checks).
+
+### Blocks
+
+A **block** is one kind of drawing a page can place (the plait now; ruling lines
+and an initial-letter box next). The page around it — unit, paper, orientation,
+scale to fit, preview, stats/errors/warnings, caption + check bar, downloads,
+saving — is generic and knows no block by name.
+
+**The contract** — `BlockType<P>` in `src/core/block.ts`; the plait's is
+`src/blocks/plait.ts`. All lengths mm. Pure: no DOM, no storage, no page. Every
+method except `parse`/`resolve` takes *resolved* params.
+
+- `type` — id, and the storage key part (`scribe-monk:<type>:v1`). `title`,
+  `blurb`, `hint` — page heading, the line under it, the sentence added to the
+  printing hint (`#toolTitle`, `#toolBlurb`, `#toolHint`).
+- `sizing: 'intrinsic' | 'fill'` — size from own params, or takes the box it is
+  given. Declared only; the tool page handles intrinsic blocks only.
+- `recordOrder?` — key order of the saved record, page keys included. Only for
+  byte-identical re-saves of an existing format (the plait's pre-block order);
+  a new block leaves it out (default: page keys, then params' own order).
+- `defaults()`; `parse(raw)` — field by field with migration, **never throws**,
+  falls back to defaults; `resolve(p)` — fill in derived values (plait:
+  `resolveSettings`); `validate(p, unit)` — error strings, `[]` when drawable.
+- `size(p)` → `Box`; `shapes(p)` → `Shape[]` in local mm, origin top-left,
+  inside `[0, size]`, no page knowledge.
+- `caption(p, unit)` — short; the page appends any `SCALED TO …` note
+  (`footerCaption` in `decorations.ts`). `filename(p, unit, ext)`.
+- `statsLines(p, layout, unit)` — the block's stats parts (may contain `<b>`);
+  the page appends its own. `tooBig(p, availW, availH, unit)` — the warning when
+  too big and not scaled to fit.
+
+**Page settings vs block params.** `PageSettings` (`core/page.ts`: `unit`,
+`paper`, `orient`, `fit`; `PAGE_KEYS`, `PAGE_DEFAULTS`) belong to the page; all
+else (plait: sizing, cord, shade/outline/tiles — `PlaitBlockParams`) is the
+block's `P`. On disk it is still **one flat object** under the same key — for the
+plait `scribe-monk:plait:v1`, same JSON shape as before blocks. `parseRecord`
+(`core/record.ts`) splits on load: page fields checked there, the rest through
+`block.parse` then `block.resolve`; anything not a v1 object gives defaults.
+`serializeRecord` / `joinRecord` join `{ v: 1, ...page, ...params }` in
+`recordOrder`. `ui/storage.ts` (`loadRecord` / `saveRecord`) is the only
+localStorage access.
+
+**Generic page and output.** `src/ui/tool-page.ts` — `startToolPage(block, form)`:
+loads the record, owns the shell ids (units, `paper`, `orient`, `fit`, `stats`,
+`err`, `warn`, `dlPdf`/`dlSvg`, `preview`), mounts the block's form into
+`#blockForm`, and on every change resolves → validates → syncs the form →
+renders preview/stats/warnings → saves. `src/render/block-output.ts` —
+`blockLayout`, `blockSvg`, `blockPdf` for any block (keeps `SVG_PAD` 0.25, the
+white backing rect, and PDF order: shapes, then caption + check bar). These two,
+plus `block.ts`, `record.ts`, `page.ts`, `copy.ts`, `decorations.ts`,
+`block-form.ts`, `storage.ts`, must not mention the plait, cords or tiles:
+`tests/block.test.ts`, "generic page modules … never names the plait". Put
+block-specific behaviour behind a `BlockType` member instead.
+
+**Forms.** `src/ui/block-form.ts`: `BlockForm<P>.mount(container, host)` →
+`FormView<P>` with `sync(p, ctx)`. The host gives `get()`, `set(next)` (the page
+resolves and re-renders, which calls `sync`) and `context()` → `FormContext`
+`{ unit, avail(content: Box): Box }`; `sync` also gets `valid`. The plait's form
+(`ui/plait-form.ts`) clones `<template id="form-plait">` from `index.html` into
+its container and finds fields by `container.querySelector('[data-f="…"]')` —
+**no ids inside a block form**, so several can share a page (the folio). `avail`
+is supplied by the page (`printableBox(page, content)`, which applies the auto
+orientation rule); block code never reads paper or orientation —
+`tests/block.test.ts`, "plait block code … never reads paper or orientation (the
+page supplies avail)" (no `.paper`, `.orient`, `printableArea`, `printableBox`).
+
+**Registry.** None yet: `src/main.ts` calls `startToolPage(plait, plaitForm)`.
+A registry, hash route per `type` and tool switcher arrive with the second block
+(ruling lines); `fitTo` (fill a box) with the folio composer.
+
+#### How to add a block
+
+1. `src/blocks/<type>.ts` — export a `BlockType<P>`. Keep params/parse/validate
+   in `src/core/<type>-params.ts` and pure geometry in `src/core/`.
+2. Wording: the block's strings in `src/core/<type>-copy.ts` (as `plait-copy.ts`);
+   `core/copy.ts` is page wording only.
+3. Form: `src/ui/<type>-form.ts` implementing `BlockForm<P>`, plus
+   `<template id="form-<type>">` in `index.html` with `data-f` fields, no ids.
+   Use `host.context().avail` for anything that depends on the page.
+4. Wire it up: until the registry exists, that means `main.ts` (and adding the
+   registry/switcher — a generic change, keep it block-free).
+5. `fill` sizing needs tool-page/`block-output` support first; don't
+   special-case the block there.
+6. Tests: a contract suite like "plait block contract" in `tests/block.test.ts`
+   (defaults validate clean and resolve to themselves, `parse` of garbage gives
+   defaults, parse round-trip, shapes inside `[0, size]`, caption/filename);
+   add the block's files to the "never reads paper or orientation" list. Golden
+   parity fixtures are the plait's only — don't touch them.
+7. Storage: key comes from `type` (`scribe-monk:<type>:v1`); no `recordOrder`
+   needed. A breaking change later needs a new version, as below.
+8. `README.md` (what it's for, how to print) and a `dev-log/` entry; update
+   this file's module list.
 
 ### Drawing IR (`src/core/draw.ts`)
 
@@ -98,7 +191,7 @@ the test, not a fixture refresh.
 
 localStorage key **`scribe-monk:plait:v1`** (schema v1). Namespaced because the
 `sethrah.github.io` origin is shared with other projects. `parseRecord` / `parsePlaitParams` validate
-field by field and falls back to defaults for anything invalid. The sizing fields
+field by field and fall back to defaults for anything invalid (split/join: see Blocks). The sizing fields
 (`sizeBy`, `areaW`, `areaH`, `squareLock`, `cordMode`, `cordRatio`) were added to v1
 later: when missing they are derived from the saved drawing (area = tile × count,
 ratio = cord ÷ maxCord, proportional unless that ratio is > 98%), so old saves draw
