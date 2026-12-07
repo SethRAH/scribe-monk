@@ -159,3 +159,14 @@ test('Download PDF produces a non-empty PDF', async ({ page }) => {
   expect(pdf.subarray(-6).toString('latin1')).toMatch(/%%EOF\s*$/);
   await expect(page.locator('#status')).toHaveText('Saved plait-grid-4x5-0.75x0.75in-cord0.25.pdf');
 });
+
+test('a plait with nothing drawn (no shading, outline or tile lines) keeps both downloads enabled, as on main', async ({ page }) => {
+  await page.goto('./');
+  await field(page, 'shade').selectOption('none');
+  await field(page, 'outline').uncheck();
+  await field(page, 'tiles').uncheck();
+  await expect(page.locator('#preview svg path')).toHaveCount(0);
+  await expect(page.locator('#err')).toBeEmpty();
+  await expect(page.getByRole('button', { name: 'Download PDF' })).toBeEnabled();
+  await expect(page.getByRole('button', { name: 'Download SVG' })).toBeEnabled();
+});
