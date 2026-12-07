@@ -14,7 +14,7 @@ const nw = (n: number): string => `${+n.toFixed(2)}`;
 export const RULING_COPY = {
   // ---- page heading, tab and hint ----
   tab: 'Ruling lines',
-  title: 'Ruling Lines',
+  title: 'Ruling lines',
   blurb: 'Guide lines for lettering, measured in nib widths of your own pen.',
   hint: 'Lines fill the page from the top. Before you write, fill the box beside the first line with a nib ladder to check the heights against your pen.',
 

@@ -36,7 +36,7 @@ test('tabs: the plait is the default; the ruling tab draws lines and downloads',
   await tab(page, 'Ruling lines').click();
   await expect(page).toHaveURL(/\/scribe-monk\/#\/ruling$/);
   await expect(tab(page, 'Ruling lines')).toHaveAttribute('aria-current', 'page');
-  await expect(page.getByRole('heading', { name: 'Ruling Lines' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Ruling lines' })).toBeVisible();
   const preview = page.locator('#preview svg');
   await expect(preview).toBeVisible();
   expect(await preview.locator('path').count()).toBeGreaterThan(0);
@@ -107,7 +107,7 @@ test('each tool keeps its own settings across tab switches; unit and paper are s
 
 test('an unknown route shows the plait', async ({ page }) => {
   await page.goto('./#/nope');
-  await expect(page.getByRole('heading', { name: 'Celtic Plait Grid' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Celtic plait grid' })).toBeVisible();
   await expect(tab(page, 'Plait grid')).toHaveAttribute('aria-current', 'page');
 });
 
@@ -210,9 +210,9 @@ test('switching tabs does not stack listeners: one paper change after three roun
   await page.goto('./');
   for (let i = 0; i < 3; i++) {
     await tab(page, 'Ruling lines').click();
-    await expect(page.getByRole('heading', { name: 'Ruling Lines' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Ruling lines' })).toBeVisible();
     await tab(page, 'Plait grid').click();
-    await expect(page.getByRole('heading', { name: 'Celtic Plait Grid' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Celtic plait grid' })).toBeVisible();
   }
   await page.evaluate(() => ((window as unknown as { __writes: string[] }).__writes = []));
   await page.locator('#paper').selectOption('a4');

@@ -46,7 +46,7 @@ async function loadWith(page: Page, blob: string) {
 test('loads, draws the preview, and downloads the SVG', async ({ page }) => {
   await page.goto('./');
 
-  await expect(page.getByRole('heading', { name: 'Celtic Plait Grid' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Celtic plait grid' })).toBeVisible();
   const preview = page.locator('#preview svg');
   await expect(preview).toBeVisible();
   expect(await preview.locator('path').count()).toBeGreaterThan(0);
