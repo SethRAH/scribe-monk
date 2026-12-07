@@ -45,7 +45,7 @@ test('tabs: the plait is the default; the ruling tab draws lines and downloads',
   await expect(page.locator('#fit')).toBeDisabled();
   await expect(page.locator('#blockForm [id]')).toHaveCount(0);
 
-  await page.getByLabel('Nib width, mm (the width of its stroke)').fill('2');
+  await page.getByLabel('Nib width, mm (measure a full-width stroke)').fill('2');
   await expect(page.locator('#stats')).toHaveText(/^15 lines · x-height 0\.315 in \(8 mm\)/);
 
   const [download] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Download SVG' }).click()]);

@@ -2,7 +2,6 @@
  * All of the ruling block's wording in one place: heading, tab, field labels
  * (the form fills template#form-ruling's `data-l` slots from `labels`),
  * preset names and pen-angle hints, validation errors, stats and caption.
- * Placeholder wording, to be refined.
  */
 import { fmtU, type Unit } from './units.ts';
 
@@ -17,31 +16,31 @@ export const RULING_COPY = {
   tab: 'Ruling lines',
   title: 'Ruling Lines',
   blurb: 'Guide lines for lettering, measured in nib widths of your own pen.',
-  hint: 'Lines fill the page from the top. Rule a nib ladder in the box beside the first line to check the heights with your pen.',
+  hint: 'Lines fill the page from the top. Before you write, fill the box beside the first line with a nib ladder to check the heights against your pen.',
 
   // ---- form labels (legends, field labels, options, checkboxes) ----
   labels: {
-    preset: 'Script',
+    preset: 'Hand',
     presetCustom: 'Custom',
     nibLegend: 'Nib',
-    nib: 'Nib width, mm (the width of its stroke)',
-    heightsLegend: 'Heights, in nib widths',
+    nib: 'Nib width, mm (measure a full-width stroke)',
+    heightsLegend: 'Letter heights, in nib widths',
     xNibs: 'x-height',
     ascNibs: 'Ascender',
     descNibs: 'Descender',
-    interlineNibs: 'Between lines (baseline to next waistline)',
-    linesLegend: 'Lines',
+    interlineNibs: 'Space between lines (baseline to next waistline)',
+    linesLegend: 'Guide lines',
     showAsc: 'Ascender line',
     showDesc: 'Descender line',
     bounds: 'Vertical lines at both ends',
-    ladder: 'Ladder box beside the first line',
+    ladder: 'Box for a nib ladder beside the first line',
     slantLegend: 'Slant lines',
-    slant: 'Slant lines',
+    slant: 'Show slant lines',
     slantAngle: 'Angle from vertical, degrees',
     styleLegend: 'Line style',
-    lineStyle: 'Lines',
-    thin: 'Thin grey (write on the sheet)',
-    bold: 'Bold black (under vellum or layout paper)',
+    lineStyle: 'Print as',
+    thin: 'Thin grey (to write on this sheet)',
+    bold: 'Bold black (a guide sheet under vellum or layout paper)',
   },
   /** The spacing field's label names the page unit. */
   slantSpacingLabel: (unit: Unit) => `Spacing, ${unit}`,
@@ -51,21 +50,21 @@ export const RULING_COPY = {
   },
   /** Pen angle: hint text only. */
   penAngle: {
-    uncial: 'Uncial: pen angle about 20°.',
-    insular: 'Insular majuscule: pen nearly flat, about 0–5°.',
+    uncial: 'Upright, with short ascenders and descenders. Hold the pen at about 20°. The pen angle is a note for you; it isn’t drawn.',
+    insular: 'Upright; x-height 3.5–4 nib widths, ascenders and descenders about 1. Hold the pen nearly flat, about 0–5°. The pen angle is a note for you; it isn’t drawn.',
   },
 
   // ---- validation ----
   nibRange: (max: number) => `Nib width must be more than 0 and at most ${max} mm.`,
   nibsRange: (what: string, max: number) => `${what} must be more than 0 and at most ${max} nib widths.`,
-  interlineRange: (max: number) => `The space between lines must be from 0 to ${max} nib widths.`,
+  interlineRange: (max: number) => `Space between lines must be from 0 to ${max} nib widths.`,
   slantAngleRange: (max: number) => `Slant angle must be from 0° to ${max}°.`,
   slantSpacingRange: (min: string, max: string) => `Slant line spacing must be from ${min} to ${max}.`,
 
   // ---- stats, live note and caption ----
   /** Stats parts: trusted HTML from numbers only. */
   stats: (lines: number, xMm: number, pitchMm: number, unit: Unit): string[] => [
-    lines === 0 ? '<b>No line fits</b> — use a smaller nib or fewer nib widths' : `<b>${lines} ${lines === 1 ? 'line' : 'lines'}</b>`,
+    lines === 0 ? '<b>No line fits</b> — try a smaller nib or fewer nib widths' : `<b>${lines} ${lines === 1 ? 'line' : 'lines'}</b>`,
     `x-height <b>${withMm(xMm, unit)}</b>`,
     `baseline to baseline ${withMm(pitchMm, unit)}`,
   ],

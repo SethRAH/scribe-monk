@@ -44,26 +44,71 @@ Your settings are remembered in this browser.
 
 ## Ruling lines
 
-The second tool (the **Ruling lines** tab) rules guide lines for lettering,
-measured in nib widths of your own pen. Set the nib width in mm (the width of
-the stroke your nib makes), then the x-height, ascender and descender in nib
-widths, and the space between lines (baseline to the next waistline; by
-default one x-height). Pick **Uncial** or **Insular majuscule** to start from
-their proportions, then edit anything. Ascender and descender lines, slant
-lines and vertical end lines are optional; a blank box beside the first line
-is there for your own nib ladder. Lines fill the page from the top, always at
-true size, in thin grey (to write on) or bold black (to show through vellum).
+The **Ruling lines** tab rules guide lines for lettering, measured in nib
+widths of your own pen, so the letters come out in the right proportions
+whatever pen you use.
 
-Units and paper are shared between the tools; each tool remembers its own
-settings.
+1. Measure your nib: make a short stroke at the nib's full width and measure
+   it. Enter it as **Nib width (mm)**; the nib is always in mm.
+2. Choose a **Hand** to start from its proportions, or set your own.
+3. Choose which guide lines to show, and the line style.
+4. **Download PDF** and print it at 100% (see [Printing](#printing-use-100--actual-size)).
 
-### Printing: use 100% / "Actual size"
+Lines fill the page from the top, as many whole lines as fit, and always
+print at true size: "Scale down to fit" does not apply on this tab, and
+**Auto** orientation means portrait.
+
+### Hands
+
+| Hand | x-height | Ascenders | Descenders | Pen angle |
+| --- | --- | --- | --- | --- |
+| **Uncial** | 4 | 1.5 | 1.5 | about 20° |
+| **Insular majuscule** | 3.5 | 1 | 1 | nearly flat, about 0–5° |
+
+Heights are in nib widths. Both hands are upright, and choosing one sets the
+space between lines to one x-height. Some Insular majuscule hands run to an
+x-height of 4 nib widths; change it if your exemplar does. The pen angle is a
+note for you as you write; it is not drawn. Edit any value and the hand shows
+**Custom**.
+
+### Settings
+
+- **x-height** — baseline to waistline: the body of the letters.
+- **Ascender** / **Descender** — how far strokes rise above the waistline and
+  fall below the baseline. Room is always left for them, so turning their
+  lines on or off never moves a baseline.
+- **Space between lines** — from one baseline to the next line's waistline.
+  0 means the lines touch; the default, one x-height, puts baselines two
+  x-heights apart.
+- **Ascender line** / **Descender line** — dashed; off by default (baseline
+  and waistline only).
+- **Vertical lines at both ends** — upright lines marking the edges of the
+  ruled area.
+- **Slant lines** — lines across the ruled area at an angle from vertical,
+  spaced in the page unit. Off by default; both hands are upright.
+- **Line style** — **Thin grey** to write on the printed sheet, or **Bold
+  black** to use as a guide sheet under vellum or layout paper.
+
+### The nib ladder
+
+With **Box for a nib ladder** on (the default), a blank box sits beside the
+first line, from its ascender line to its descender line, three nib widths
+wide. Before you write, fill it with a ladder of square nib-width marks,
+alternating left and right, to check that the ruled heights match your pen.
+
+### Shared page settings
+
+Units, paper size, orientation and scale to fit are shared by both tools:
+change them on one tab and the other follows. Each tool remembers its own
+settings in this browser.
+
+## Printing: use 100% / "Actual size"
 
 Print the PDF at **100% / "Actual size"** — turn off "Fit to page", "Shrink
 oversized pages" or similar in the print dialog, or every measurement on the
 page will be off. Each page has a check bar (2 in, or 50 mm in mm mode) along
 the bottom: measure it with a ruler after printing to confirm the scale. If
-you ticked "Scale down to fit", the grid is scaled but the check bar is not,
+you ticked "Scale down to fit" for a plait grid, the grid is scaled but the check bar is not,
 and the caption says so.
 
 ## Local development
