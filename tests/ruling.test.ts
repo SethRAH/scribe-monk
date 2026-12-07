@@ -19,7 +19,7 @@ import {
   validateRuling,
   type RulingParams,
 } from '../src/core/ruling-params.ts';
-import { clipSegment, ladderBox, LINE_STYLE, lineHeight, linePitch, ruledSpan, rulingLines, rulingShapes, slantLines } from '../src/core/ruling.ts';
+import { clipSegment, ladderBox, LINE_STYLE, MAX_LINES, lineHeight, linePitch, ruledSpan, rulingLines, rulingShapes, slantLines } from '../src/core/ruling.ts';
 import { blockLayout, blockPdf, blockSvg, layoutBox } from '../src/render/block-output.ts';
 import { normPdf, recorder } from './normalize.ts';
 
@@ -74,6 +74,20 @@ describe('rulingLines', () => {
     expect(rulingLines(p, { w: 10, h: 93.999 }).lines).toHaveLength(5);
     expect(rulingLines(p, { w: 10, h: 14 }).lines).toHaveLength(1);
     expect(rulingLines(p, { w: 10, h: 13.9 }).lines).toHaveLength(0);
+  });
+
+  it('never loops: an infinitely tall box gives at most MAX_LINES lines', () => {
+    const { lines } = rulingLines(p, { w: 10, h: Infinity });
+    expect(lines).toHaveLength(MAX_LINES);
+    expect(lines.every((l) => Object.values(l).every(Number.isFinite))).toBe(true);
+  });
+
+  it('no lines for a non-finite or non-positive pitch, or a NaN box', () => {
+    for (const q of [{ ...p, nib: 0 }, { ...p, nib: -1 }, { ...p, nib: NaN }, { ...p, interlineNibs: Infinity }, { ...p, xNibs: 0, interlineNibs: 0 }])
+      expect(rulingLines(q, { w: 10, h: 100 }).lines).toEqual([]);
+    expect(rulingLines(p, { w: 10, h: NaN }).lines).toEqual([]);
+    expect(rulingShapes({ ...D, bounds: true }, { w: 100, h: Infinity })).toEqual([]);
+    expect(rulingShapes(D, { w: 0, h: 100 })).toEqual([]);
   });
 
   it('interline 0: zones touch, pitch is one x-height', () => {
@@ -272,6 +286,8 @@ describe('ruling params', () => {
 
   it.each([
     ['nib', 0],
+    ['nib', 0.09],
+    ['nib', 1e-9],
     ['nib', 26],
     ['xNibs', 0],
     ['ascNibs', 0],
@@ -364,7 +380,7 @@ describe('ruling block contract', () => {
 
   it('caption and filename', () => {
     const n = rulingLines(p, box).lines.length;
-    expect(ruling.caption(p, 'in', box)).toBe(`Ruling  ·  nib 3 mm  ·  x 4 nw (12 mm)  ·  asc 1.5 / desc 1.5  ·  interline 4 nw  ·  ${n} lines`);
+    expect(ruling.caption(p, 'in', box)).toBe(`Ruling  ·  nib 3 mm  ·  x 4 nw (12 mm)  ·  asc 1.5 / desc 1.5  ·  gap 4 nw  ·  ${n} lines`);
     expect(ruling.filename(p, 'in', 'pdf')).toBe('ruling-nib3mm-x4-asc1.5-desc1.5-gap4.pdf');
   });
 

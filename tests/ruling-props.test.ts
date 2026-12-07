@@ -12,7 +12,7 @@
  * the block box runs to the last descender line (plan: "first ruled line top
  * to last baseline"); the ladder box sits inside the block box and pushes the
  * lines right (plan: "a blank ladder box in the margin"); the caption says
- * "interline N nw" while the plan's sample caption and the filename say "gap".
+ * now "gap N nw", the same word as the filename and the plan's sample caption.
  */
 import { ruling } from '../src/blocks/ruling.ts';
 import type { Box } from '../src/core/block.ts';
@@ -203,12 +203,12 @@ describe('degenerate boxes', () => {
   });
 
   /**
-   * BUG (low: only reachable by calling rulingShapes with an unchecked box, e.g.
+   * Was a BUG, fixed (low: only reachable by calling rulingShapes with an unchecked box, e.g.
    * from the future composer): a NaN box width gives NaN x coordinates
    * (ruledSpan: Math.min(x0, NaN)), which the SVG writes as "NaN" and jsPDF
    * rejects. Trigger: rulingShapes({ ...RULING_DEFAULTS, bounds: true }, { w: NaN, h: 300 }).
    */
-  it.fails('BUG: NaN box width never puts NaN into the shapes', () => {
+  it('fixed: NaN box width never puts NaN into the shapes', () => {
     const shapes = rulingShapes({ ...D, bounds: true }, { w: NaN, h: 300 });
     for (const s of shapes) for (const [x, y] of points(s)) expect(Number.isNaN(x) || Number.isNaN(y)).toBe(false);
   });
@@ -272,9 +272,10 @@ describe('as built vs plan', () => {
     expect(points(ys).every(([x]) => x >= x0)).toBe(true);
   });
 
-  it('as built: caption says "interline N nw"; the plan’s sample caption and the filename say "gap"', () => {
+  it('caption and filename both say "gap"', () => {
     const box = fillBox({ paper: 'letter', orient: 'auto', fit: false });
-    expect(ruling.caption(D, 'mm', box)).toMatch(/interline 4 nw/);
+    expect(ruling.caption(D, 'mm', box)).toMatch(/gap 4 nw/);
+    expect(ruling.caption(D, 'mm', box)).not.toMatch(/interline/);
     expect(ruling.filename(D, 'mm', 'svg')).toMatch(/-gap4\./);
   });
 });
@@ -423,14 +424,14 @@ describe('hostile numbers', () => {
   });
 
   /**
-   * BUG (low: rulingLines is exported for the composer and initial-letter box,
+   * Was a BUG, fixed (low: rulingLines is exported for the composer and initial-letter box,
    * which may not validate; through the block interlineNibs ≤ 40): when the
    * pitch overflows to Infinity but one line still fits, line 0's top is
    * 0 × Infinity = NaN, so rulingLines returns a line whose four positions are
    * all NaN. Trigger: rulingLines({ nib: 3, xNibs: 4, ascNibs: 1.5, descNibs: 1.5,
    * interlineNibs: 1e308 }, { w: 200, h: 250 }) → [{ asc: NaN, waist: NaN, base: NaN, desc: NaN }].
    */
-  it.fails('BUG: an overflowing pitch (interline 1e308) never yields NaN positions', () => {
+  it('fixed: an overflowing pitch (interline 1e308) never yields NaN positions', () => {
     const { lines } = rulingLines({ ...D, interlineNibs: 1e308 }, { w: 200, h: 250 });
     for (const l of lines) for (const v of Object.values(l)) expect(Number.isFinite(v)).toBe(true);
   });
@@ -463,7 +464,7 @@ describe('hostile numbers', () => {
   });
 
   /**
-   * BUG: the nib has no lower bound beyond "> 0" (RANGES.nib minExclusive 0),
+   * Was a BUG, fixed (min nib 0.1 mm + MAX_LINES cap): the nib had no lower bound beyond "> 0" (RANGES.nib minExclusive 0),
    * and neither do xNibs (> 0) or interlineNibs (≥ 0). rulingLines builds one
    * object per line with no cap, so a valid-but-tiny nib asks for an
    * astronomical number of lines: the page hangs (and runs out of memory)
@@ -473,11 +474,12 @@ describe('hostile numbers', () => {
    *   localStorage['scribe-monk:ruling:v1'] = '{"v":1,"nib":1e-300}'  then load #/ruling
    * (Not called here: it would hang the test. The count is computed instead.)
    */
-  it.fails('BUG: params that validate clean never ask for more than 10 000 lines on the largest paper', () => {
+  it('fixed: params that validate clean never ask for more than 10 000 lines on the largest paper', () => {
     const box = fillBox({ paper: 'tabloid', orient: 'portrait', fit: false });
     for (const nib of [1e-9, 1e-300]) {
       const p = { ...D, nib };
-      expect(parseRulingParams({ nib }).nib).toBe(nib); // a saved record keeps it
+      expect(parseRulingParams({ nib }).nib).toBe(D.nib); // a saved record falls back to the default
+      expect(validateRuling(p, 'mm')).toHaveLength(1); // typed, it is an error
       if (validateRuling(p, 'mm').length) continue;
       const count = Math.floor((box.h - lineHeight(p)) / linePitch(p)) + 1;
       expect(count, `nib ${nib} mm → ${count} lines`).toBeLessThanOrEqual(10_000);

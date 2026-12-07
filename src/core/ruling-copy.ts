@@ -55,7 +55,7 @@ export const RULING_COPY = {
   },
 
   // ---- validation ----
-  nibRange: (max: number) => `Nib width must be more than 0 and at most ${max} mm.`,
+  nibRange: (min: number, max: number) => `Nib width must be from ${min} to ${max} mm.`,
   nibsRange: (what: string, max: number) => `${what} must be more than 0 and at most ${max} nib widths.`,
   interlineRange: (max: number) => `Space between lines must be from 0 to ${max} nib widths.`,
   slantAngleRange: (max: number) => `Slant angle must be from 0° to ${max}°.`,
@@ -71,7 +71,7 @@ export const RULING_COPY = {
   heights: (xMm: number, ascMm: number, descMm: number, unit: Unit) =>
     `x-height ${withMm(xMm, unit)} · ascender ${withMm(ascMm, unit)} · descender ${withMm(descMm, unit)}`,
   caption: (nibMm: number, x: number, asc: number, desc: number, interline: number, xMm: number, lines: number) =>
-    `Ruling  ·  nib ${fmtU(nibMm, 'mm')}  ·  x ${nw(x)} nw (${fmtU(xMm, 'mm')})  ·  asc ${nw(asc)} / desc ${nw(desc)}  ·  interline ${nw(interline)} nw  ·  ${lines} ${lines === 1 ? 'line' : 'lines'}`,
+    `Ruling  ·  nib ${fmtU(nibMm, 'mm')}  ·  x ${nw(x)} nw (${fmtU(xMm, 'mm')})  ·  asc ${nw(asc)} / desc ${nw(desc)}  ·  gap ${nw(interline)} nw  ·  ${lines} ${lines === 1 ? 'line' : 'lines'}`,
   filename: (nibMm: number, x: number, asc: number, desc: number, interline: number, ext: string) =>
     `ruling-nib${+nibMm.toFixed(2)}mm-x${nw(x)}-asc${nw(asc)}-desc${nw(desc)}-gap${nw(interline)}.${ext}`,
 } as const;

@@ -219,3 +219,14 @@ test('switching tabs does not stack listeners: one paper change after three roun
   await expect(page.locator('#paper')).toHaveValue('a4');
   expect(await page.evaluate(() => (window as unknown as { __writes: string[] }).__writes)).toEqual([PAGE, PLAIT]);
 });
+
+test('a tiny nib never hangs the page: typed, it is an error; stored, it falls back to the default', async ({ page }) => {
+  await page.goto('./#/ruling');
+  await field(page, 'nib').fill('0.000000001');
+  await expect(page.locator('#err')).toHaveText(/Nib width must be from 0\.1 to 25 mm/);
+  await expect(page.getByRole('button', { name: 'Download SVG' })).toBeDisabled();
+  await page.evaluate((k) => localStorage.setItem(k, '{"v":1,"nib":1e-300}'), RULING);
+  await page.reload();
+  await expect(field(page, 'nib')).toHaveValue('3');
+  await expect(page.locator('#stats')).toHaveText(/^10 lines/);
+});

@@ -79,7 +79,7 @@ type NumKey = 'nib' | 'xNibs' | 'ascNibs' | 'descNibs' | 'interlineNibs' | 'slan
 
 /** Allowed ranges, inclusive. `minExclusive`: the value must be greater than `min`. */
 export const RANGES: Readonly<Record<NumKey, { min: number; max: number; minExclusive?: boolean }>> = {
-  nib: { min: 0, max: 25, minExclusive: true },
+  nib: { min: 0.1, max: 25 },
   xNibs: { min: 0, max: 20, minExclusive: true },
   ascNibs: { min: 0, max: 20, minExclusive: true },
   descNibs: { min: 0, max: 20, minExclusive: true },
@@ -127,7 +127,7 @@ export const slantFieldsValid = (p: Pick<RulingParams, 'slantAngle' | 'slantSpac
 export function validateRuling(p: RulingParams, unit: Unit): string[] {
   const C = RULING_COPY;
   const errs: string[] = [];
-  if (!inRange('nib', p.nib)) errs.push(C.nibRange(RANGES.nib.max));
+  if (!inRange('nib', p.nib)) errs.push(C.nibRange(RANGES.nib.min, RANGES.nib.max));
   if (!inRange('xNibs', p.xNibs)) errs.push(C.nibsRange(C.labels.xNibs, RANGES.xNibs.max));
   if (!inRange('ascNibs', p.ascNibs)) errs.push(C.nibsRange(C.labels.ascNibs, RANGES.ascNibs.max));
   if (!inRange('descNibs', p.descNibs)) errs.push(C.nibsRange(C.labels.descNibs, RANGES.descNibs.max));

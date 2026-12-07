@@ -22,6 +22,12 @@ export interface RuledLine {
 /** What positions the lines: nib and the four heights. */
 export type LineParams = Pick<RulingParams, 'nib' | 'xNibs' | 'ascNibs' | 'descNibs' | 'interlineNibs'>;
 
+/**
+ * Hard limit on lines in one box, whatever the params: a safety net for callers
+ * that don't validate (the smallest valid nib on the tallest paper needs ~500).
+ */
+export const MAX_LINES = 2000;
+
 /** Tolerance for "fits", mm (floating point only). */
 const EPS = 1e-9;
 
@@ -43,11 +49,17 @@ export function rulingLines(p: LineParams, box: Box): { lines: RuledLine[]; pitc
   const h = lineHeight(p);
   const asc = p.nib * p.ascNibs;
   const x = p.nib * p.xNibs;
-  const n = h > box.h + EPS || !(pitch > 0) ? 0 : Math.floor((box.h - h + EPS) / pitch) + 1;
+  // Unchecked callers (composer, initial box) must never loop or get NaN: no lines
+  // for a non-finite or non-positive pitch or height, and never more than MAX_LINES.
+  if (!(Number.isFinite(pitch) && pitch > 0 && Number.isFinite(h) && h > 0 && Number.isFinite(asc) && Number.isFinite(x)) || !(box.h + EPS >= h))
+    return { lines: [], pitch };
+  const n = Math.min(MAX_LINES, Math.floor((box.h - h + EPS) / pitch) + 1);
   const lines: RuledLine[] = [];
   for (let i = 0; i < n; i++) {
     const top = i * pitch;
-    lines.push({ asc: top, waist: top + asc, base: top + asc + x, desc: top + h });
+    const line = { asc: top, waist: top + asc, base: top + asc + x, desc: top + h };
+    if (!Object.values(line).every(Number.isFinite)) return { lines: [], pitch };
+    lines.push(line);
   }
   return { lines, pitch };
 }
@@ -131,6 +143,8 @@ export const ASC_DESC_DASH = [2, 1.5] as const;
 
 /** The ruled sheet's shapes in `box`. */
 export function rulingShapes(p: RulingParams, box: Box): Shape[] {
+  // An unusable box (NaN, infinite, empty) draws nothing rather than NaN coordinates.
+  if (!(Number.isFinite(box.w) && Number.isFinite(box.h) && box.w > 0 && box.h > 0)) return [];
   const style = LINE_STYLE[p.lineStyle];
   const { lines } = rulingLines(p, box);
   const { x0, x1 } = ruledSpan(p, box);
