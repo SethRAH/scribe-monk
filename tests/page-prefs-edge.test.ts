@@ -8,26 +8,20 @@
  * to main's re-save in every order), and storage that throws.
  * The two-tab storage-event behaviour needs a browser: e2e/page-sync.spec.ts.
  */
-import { readFileSync } from 'node:fs';
 import { plait } from '../src/blocks/plait.ts';
 import { ruling } from '../src/blocks/ruling.ts';
 import type { BlockType } from '../src/core/block.ts';
 import { PAGE_DEFAULTS, type PageSettings } from '../src/core/page.ts';
 import { PAGE_STORAGE_KEY, parseRecord, resolvePagePrefs, serializePagePrefs, serializeRecord } from '../src/core/record.ts';
 import { loadPagePrefs, loadRecord, savePagePrefs, saveRecord } from '../src/ui/storage.ts';
+import { CORPUS_CASES } from './resave-cases.ts';
 
 const PLAIT = 'scribe-monk:plait:v1';
 const RULING = 'scribe-monk:ruling:v1';
 const SEEDS = [plait, ruling];
 
-interface Case {
-  group: string;
-  name: string;
-  blob: string | null;
-  resaved: string;
-  resaved2: string;
-}
-const corpus = JSON.parse(readFileSync(new URL('./fixtures/resave-corpus.json', import.meta.url), 'utf8')) as { cases: Case[] };
+/** The re-save corpus: main's bytes, with PR #7's overflow fix applied (tests/resave-cases.ts). */
+const corpus = { cases: CORPUS_CASES };
 const table = corpus.cases.map((c) => [`${c.group}: ${c.name}`, c] as const);
 
 function fakeStorage(initial: Record<string, string> = {}) {

@@ -5,7 +5,6 @@
  * never writes the plait key. Old plait saves still re-save and lay out exactly
  * as main did when the shared key is seeded from them.
  */
-import { readFileSync } from 'node:fs';
 import { plait } from '../src/blocks/plait.ts';
 import { ruling } from '../src/blocks/ruling.ts';
 import type { BlockType } from '../src/core/block.ts';
@@ -14,14 +13,14 @@ import { PAGE_STORAGE_KEY, parseRecord, resolvePagePrefs, serializePagePrefs, se
 import { routeFor, routeHash } from '../src/core/route.ts';
 import { blockLayout } from '../src/render/block-output.ts';
 import { loadPagePrefs, loadRecord, savePagePrefs, saveRecord } from '../src/ui/storage.ts';
+import { CORPUS_CASES } from './resave-cases.ts';
 
 const PLAIT = 'scribe-monk:plait:v1';
 const RULING = 'scribe-monk:ruling:v1';
 const SEEDS = [plait, ruling];
 
-const corpus = JSON.parse(readFileSync(new URL('./fixtures/resave-corpus.json', import.meta.url), 'utf8')) as {
-  cases: { group: string; name: string; blob: string | null; resaved: string }[];
-};
+/** The re-save corpus: main's bytes, with PR #7's overflow fix applied (tests/resave-cases.ts). */
+const corpus = { cases: CORPUS_CASES };
 const table = corpus.cases.map((c) => [`${c.group}: ${c.name}`, c] as const);
 
 function fakeStorage(initial: Record<string, string> = {}) {
