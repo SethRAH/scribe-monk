@@ -144,9 +144,11 @@ export function mountToolPage<P>(block: BlockType<P>, form: BlockForm<P>, seeds:
     try {
       ({ jsPDF: JsPDF } = await import('jspdf'));
     } catch {
-      status(COPY.pdfLibFailed);
+      if (!signal.aborted) status(COPY.pdfLibFailed);
       return;
     }
+    // The library loads asynchronously: the user may have switched tools meanwhile.
+    if (signal.aborted) return;
     try {
       const doc = blockPdf(block, params, page, (opts) => new JsPDF(opts));
       downloadFile(name, doc.output('blob'));

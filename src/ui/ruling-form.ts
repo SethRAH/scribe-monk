@@ -5,7 +5,7 @@
  * core/ruling-copy.ts, so the wording lives in one place.
  */
 import { RULING_COPY } from '../core/ruling-copy.ts';
-import { applyPreset, LINE_STYLES, PRESET_IDS, presetOf, type LineStyle, type PresetId, type RulingParams } from '../core/ruling-params.ts';
+import { applyPreset, LINE_STYLES, PRESET_IDS, presetOf, slantFieldsValid, type LineStyle, type PresetId, type RulingParams } from '../core/ruling-params.ts';
 import { fmt, fromUnit } from '../core/units.ts';
 import type { BlockForm } from './block-form.ts';
 
@@ -64,7 +64,8 @@ export const rulingForm: BlockForm<RulingParams> = {
         for (const f of PLAIN) show(f, num(p[f]));
         show('slantSpacing', Number.isFinite(p.slantSpacing) ? fmt(p.slantSpacing, unit) : '');
         for (const f of CHECKS) $(f).checked = p[f];
-        $('slantBox').hidden = !p.slant;
+        // Hidden with slant off, unless an invalid value there needs fixing.
+        $('slantBox').hidden = !p.slant && slantFieldsValid(p);
         $('slantSpacingLabel').textContent = RULING_COPY.slantSpacingLabel(unit);
         const preset = presetOf(p);
         $<HTMLSelectElement>('preset').value = preset;

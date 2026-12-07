@@ -49,3 +49,8 @@ adversarial review and the owner's round-2 decisions).
   prints; slant spacing is stored in mm, only displayed in the page unit; when
   nothing is drawn (no line fits) both downloads are disabled. Ladder and dash
   visuals are pending the owner.
+- **Code review follow-ups:** slant angle and spacing are validated even with
+  slant lines off (the fields stay visible until fixed), so a save never holds
+  null; tab switches don't stack listeners (tested); a PDF that finishes loading
+  after the tool was unmounted writes no status. The line-fit rule lives only in
+  `rulingLines`.

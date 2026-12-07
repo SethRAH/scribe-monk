@@ -120,6 +120,10 @@ export function parseRulingParams(raw: unknown): RulingParams {
   return p;
 }
 
+/** The slant angle and spacing are both valid (the form keeps them visible until they are). */
+export const slantFieldsValid = (p: Pick<RulingParams, 'slantAngle' | 'slantSpacing'>): boolean =>
+  inRange('slantAngle', p.slantAngle) && inRange('slantSpacing', p.slantSpacing);
+
 export function validateRuling(p: RulingParams, unit: Unit): string[] {
   const C = RULING_COPY;
   const errs: string[] = [];
@@ -128,10 +132,9 @@ export function validateRuling(p: RulingParams, unit: Unit): string[] {
   if (!inRange('ascNibs', p.ascNibs)) errs.push(C.nibsRange(C.labels.ascNibs, RANGES.ascNibs.max));
   if (!inRange('descNibs', p.descNibs)) errs.push(C.nibsRange(C.labels.descNibs, RANGES.descNibs.max));
   if (!inRange('interlineNibs', p.interlineNibs)) errs.push(C.interlineRange(RANGES.interlineNibs.max));
-  if (p.slant) {
-    if (!inRange('slantAngle', p.slantAngle)) errs.push(C.slantAngleRange(RANGES.slantAngle.max));
-    if (!inRange('slantSpacing', p.slantSpacing))
-      errs.push(C.slantSpacingRange(fmtU(RANGES.slantSpacing.min, unit), fmtU(RANGES.slantSpacing.max, unit)));
-  }
+  // Checked even with slant lines off, so a save never holds an invalid (or null) angle or spacing.
+  if (!inRange('slantAngle', p.slantAngle)) errs.push(C.slantAngleRange(RANGES.slantAngle.max));
+  if (!inRange('slantSpacing', p.slantSpacing))
+    errs.push(C.slantSpacingRange(fmtU(RANGES.slantSpacing.min, unit), fmtU(RANGES.slantSpacing.max, unit)));
   return errs;
 }

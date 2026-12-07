@@ -182,3 +182,40 @@ test('when no line fits, both downloads are disabled', async ({ page }) => {
   await expect(pdf).toBeEnabled();
   await expect(svg).toBeEnabled();
 });
+
+test('slant on, clear the angle, slant off: the error stays fixable and nothing null is saved', async ({ page }) => {
+  await page.goto('./#/ruling');
+  await field(page, 'slant').check();
+  await field(page, 'slantAngle').fill('');
+  await field(page, 'slant').uncheck();
+  await expect(page.locator('#err')).toHaveText(/Slant angle/);
+  await expect(field(page, 'slantBox')).toBeVisible();
+  expect(await stored(page, RULING)).not.toMatch(/null/);
+  await field(page, 'slantAngle').fill('5');
+  await expect(page.locator('#err')).toBeEmpty();
+  await expect(field(page, 'slantBox')).toBeHidden();
+  expect(JSON.parse((await stored(page, RULING))!)).toMatchObject({ slant: false, slantAngle: 5 });
+});
+
+test('switching tabs does not stack listeners: one paper change after three round trips saves once', async ({ page }) => {
+  await page.addInitScript(() => {
+    const w = window as unknown as { __writes: string[] };
+    w.__writes = [];
+    const set = Storage.prototype.setItem;
+    Storage.prototype.setItem = function (k: string, v: string) {
+      w.__writes.push(k);
+      return set.call(this, k, v);
+    };
+  });
+  await page.goto('./');
+  for (let i = 0; i < 3; i++) {
+    await tab(page, 'Ruling lines').click();
+    await expect(page.getByRole('heading', { name: 'Ruling Lines' })).toBeVisible();
+    await tab(page, 'Plait grid').click();
+    await expect(page.getByRole('heading', { name: 'Celtic Plait Grid' })).toBeVisible();
+  }
+  await page.evaluate(() => ((window as unknown as { __writes: string[] }).__writes = []));
+  await page.locator('#paper').selectOption('a4');
+  await expect(page.locator('#paper')).toHaveValue('a4');
+  expect(await page.evaluate(() => (window as unknown as { __writes: string[] }).__writes)).toEqual([PAGE, PLAIT]);
+});

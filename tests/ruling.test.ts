@@ -288,10 +288,11 @@ describe('ruling params', () => {
     expect(parseRulingParams({ slantSpacing: 12.7 }).slantSpacing).toBe(12.7);
   });
 
-  it('slant angle and spacing are checked only when slant lines are on', () => {
+  it('slant angle and spacing are checked whether or not slant lines are on', () => {
     const bad = { ...D, slantAngle: 80, slantSpacing: 0.5 };
-    expect(validateRuling(bad, 'mm')).toEqual([]);
+    expect(validateRuling(bad, 'mm')).toHaveLength(2);
     expect(validateRuling({ ...bad, slant: true }, 'mm')).toHaveLength(2);
+    expect(validateRuling({ ...D, slantAngle: NaN }, 'mm')).toHaveLength(1);
     expect(validateRuling({ ...bad, slant: true }, 'in').join(' ')).toMatch(/0\.039 in/);
   });
 
@@ -305,6 +306,28 @@ describe('ruling params', () => {
       expect(parseRulingParams({ [k]: r.max })[k as keyof RulingParams]).toBe(r.max);
       expect(parseRulingParams({ [k]: r.max + 1 })[k as keyof RulingParams]).toBe(D[k as keyof RulingParams]);
     }
+  });
+});
+
+describe('a ruling save never contains null', () => {
+  it('fuzz: whatever the fields hold, params that validate serialize without null or NaN', () => {
+    const rand = rng(424242);
+    const odd = [NaN, Infinity, -Infinity, -1, 0, 0.5, 1, 4, 61, 1e9];
+    const keys = Object.keys(RANGES) as (keyof typeof RANGES)[];
+    let saved = 0;
+    for (let run = 0; run < 2000; run++) {
+      const p: RulingParams = { ...D, slant: rand() < 0.5 };
+      for (const k of keys) if (rand() < 0.3) p[k] = odd[Math.floor(rand() * odd.length)]!;
+      if (validateRuling(p, 'mm').length) continue; // the page saves only valid params
+      saved++;
+      const blob = serializeRecord(ruling, { page: PAGE_DEFAULTS, params: p });
+      expect(blob, blob).not.toMatch(/null|NaN/);
+    }
+    expect(saved).toBeGreaterThan(100);
+  });
+
+  it('slant off with a cleared angle is invalid, so it is not saved', () => {
+    expect(validateRuling({ ...D, slant: false, slantAngle: NaN }, 'mm')).not.toEqual([]);
   });
 });
 

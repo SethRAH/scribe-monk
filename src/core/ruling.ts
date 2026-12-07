@@ -35,6 +35,8 @@ export const linePitch = (p: LineParams): number => p.nib * (p.xNibs + p.interli
  * The lines that fit in `box`, top-aligned: line i's ascender line is at
  * i × pitch, and a line fits when its descender line is inside the box.
  * For the folio composer and the initial-letter box as well as the drawing.
+ * This is the one place the fit rule lives: shapes, stats and caption all
+ * count lines through it.
  */
 export function rulingLines(p: LineParams, box: Box): { lines: RuledLine[]; pitch: number } {
   const pitch = linePitch(p);
