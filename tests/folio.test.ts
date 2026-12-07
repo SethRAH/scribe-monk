@@ -32,7 +32,7 @@ import {
 } from '../src/core/folio.ts';
 import { footerTop, ORIENTS, PAGE_DEFAULTS, PAPERS, type Paper, type PageSettings } from '../src/core/page.ts';
 import { rulingLines, rulingShapes } from '../src/core/ruling.ts';
-import { blockLayout, blockPdf } from '../src/render/block-output.ts';
+import { blockLayout, blockPdf, blockSvg } from '../src/render/block-output.ts';
 import { folioPdf, folioShapes, folioSvg } from '../src/render/folio-output.ts';
 import { normPdf, recorder } from './normalize.ts';
 
@@ -188,8 +188,8 @@ describe('placing blocks', () => {
     expect(L.snap?.index).toBe(0);
     expect(L.text.h).toBe(ruling.inFolio!.snapHeight!(big, textBlockRect(marginsMm({ kind: 'canon' }, L.pw, L.ph), L.pw, L.ph)));
     const w = folioWarnings(L, 'mm');
-    expect(w).toContain('More than one block fills the text block; the text block ends on Block 1 (Ruling lines)’s lines.');
-    expect(w).toContain('Block 1 (Ruling lines) and Block 2 (Ruling lines) overlap.');
+    expect(w).toContain('More than one block fills the text block; the text block ends on Ruling lines 1’s lines.');
+    expect(w).toContain('Ruling lines 1 and Ruling lines 2 overlap.');
   });
 
   it("anchor 'text' is relative to the text block, 'page' to the page", () => {
@@ -243,11 +243,11 @@ describe('placement checks (warnings)', () => {
       lookup,
     );
     const w = folioWarnings(L, 'mm');
-    expect(w).toContain('Block 1 (Ruling lines) and Block 2 (Ruling lines) overlap.');
-    expect(w).toContain('Block 3 (Ruling lines) runs off the page.');
-    expect(w).toContain(`Block 4 (Ruling lines) is within ${NEAR_EDGE} mm of the paper’s edge, where many printers can’t print.`);
-    expect(w).toContain('Block 5 (Ruling lines) runs into the caption and check bar at the foot of the page.');
-    expect(w.filter((s) => s.startsWith('Block 1 '))).toEqual(['Block 1 (Ruling lines) and Block 2 (Ruling lines) overlap.']);
+    expect(w).toContain('Ruling lines 1 and Ruling lines 2 overlap.');
+    expect(w).toContain('Ruling lines 3 runs off the page.');
+    expect(w).toContain(`Ruling lines 4 is within ${NEAR_EDGE} mm of the paper’s edge, where many printers can’t print.`);
+    expect(w).toContain('Ruling lines 5 runs into the caption and check bar at the foot of the page.');
+    expect(w.filter((s) => s.startsWith('Ruling lines 1 '))).toEqual(['Ruling lines 1 and Ruling lines 2 overlap.']);
     expect(w).toHaveLength(4);
   });
 
@@ -260,7 +260,7 @@ describe('placement checks (warnings)', () => {
     const L = folioLayout(folio([fb('plait', { x: 0, y: 0, w: 10, h: 10 })]), page, lookup);
     expect(L.blocks[0]!.box).toEqual(plait.size(P));
     expect(folioWarnings(L, 'in')[0]).toBe(
-      'Block 1 (Plait grid) is larger than its box (0.394 in × 0.394 in). It is drawn at its own size; make it smaller or the box bigger.',
+      'Plait grid 1 is larger than its box (0.394 in × 0.394 in), so it spills out of it. Make its box bigger, or make it smaller in its form: “Fill area” fits it to the box.',
     );
   });
 });
@@ -309,6 +309,24 @@ describe('parseFolio', () => {
     expect(serializeFolio(back.folio)).toBe(json);
     const withIds = parseFolio({ v: 1, blocks: [{ id: 'evil', type: 'ruling' }] }, lookup);
     expect(withIds.folio.blocks[0]!.id).toBe('b1');
+  });
+
+  it('parseFolio(serializeFolio(f)) keeps everything but ids, for every margin kind, anchor and rect kind', () => {
+    const margins: Margins[] = [{ kind: 'canon' }, { kind: 'equal', m: 31.5 }, { kind: 'custom', top: 20, bottom: 45.25, inner: 18, outer: 0 }];
+    const blocks = [
+      fb('ruling', 'textblock', 'page', { ...R, nib: 2.5, xNibs: 3.5, showAsc: true, slant: true, slantAngle: 7, ladder: false, lineStyle: 'bold' }),
+      fb('plait', { x: -4, y: 0.5, w: 90, h: 80 }, 'page', plait.resolve({ ...plait.defaults(), cols: 5, rows: 3, shade: 'none' })),
+      fb('ruling', { x: 3, y: 12.25, w: 100, h: 40 }, 'text'),
+      fb('plait', 'textblock', 'text'),
+    ];
+    for (const m of margins) {
+      const f = folio(blocks, m);
+      const back = parseFolio(JSON.parse(serializeFolio(f)), lookup);
+      expect(back.notes).toEqual([]);
+      const noIds = (x: Folio) => ({ ...x, blocks: x.blocks.map(({ id: _id, ...rest }) => rest) });
+      expect(noIds(back.folio)).toEqual(noIds(f));
+      expect(back.folio.blocks.map((b) => b.id)).toEqual(['b1', 'b2', 'b3', 'b4']);
+    }
   });
 
   it(`at most ${MAX_BLOCKS} blocks, with a note`, () => {
@@ -369,6 +387,49 @@ describe('folio output', () => {
     expect(folioCaption(folio([], { kind: 'custom', top: 1, bottom: 30, inner: 1, outer: 1 }), { paper: 'a4', unit: 'mm' }, 3)).toBe(
       'Folio  ·  A4  ·  custom margins  ·  3 blocks',
     );
+  });
+});
+
+describe('inFolio: a generic hook', () => {
+  // A block the folio has never heard of: one line across the top of its box on its own page,
+  // one line 2 mm lower in a folio, and a snap height of 10 mm.
+  const line = (y: number, w: number): Shape[] => [{ kind: 'path', segs: [{ op: 'M', x: 0, y }, { op: 'L', x: w, y }], style: { fill: null, stroke: [0, 0, 0], width: 0.2 } }];
+  const probe: BlockType<{ k: number }> = {
+    type: 'probe',
+    tab: 'Probe',
+    title: 'Probe',
+    blurb: '',
+    hint: '',
+    sizing: 'fill',
+    defaults: () => ({ k: 1 }),
+    parse: () => ({ k: 1 }),
+    resolve: (p) => p,
+    validate: () => [],
+    shapes: (_p, box) => line(0, box.w),
+    caption: () => 'probe',
+    filename: (_p, _u, ext) => `probe.${ext}`,
+    statsLines: () => ['own'],
+    inFolio: { shapes: (_p, box) => line(2, box.w), statsLines: () => ['in folio'], snapHeight: () => 10 },
+  };
+
+  it('the folio calls any block’s inFolio without knowing the block', () => {
+    const L = folioLayout(folio([{ id: 'x', type: 'probe', anchor: 'text', rect: 'textblock', params: { k: 1 } }]), page, lookupIn([probe] as BlockType<unknown>[]));
+    expect(L.text.h).toBe(10);
+    expect(L.snap).toEqual({ index: 0, grew: textBlockRect(marginsMm({ kind: 'canon' }, L.pw, L.ph), L.pw, L.ph).h - 10 });
+    expect(L.blocks[0]!.shapes).toEqual(line(2, L.text.w));
+  });
+
+  it('single-block pages never call it: the ruling’s own page works with inFolio members that throw', () => {
+    const boom = () => {
+      throw new Error('inFolio called');
+    };
+    const r = { ...ruling, inFolio: { shapes: boom, statsLines: boom, snapHeight: boom } } as BlockType<typeof R>;
+    const Lb = blockLayout(r, R, page);
+    expect(blockSvg(r, R, { w: Lb.gw, h: Lb.gh }, 'file')).toBe(blockSvg(ruling, R, { w: Lb.gw, h: Lb.gh }, 'file'));
+    const rec = recorder();
+    expect(() => blockPdf(r, R, page, () => rec as never)).not.toThrow();
+    for (const file of ['src/ui/tool-page.ts', 'src/ui/router.ts', 'src/render/block-output.ts', 'src/core/record.ts'])
+      expect(readFileSync(new URL(`../${file}`, import.meta.url), 'utf8')).not.toMatch(/inFolio/);
   });
 });
 

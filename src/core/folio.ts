@@ -241,7 +241,7 @@ const union = (a: Rect, b: Rect | null): Rect => {
 const overlaps = (a: Rect, b: Rect): boolean =>
   Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x) > EPS && Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y) > EPS;
 
-/** "Block 2 (<its tab label>)". */
+/** "<its tab label> 2": the label and place in the list. */
 const nameOf = (pb: PlacedBlock): string => FOLIO_COPY.name(pb.index, pb.block.tab);
 
 /**

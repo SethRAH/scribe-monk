@@ -118,7 +118,8 @@ page. Every method except `parse`/`resolve` takes *resolved* params.
   member optional: `shapes(p, box)` (may reach outside the box, e.g. the
   ruling's extenders), `statsLines`, and for fill blocks `snapHeight(p, box)`
   (the height it really uses; a block filling the text block snaps it). The
-  ruling's: text-block fit, no nib ladder, snap to the last baseline.
+  ruling's: text-block fit, no nib ladder, snap to the last baseline. Only the
+  folio calls it, never by block name; single-block pages never do (tested).
 
 **Page settings vs block params.** `PageSettings` (`core/page.ts`: `unit`,
 `paper`, `orient`, `fit`; `PAGE_KEYS`, `PAGE_DEFAULTS`) belong to the page; all
