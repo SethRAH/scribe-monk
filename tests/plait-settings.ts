@@ -46,7 +46,7 @@ export const fillPrintable = (s: Settings): Settings => onParams(s, sizing.fillP
 
 export const plaitLayout = (s: Settings) => blockLayout(plait, s, s);
 
-export const plaitSvg = (s: Settings, mode: 'file' | 'fluid'): string => blockSvg(plait, s, mode);
+export const plaitSvg = (s: Settings, mode: 'file' | 'fluid'): string => blockSvg(plait, s, plait.size(s), mode);
 
 export const plaitPdf = <D extends PdfSink>(s: Settings, create: (opts: PdfDocOptions) => D): D => blockPdf(plait, s, s, create);
 

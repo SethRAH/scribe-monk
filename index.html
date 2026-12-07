@@ -9,6 +9,8 @@
 <body>
 <header>
   <h1>Scribe Monk</h1>
+  <!-- Tool tabs, built by ui/router.ts from the tool list. -->
+  <nav class="tabs" id="tools" aria-label="Tools"></nav>
   <!-- The default tool's heading, so it shows before JS runs; tool-page.ts overwrites it from the block. -->
   <h2 class="tool" id="toolTitle">Celtic Plait Grid</h2>
   <p id="toolBlurb">Printable blocking-out grid: clipped tile corners and centre rhombuses shaded, cords left clear.</p>
@@ -122,6 +124,46 @@
     </label>
     <label class="check"><input data-f="outline" type="checkbox" checked> Outline the gaps</label>
     <label class="check"><input data-f="tiles" type="checkbox" checked> Show tile lines (dashed)</label>
+  </fieldset>
+</template>
+<!-- The ruling block's fields (ui/ruling-form.ts). Labels (data-l) are filled from core/ruling-copy.ts. -->
+<template id="form-ruling">
+  <fieldset>
+    <label><span data-l="preset"></span><select data-f="preset"></select></label>
+    <div class="note" data-f="penNote"></div>
+  </fieldset>
+  <fieldset>
+    <legend data-l="nibLegend"></legend>
+    <label><span data-l="nib"></span><input data-f="nib" type="number" min="0" step="any"></label>
+  </fieldset>
+  <fieldset>
+    <legend data-l="heightsLegend"></legend>
+    <div class="row">
+      <label><span data-l="xNibs"></span><input data-f="xNibs" type="number" min="0" step="any"></label>
+      <label><span data-l="ascNibs"></span><input data-f="ascNibs" type="number" min="0" step="any"></label>
+      <label><span data-l="descNibs"></span><input data-f="descNibs" type="number" min="0" step="any"></label>
+    </div>
+    <label class="wide"><span data-l="interlineNibs"></span><input data-f="interlineNibs" type="number" min="0" step="any"></label>
+    <div class="note" data-f="heightsNote"></div>
+  </fieldset>
+  <fieldset>
+    <legend data-l="linesLegend"></legend>
+    <label class="check"><input data-f="showAsc" type="checkbox"> <span data-l="showAsc"></span></label>
+    <label class="check"><input data-f="showDesc" type="checkbox"> <span data-l="showDesc"></span></label>
+    <label class="check"><input data-f="bounds" type="checkbox"> <span data-l="bounds"></span></label>
+    <label class="check"><input data-f="ladder" type="checkbox"> <span data-l="ladder"></span></label>
+  </fieldset>
+  <fieldset>
+    <legend data-l="slantLegend"></legend>
+    <label class="check"><input data-f="slant" type="checkbox"> <span data-l="slant"></span></label>
+    <div class="row" data-f="slantBox" hidden>
+      <label><span data-l="slantAngle"></span><input data-f="slantAngle" type="number" min="0" max="60" step="any"></label>
+      <label><span data-f="slantSpacingLabel"></span><input data-f="slantSpacing" type="number" min="0" step="any"></label>
+    </div>
+  </fieldset>
+  <fieldset>
+    <legend data-l="styleLegend"></legend>
+    <label><span data-l="lineStyle"></span><select data-f="lineStyle"></select></label>
   </fieldset>
 </template>
 <script type="module" src="/src/main.ts"></script>

@@ -30,10 +30,16 @@ test.afterEach(() => {
 const field = (page: Page, f: string) => page.locator(`#blockForm [data-f="${f}"]`);
 const stored = (page: Page) => page.evaluate((k) => localStorage.getItem(k), KEY);
 
-/** Put a raw blob in localStorage before the app starts, then load the page. */
+/**
+ * Put a raw plait blob in an otherwise empty localStorage, then load the page:
+ * a user arriving from before the shared page settings (scribe-monk:page:v1).
+ */
 async function loadWith(page: Page, blob: string) {
   await page.goto('./');
-  await page.evaluate(([k, v]) => localStorage.setItem(k!, v!), [KEY, blob]);
+  await page.evaluate(([k, v]) => {
+    localStorage.clear();
+    localStorage.setItem(k!, v!);
+  }, [KEY, blob]);
   await page.reload();
 }
 

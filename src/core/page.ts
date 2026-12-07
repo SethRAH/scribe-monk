@@ -78,6 +78,24 @@ export function printableBox(page: Pick<PageOptions, 'paper' | 'orient'>, conten
   return { w: availW, h: availH };
 }
 
+/**
+ * The page as a fill block sees it: 'auto' orientation is portrait (a fill
+ * block has no shape of its own to choose by), and never scaled to fit (a
+ * block that fills the page is measured to print true size).
+ */
+export const fillPage = (page: PageOptions): PageOptions & { orient: Orientation } => ({
+  paper: page.paper,
+  orient: page.orient === 'auto' ? 'portrait' : page.orient,
+  fit: false,
+});
+
+/** The box a fill block gets on its own page: the printable area under `fillPage`, mm. */
+export function fillBox(page: PageOptions): Box {
+  const { paper, orient } = fillPage(page);
+  const { availW, availH } = printableArea(paper, orient);
+  return { w: availW, h: availH };
+}
+
 /** Place content of size gw×gh (mm) on a page: centred horizontally, centred in the area above the footer. */
 export function layout(page: PageOptions, gw: number, gh: number): Layout {
   const orient = orientFor(page.orient, gw, gh);

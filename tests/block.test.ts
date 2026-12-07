@@ -94,7 +94,7 @@ describe('plait block contract', () => {
 
   it('shapes lie inside [0, size]', () => {
     const { w, h } = plait.size(p);
-    for (const s of plait.shapes(p)) {
+    for (const s of plait.shapes(p, { w, h })) {
       const pts = s.kind === 'text' ? [[s.x, s.y]] : s.segs.flatMap((g) => (g.op === 'Z' ? [] : [[g.x, g.y]]));
       for (const [x, y] of pts) {
         expect(x).toBeGreaterThanOrEqual(-1e-9);
@@ -106,14 +106,14 @@ describe('plait block contract', () => {
   });
 
   it('caption and filename are non-empty; the caption carries no scale note (the page adds it)', () => {
-    expect(plait.caption(p, 'mm')).toMatch(/^Plait grid/);
-    expect(plait.caption(p, 'mm')).not.toMatch(/SCALED/);
+    expect(plait.caption(p, 'mm', plait.size(p))).toMatch(/^Plait grid/);
+    expect(plait.caption(p, 'mm', plait.size(p))).not.toMatch(/SCALED/);
     expect(plait.filename(p, 'in', 'svg')).toMatch(/^plait-grid-.+\.svg$/);
   });
 
   it('the SVG view box is the block size plus the stroke allowance, on a white backing', () => {
     const { w, h } = plait.size(p);
-    const svg = blockSvg(plait, p, 'file');
+    const svg = blockSvg(plait, p, { w, h }, 'file');
     expect(svg).toContain(`viewBox="-0.25 -0.25 ${+(w + 0.5).toFixed(3)} ${+(h + 0.5).toFixed(3)}"`);
     expect(svg).toMatch(/<rect [^>]*fill="#fff/);
   });
@@ -144,6 +144,14 @@ describe('plait block code', () => {
       expect(src).not.toMatch(/\.(paper|orient)\b|printableArea|printableBox/);
     },
   );
+});
+
+describe('tools', () => {
+  it('the plait is the first tool (the default route); types are unique', async () => {
+    const { TOOLS } = await import('../src/ui/tools.ts'); // only builds objects: no DOM on import
+    expect(TOOLS.map((t) => t.type)).toEqual(['plait', 'ruling']);
+    expect(TOOLS.map((t) => t.tab)).toEqual([plait.tab, 'Ruling lines']);
+  });
 });
 
 describe('static heading in index.html', () => {

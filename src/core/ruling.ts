@@ -1,0 +1,156 @@
+/**
+ * Ruling lines for lettering: pure geometry in the box the block is given
+ * (mm, origin top-left, y down). Lines start at the top of the box and as
+ * many whole lines as fit are ruled; the rest of the box stays blank.
+ *
+ * Every line is positioned from its ascender line, whether or not the
+ * ascender and descender lines are drawn, so turning them on or off never
+ * moves a baseline.
+ */
+import type { Box } from './block.ts';
+import { gray, lineSegs, rectSegs, type PathStyle, type Shape } from './draw.ts';
+import type { LineStyle, RulingParams } from './ruling-params.ts';
+
+/** One written line's guide positions, y in mm from the top of the box. */
+export interface RuledLine {
+  asc: number;
+  waist: number;
+  base: number;
+  desc: number;
+}
+
+/** What positions the lines: nib and the four heights. */
+export type LineParams = Pick<RulingParams, 'nib' | 'xNibs' | 'ascNibs' | 'descNibs' | 'interlineNibs'>;
+
+/** Tolerance for "fits", mm (floating point only). */
+const EPS = 1e-9;
+
+/** Height of one line from ascender to descender, mm. */
+export const lineHeight = (p: LineParams): number => p.nib * (p.ascNibs + p.xNibs + p.descNibs);
+
+/** Baseline to baseline (= waistline to waistline), mm: one x-height plus the interline. */
+export const linePitch = (p: LineParams): number => p.nib * (p.xNibs + p.interlineNibs);
+
+/**
+ * The lines that fit in `box`, top-aligned: line i's ascender line is at
+ * i × pitch, and a line fits when its descender line is inside the box.
+ * For the folio composer and the initial-letter box as well as the drawing.
+ */
+export function rulingLines(p: LineParams, box: Box): { lines: RuledLine[]; pitch: number } {
+  const pitch = linePitch(p);
+  const h = lineHeight(p);
+  const asc = p.nib * p.ascNibs;
+  const x = p.nib * p.xNibs;
+  const n = h > box.h + EPS || !(pitch > 0) ? 0 : Math.floor((box.h - h + EPS) / pitch) + 1;
+  const lines: RuledLine[] = [];
+  for (let i = 0; i < n; i++) {
+    const top = i * pitch;
+    lines.push({ asc: top, waist: top + asc, base: top + asc + x, desc: top + h });
+  }
+  return { lines, pitch };
+}
+
+/** Width of the ladder box, in nib widths, and the space after it. */
+export const LADDER_NIBS = 3;
+export const LADDER_GAP_NIBS = 1;
+
+/** Where the ruled lines run across the box, mm: right of the ladder box when there is one. */
+export function ruledSpan(p: Pick<RulingParams, 'nib' | 'ladder'>, box: Box): { x0: number; x1: number } {
+  const x0 = p.ladder ? p.nib * (LADDER_NIBS + LADDER_GAP_NIBS) : 0;
+  return { x0: Math.min(x0, box.w), x1: box.w };
+}
+
+/** The blank ladder box beside the first line (ascender to descender), or null. */
+export function ladderBox(p: Pick<RulingParams, 'nib' | 'ladder'>, first: RuledLine | undefined): { x: number; y: number; w: number; h: number } | null {
+  if (!p.ladder || !first) return null;
+  return { x: 0, y: first.asc, w: p.nib * LADDER_NIBS, h: first.desc - first.asc };
+}
+
+/**
+ * Clip the segment a→b to the rectangle [x0,x1]×[y0,y1] (Liang–Barsky).
+ * Null when nothing of it is inside.
+ */
+export function clipSegment(
+  a: readonly [number, number],
+  b: readonly [number, number],
+  r: { x0: number; y0: number; x1: number; y1: number },
+): [number, number, number, number] | null {
+  const dx = b[0] - a[0];
+  const dy = b[1] - a[1];
+  let t0 = 0;
+  let t1 = 1;
+  const edges: [number, number][] = [
+    [-dx, a[0] - r.x0],
+    [dx, r.x1 - a[0]],
+    [-dy, a[1] - r.y0],
+    [dy, r.y1 - a[1]],
+  ];
+  for (const [pp, q] of edges) {
+    if (pp === 0) {
+      if (q < 0) return null;
+      continue;
+    }
+    const t = q / pp;
+    if (pp < 0) t0 = Math.max(t0, t);
+    else t1 = Math.min(t1, t);
+    if (t0 > t1) return null;
+  }
+  return [a[0] + t0 * dx, a[1] + t0 * dy, a[0] + t1 * dx, a[1] + t1 * dy];
+}
+
+/**
+ * Slant lines over the rectangle x0..x1 × 0..bottom, `angle` degrees from
+ * vertical leaning right, `spacing` mm apart measured along the bottom edge
+ * from x0. Clipped to the rectangle.
+ */
+export function slantLines(x0: number, x1: number, bottom: number, angle: number, spacing: number): [number, number, number, number][] {
+  if (!(bottom > 0) || !(x1 > x0) || !(spacing > 0)) return [];
+  const lean = bottom * Math.tan((angle * Math.PI) / 180);
+  const rect = { x0, y0: 0, x1, y1: bottom };
+  const out: [number, number, number, number][] = [];
+  const kFirst = Math.floor(-lean / spacing);
+  const kLast = Math.floor((x1 - x0) / spacing + EPS);
+  for (let k = kFirst; k <= kLast; k++) {
+    const xb = x0 + k * spacing;
+    const seg = clipSegment([xb, bottom], [xb + lean, 0], rect);
+    if (seg && Math.hypot(seg[2] - seg[0], seg[3] - seg[1]) > EPS) out.push(seg);
+  }
+  return out;
+}
+
+/** Line styles (owner decision): thin mid-grey to write on; bold black to show through vellum. */
+export const LINE_STYLE: Readonly<Record<LineStyle, PathStyle>> = {
+  thin: { fill: null, stroke: gray(150), width: 0.12 },
+  bold: { fill: null, stroke: gray(0), width: 0.35 },
+};
+
+/** Dash for the ascender and descender lines, page mm. */
+export const ASC_DESC_DASH = [2, 1.5] as const;
+
+/** The ruled sheet's shapes in `box`. */
+export function rulingShapes(p: RulingParams, box: Box): Shape[] {
+  const style = LINE_STYLE[p.lineStyle];
+  const { lines } = rulingLines(p, box);
+  const { x0, x1 } = ruledSpan(p, box);
+  const shapes: Shape[] = [];
+  const add = (segs: [number, number, number, number][], s: PathStyle = style) => {
+    if (segs.length) shapes.push({ kind: 'path', segs: lineSegs(segs), style: s });
+  };
+  const across = (y: number): [number, number, number, number] => [x0, y, x1, y];
+  const last = lines[lines.length - 1];
+  const bottom = last ? last.desc : 0;
+
+  if (p.slant) add(slantLines(x0, x1, bottom, p.slantAngle, p.slantSpacing));
+  if (p.bounds && last)
+    add([
+      [x0, 0, x0, bottom],
+      [x1, 0, x1, bottom],
+    ]);
+  const lb = ladderBox(p, lines[0]);
+  if (lb && lb.w <= box.w) shapes.push({ kind: 'path', segs: rectSegs(lb.x, lb.y, lb.w, lb.h), style });
+  const dashed: PathStyle = { ...style, dash: ASC_DESC_DASH };
+  if (p.showAsc) add(lines.map((l) => across(l.asc)), dashed);
+  if (p.showDesc) add(lines.map((l) => across(l.desc)), dashed);
+  add(lines.flatMap((l) => [across(l.waist), across(l.base)]));
+  return shapes;
+}

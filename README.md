@@ -42,6 +42,21 @@ Your settings are remembered in this browser.
 - **Fixed thickness** — set the cord in mm or inches; it stays that thick
   whatever the tile size.
 
+## Ruling lines
+
+The second tool (the **Ruling lines** tab) rules guide lines for lettering,
+measured in nib widths of your own pen. Set the nib width in mm (the width of
+the stroke your nib makes), then the x-height, ascender and descender in nib
+widths, and the space between lines (baseline to the next waistline; by
+default one x-height). Pick **Uncial** or **Insular majuscule** to start from
+their proportions, then edit anything. Ascender and descender lines, slant
+lines and vertical end lines are optional; a blank box beside the first line
+is there for your own nib ladder. Lines fill the page from the top, always at
+true size, in thin grey (to write on) or bold black (to show through vellum).
+
+Units and paper are shared between the tools; each tool remembers its own
+settings.
+
 ### Printing: use 100% / "Actual size"
 
 Print the PDF at **100% / "Actual size"** — turn off "Fit to page", "Shrink
@@ -59,6 +74,7 @@ Needs Node 24 (see `.nvmrc`; `package.json` accepts `^22.12 || ^24 || >=26`).
 npm install        # or `npm ci` for a clean install from the lockfile
 npm run dev        # dev server (npm run dev:host to open it from another device)
 npm test           # unit + parity tests (npm run test:watch to watch)
+npm run test:e2e   # Playwright smoke tests against a production build
 npm run typecheck  # tsc --noEmit
 npm run build      # typecheck + production build to dist/
 npm run preview    # serve the built dist/ locally
@@ -74,8 +90,8 @@ that serves from the root).
 
 ## Roadmap
 
-Next is a **folio page**: place several plaits and other blocks on one page,
-starting with ruling lines for lettering. See
+Next is a **folio page**: place several blocks (plaits, ruling lines, then an
+initial-letter box) on one page. See
 [`dev-log/`](dev-log/) for decisions so far.
 
 ## Licence

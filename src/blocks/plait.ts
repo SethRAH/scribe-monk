@@ -4,7 +4,7 @@
  * core/plait-params.ts, wording in core/plait-copy.ts; its form is
  * ui/plait-form.ts.
  */
-import type { Box, BlockType } from '../core/block.ts';
+import type { Box, IntrinsicBlock } from '../core/block.ts';
 import type { PageSettings } from '../core/page.ts';
 import { PLAIT_COPY } from '../core/plait-copy.ts';
 import { parsePlaitParams, PLAIT_DEFAULTS, plaitParams, plaitStyle, validatePlait, type PlaitBlockParams } from '../core/plait-params.ts';
@@ -49,11 +49,12 @@ const RECORD_ORDER = [
   'cordRatio',
 ] as const satisfies readonly (keyof PageSettings | keyof PlaitBlockParams)[];
 
-export const plait: BlockType<PlaitBlockParams> = {
+export const plait: IntrinsicBlock<PlaitBlockParams> = {
   type: 'plait',
   title: PLAIT_COPY.title,
   blurb: PLAIT_COPY.blurb,
   hint: PLAIT_COPY.hint,
+  tab: PLAIT_COPY.tab,
   sizing: 'intrinsic',
   recordOrder: RECORD_ORDER,
   defaults: () => ({ ...PLAIT_DEFAULTS }),
