@@ -1,11 +1,26 @@
 import { readFileSync } from 'node:fs';
-import { plaitCaption } from '../src/core/decorations.ts';
 import { printableArea } from '../src/core/page.ts';
 import { maxCord, plaitShapes } from '../src/core/plait.ts';
-import { DEFAULTS, parseSettings, plaitParams, plaitStyle, serializeSettings, validateSettings, type Settings } from '../src/core/settings.ts';
-import { COPY } from '../src/core/copy.ts';
-import { COUNT_FIELDS, editField, fieldText, fillPrintable, LENGTH_FIELDS, lockedRows, resolveSettings, setCordMode, setSizeBy } from '../src/core/sizing.ts';
-import { downloadName, plaitLayout, plaitSvg } from '../src/render/plait-output.ts';
+import { plaitParams, plaitStyle } from '../src/core/plait-params.ts';
+import { PLAIT_COPY as COPY } from '../src/core/plait-copy.ts';
+import { COUNT_FIELDS, LENGTH_FIELDS, lockedRows } from '../src/core/sizing.ts';
+import {
+  DEFAULTS,
+  downloadName,
+  editField,
+  fieldText,
+  fillPrintable,
+  parseSettings,
+  plaitCaption,
+  plaitLayout,
+  plaitSvg,
+  resolveSettings,
+  serializeSettings,
+  setCordMode,
+  setSizeBy,
+  validateSettings,
+  type Settings,
+} from './plait-settings.ts';
 
 /** Small seeded PRNG (mulberry32), as in properties.test.ts. */
 const rng = (seed: number) => () => {

@@ -6,16 +6,16 @@
  * `cord` matching the active modes, so layout, validation, caption and
  * filename all read the same values. It never writes NaN: if an input is
  * invalid (e.g. mid-typing), the values derived from it are left as they
- * were and `validateSettings` reports the input.
+ * were and `validatePlait` reports the input.
  *
  * Derived values are only rewritten when they really disagree with the
  * inputs (beyond float noise), so repeated edits and mode switches don't
  * drift through float round trips.
  */
-import { printableArea, type Orientation } from './page.ts';
+import type { Box } from './block.ts';
 import { maxCord } from './plait.ts';
-import type { Settings } from './settings.ts';
-import { fmt, fromUnit } from './units.ts';
+import type { PlaitBlockParams } from './plait-params.ts';
+import { fmt, fromUnit, type Unit } from './units.ts';
 
 export const SIZE_BY = ['tile', 'area'] as const;
 export type SizeBy = (typeof SIZE_BY)[number];
@@ -50,7 +50,7 @@ const DRIFT = 1e-12;
 const same = (a: number, b: number): boolean => Math.abs(a - b) <= DRIFT * Math.max(Math.abs(a), Math.abs(b));
 
 type LenKey = 'tw' | 'th' | 'areaW' | 'areaH' | 'cord';
-const setLen = (s: Settings, key: LenKey, v: number): void => {
+const setLen = (s: PlaitBlockParams, key: LenKey, v: number): void => {
   if (Number.isFinite(v) && !(Number.isFinite(s[key]) && same(s[key], v))) s[key] = v;
 };
 
@@ -61,9 +61,9 @@ export const lockedRows = (areaH: number, tile: number): number =>
 /** Are these tile sides equal (to float noise)? */
 export const isSquare = (tw: number, th: number): boolean => same(tw, th);
 
-/** The settings with tile size, counts, area and cord resolved for the active modes. */
-export function resolveSettings(input: Settings): Settings {
-  const s: Settings = { ...input };
+/** The params with tile size, counts, area and cord resolved for the active modes. */
+export function resolveSettings(input: PlaitBlockParams): PlaitBlockParams {
+  const s: PlaitBlockParams = { ...input };
   if (s.sizeBy === 'area') {
     if (isPosNum(s.areaW) && isCount(s.cols)) {
       setLen(s, 'tw', s.areaW / s.cols);
@@ -98,7 +98,7 @@ export const cordRatioOf = (cord: number, tw: number, th: number): number => cor
 export const maxCordAllowed = (tw: number, th: number): number => maxCord(tw, th) * MAX_RATIO;
 
 /** Switch "size by" without changing the drawing: the current values carry over. */
-export function setSizeBy(input: Settings, sizeBy: SizeBy): Settings {
+export function setSizeBy(input: PlaitBlockParams, sizeBy: SizeBy): PlaitBlockParams {
   const s = resolveSettings(input);
   if (s.sizeBy === sizeBy) return s;
   s.sizeBy = sizeBy;
@@ -108,7 +108,7 @@ export function setSizeBy(input: Settings, sizeBy: SizeBy): Settings {
 }
 
 /** Switch cord mode, keeping the current thickness (clamped to the ratio range). */
-export function setCordMode(input: Settings, cordMode: CordMode): Settings {
+export function setCordMode(input: PlaitBlockParams, cordMode: CordMode): PlaitBlockParams {
   const s = resolveSettings(input);
   if (s.cordMode === cordMode) return s;
   if (cordMode === 'ratio' && isCordLen(s.cord) && isPosNum(s.tw) && isPosNum(s.th)) {
@@ -120,15 +120,16 @@ export function setCordMode(input: Settings, cordMode: CordMode): Settings {
 }
 
 /**
- * Area mode, area = the page's printable area. Under "auto" orientation the
- * page is turned to match the current area's shape (wider than tall →
- * landscape), then the square lock and the 200-tile limit apply as usual.
+ * Area mode, area = the page's printable area. `avail` is the page's
+ * printable area for content of a given size: under "auto" orientation the
+ * page turns to match the current area's shape (wider than tall →
+ * landscape; the page supplies it). Then the square lock and the
+ * 200-tile limit apply as usual.
  */
-export function fillPrintable(input: Settings): Settings {
+export function fillPrintable(input: PlaitBlockParams, avail: (content: Box) => Box): PlaitBlockParams {
   const s = setSizeBy(input, 'area');
-  const orient: Orientation = s.orient === 'auto' ? (s.areaW > s.areaH ? 'landscape' : 'portrait') : s.orient;
-  const { availW, availH } = printableArea(s.paper, orient);
-  return resolveSettings({ ...s, areaW: availW, areaH: availH });
+  const { w, h } = avail({ w: s.areaW, h: s.areaH });
+  return resolveSettings({ ...s, areaW: w, areaH: h });
 }
 
 // ---------- form fields ----------
@@ -140,24 +141,24 @@ export type Field = (typeof LENGTH_FIELDS)[number] | (typeof COUNT_FIELDS)[numbe
 
 const isLengthField = (f: Field): f is (typeof LENGTH_FIELDS)[number] => (LENGTH_FIELDS as readonly string[]).includes(f);
 
-/** A field's value as the form shows it ('' when the stored value isn't a number). */
-export function fieldText(s: Settings, f: Field): string {
+/** A field's value as the form shows it in `unit` ('' when the stored value isn't a number). */
+export function fieldText(s: PlaitBlockParams, f: Field, unit: Unit): string {
   const v = f === 'cordPct' ? s.cordRatio : s[f];
   if (!Number.isFinite(v)) return '';
   if (f === 'cordPct') return (+(v * 100).toFixed(1)).toString();
-  return isLengthField(f) ? fmt(v, s.unit) : String(v);
+  return isLengthField(f) ? fmt(v, unit) : String(v);
 }
 
 /**
- * Apply typed text to a field and resolve. Re-entering the value the form
+ * Apply typed text (in `unit`) to a field and resolve. Re-entering the value the form
  * shows is a no-op, so stored mm never drifts through display rounding.
  */
-export function editField(input: Settings, f: Field, text: string): Settings {
+export function editField(input: PlaitBlockParams, f: Field, text: string, unit: Unit): PlaitBlockParams {
   const n = parseFloat(text);
-  if (Number.isFinite(n) && n === parseFloat(fieldText(input, f))) return resolveSettings(input);
-  const s: Settings = { ...input };
+  if (Number.isFinite(n) && n === parseFloat(fieldText(input, f, unit))) return resolveSettings(input);
+  const s: PlaitBlockParams = { ...input };
   if (f === 'cordPct') s.cordRatio = n / 100;
-  else if (isLengthField(f)) s[f] = fromUnit(n, s.unit);
+  else if (isLengthField(f)) s[f] = fromUnit(n, unit);
   else s[f] = Math.round(n);
   return resolveSettings(s);
 }

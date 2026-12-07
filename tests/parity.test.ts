@@ -5,8 +5,7 @@
  */
 import { readFileSync } from 'node:fs';
 import { buildGaps, maxCord } from '../src/core/plait.ts';
-import { parseSettings, serializeSettings, type Settings } from '../src/core/settings.ts';
-import { plaitLayout, plaitPdf, plaitSvg } from '../src/render/plait-output.ts';
+import { parseSettings, plaitLayout, plaitPdf, plaitSvg, serializeSettings, type Settings } from './plait-settings.ts';
 import { mismatch, normPdf, normSvg, recorder } from './normalize.ts';
 
 interface Case {

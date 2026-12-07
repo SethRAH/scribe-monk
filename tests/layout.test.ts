@@ -1,8 +1,7 @@
-import { checkBarLength, pageDecorations, plaitCaption } from '../src/core/decorations.ts';
+import { checkBarLength, pageDecorations } from '../src/core/decorations.ts';
 import type { PathShape } from '../src/core/draw.ts';
 import { FOOTER, layout, MARGIN, PAPERS } from '../src/core/page.ts';
-import { DEFAULTS } from '../src/core/settings.ts';
-import { plaitPdf } from '../src/render/plait-output.ts';
+import { DEFAULTS, plaitCaption, plaitPdf } from './plait-settings.ts';
 import { normPdf, recorder } from './normalize.ts';
 
 const page = { paper: 'letter', orient: 'auto', fit: false } as const;

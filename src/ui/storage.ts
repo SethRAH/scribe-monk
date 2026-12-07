@@ -1,18 +1,19 @@
-import { parseSettings, serializeSettings, STORAGE_KEY, type Settings } from '../core/settings.ts';
+import type { BlockType } from '../core/block.ts';
+import { parseRecord, serializeRecord, storageKey, type Saved } from '../core/record.ts';
 
-export function loadSettings(): Settings {
+export function loadRecord<P>(block: BlockType<P>): Saved<P> {
   let raw: string | null = null;
   try {
-    raw = localStorage.getItem(STORAGE_KEY);
+    raw = localStorage.getItem(storageKey(block));
   } catch {
     /* storage blocked: use defaults */
   }
-  return parseSettings(raw);
+  return parseRecord(block, raw);
 }
 
-export function saveSettings(s: Settings): void {
+export function saveRecord<P>(block: BlockType<P>, saved: Saved<P>): void {
   try {
-    localStorage.setItem(STORAGE_KEY, serializeSettings(s));
+    localStorage.setItem(storageKey(block), serializeRecord(block, saved));
   } catch {
     /* storage blocked or full: settings just won't persist */
   }

@@ -1,8 +1,7 @@
-import { COPY } from '../src/core/copy.ts';
+import { PLAIT_COPY as COPY } from '../src/core/plait-copy.ts';
 import { maxCord } from '../src/core/plait.ts';
-import { resolveSettings } from '../src/core/sizing.ts';
 import { fmt } from '../src/core/units.ts';
-import { DEFAULTS, parseSettings, serializeSettings, STORAGE_KEY, validateSettings, type Settings } from '../src/core/settings.ts';
+import { DEFAULTS, parseSettings, resolveSettings, serializeSettings, STORAGE_KEY, validateSettings, type Settings } from './plait-settings.ts';
 
 describe('settings (schema v1)', () => {
   it('uses the namespaced key', () => {

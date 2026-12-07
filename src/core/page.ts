@@ -1,3 +1,7 @@
+/** The page around a block: paper, orientation, scale-to-fit, and the display unit. */
+import type { Box } from './block.ts';
+import type { Unit } from './units.ts';
+
 /** Paper sizes in mm, portrait (width, height). */
 export const PAPERS = {
   letter: [215.9, 279.4],
@@ -10,6 +14,7 @@ export const PAPERS = {
 export type Paper = keyof typeof PAPERS;
 export type Orientation = 'portrait' | 'landscape';
 export type OrientChoice = Orientation | 'auto';
+export const ORIENTS = ['auto', 'portrait', 'landscape'] as const satisfies readonly OrientChoice[];
 
 /** Page margin, each side, mm. */
 export const MARGIN = 10;
@@ -22,6 +27,17 @@ export interface PageOptions {
   /** Scale the content down if it doesn't fit. */
   fit: boolean;
 }
+
+/** Page-level settings, saved with the block's params. */
+export interface PageSettings extends PageOptions {
+  /** Display unit for every length on the page and in the block's form. */
+  unit: Unit;
+}
+
+export const PAGE_KEYS = ['unit', 'paper', 'orient', 'fit'] as const satisfies readonly (keyof PageSettings)[];
+
+/** Owner decision: inches + Letter. */
+export const PAGE_DEFAULTS: Readonly<PageSettings> = { unit: 'in', paper: 'letter', orient: 'auto', fit: false };
 
 export interface Layout {
   /** Content (grid) size, mm. */
@@ -52,9 +68,19 @@ export function printableArea(paper: Paper, orient: Orientation): { pw: number; 
   return { pw, ph, availW: pw - 2 * MARGIN, availH: ph - 2 * MARGIN - FOOTER };
 }
 
+/** The orientation for content of size w×h: under 'auto', wider than tall → landscape. */
+export const orientFor = (choice: OrientChoice, w: number, h: number): Orientation =>
+  choice === 'auto' ? (w > h ? 'landscape' : 'portrait') : choice;
+
+/** The printable area of the page that content of this size would be placed on, mm. */
+export function printableBox(page: Pick<PageOptions, 'paper' | 'orient'>, content: Box): Box {
+  const { availW, availH } = printableArea(page.paper, orientFor(page.orient, content.w, content.h));
+  return { w: availW, h: availH };
+}
+
 /** Place content of size gw×gh (mm) on a page: centred horizontally, centred in the area above the footer. */
 export function layout(page: PageOptions, gw: number, gh: number): Layout {
-  const orient: Orientation = page.orient === 'auto' ? (gw > gh ? 'landscape' : 'portrait') : page.orient;
+  const orient = orientFor(page.orient, gw, gh);
   const { pw, ph, availW, availH } = printableArea(page.paper, orient);
   const tooBig = gw > availW + 1e-6 || gh > availH + 1e-6;
   let scale = 1;

@@ -9,8 +9,9 @@
 <body>
 <header>
   <h1>Scribe Monk</h1>
-  <h2 class="tool">Celtic Plait Grid</h2>
-  <p>Printable blocking-out grid: clipped tile corners and centre rhombuses shaded, cords left clear.</p>
+  <!-- The default tool's heading, so it shows before JS runs; tool-page.ts overwrites it from the block. -->
+  <h2 class="tool" id="toolTitle">Celtic Plait Grid</h2>
+  <p id="toolBlurb">Printable blocking-out grid: clipped tile corners and centre rhombuses shaded, cords left clear.</p>
 </header>
 <main>
   <section class="panel" aria-label="Settings">
@@ -21,67 +22,7 @@
         <button type="button" data-v="in" aria-pressed="true">inches</button>
       </div>
     </fieldset>
-    <fieldset>
-      <legend>Size by</legend>
-      <div class="seg" id="sizeBy">
-        <button type="button" data-v="tile" aria-pressed="true">Tile size</button>
-        <button type="button" data-v="area" aria-pressed="false">Area</button>
-      </div>
-    </fieldset>
-    <fieldset id="areaBox" hidden>
-      <legend>Area to fill</legend>
-      <div class="row">
-        <label><span>Width</span><input id="areaW" type="number" min="0" step="any"></label>
-        <label><span>Height</span><input id="areaH" type="number" min="0" step="any"></label>
-      </div>
-      <label class="check"><input id="squareLock" type="checkbox" checked> Keep tiles square</label>
-      <button class="btn alt small" id="fillArea" type="button">Fill printable area</button>
-    </fieldset>
-    <fieldset>
-      <legend>Tile size</legend>
-      <div class="row">
-        <label><span>Width</span><input id="tw" type="number" min="1" step="any"></label>
-        <label><span>Height</span><input id="th" type="number" min="1" step="any"></label>
-      </div>
-      <div class="note" id="tileNote"></div>
-    </fieldset>
-    <fieldset>
-      <legend>Grid</legend>
-      <div class="row">
-        <label><span>Tiles across</span><input id="cols" type="number" min="1" max="200" step="1"></label>
-        <label><span>Tiles down</span><input id="rows" type="number" min="1" max="200" step="1"></label>
-      </div>
-      <div class="note" id="gridNote"></div>
-    </fieldset>
-    <fieldset>
-      <legend>Cord</legend>
-      <div class="seg" id="cordMode">
-        <button type="button" data-v="ratio" aria-pressed="true">Scale with tiles</button>
-        <button type="button" data-v="fixed" aria-pressed="false">Fixed thickness</button>
-      </div>
-      <div id="ratioBox">
-        <label><span>Thickness (% of cord + gap)</span><input id="cordPct" type="number" min="0" max="98" step="any"></label>
-        <input id="ratioRange" type="range" min="0" max="98" step="1" aria-label="Cord thickness, % of cord + gap">
-      </div>
-      <div id="fixedBox" hidden>
-        <label><span>Thickness (measured across the cord)</span><input id="cord" type="number" min="0" step="any"></label>
-        <input id="cordRange" type="range" min="0" max="100" step="0.5" aria-label="Cord thickness slider">
-      </div>
-      <div class="note" id="cordNote"></div>
-    </fieldset>
-    <fieldset>
-      <legend>Appearance</legend>
-      <label><span>Shading of the gaps</span>
-        <select id="shade">
-          <option value="235">Light grey</option>
-          <option value="205" selected>Medium grey</option>
-          <option value="165">Dark grey</option>
-          <option value="none">None (outline only)</option>
-        </select>
-      </label>
-      <label class="check"><input id="outline" type="checkbox" checked> Outline the gaps</label>
-      <label class="check"><input id="tiles" type="checkbox" checked> Show tile lines (dashed)</label>
-    </fieldset>
+    <div id="blockForm"></div>
     <fieldset>
       <legend>Paper</legend>
       <div class="row">
@@ -116,9 +57,73 @@
   <section>
     <div class="stage"><div class="paper" id="paperBox"><div id="preview"></div></div></div>
     <p class="hint">The PDF prints at true size with a 50&nbsp;mm / 2&nbsp;in check bar at the bottom. Print at
-      “Actual size” / 100%, not “Fit to page”. Cords cross at the midpoint of every tile edge.</p>
+      “Actual size” / 100%, not “Fit to page”. <span id="toolHint"></span></p>
   </section>
 </main>
+<!-- The plait block's fields (ui/plait-form.ts). Looked up by data-f inside the form's container: no ids. -->
+<template id="form-plait">
+  <fieldset>
+    <legend>Size by</legend>
+    <div class="seg" data-f="sizeBy">
+      <button type="button" data-v="tile" aria-pressed="true">Tile size</button>
+      <button type="button" data-v="area" aria-pressed="false">Area</button>
+    </div>
+  </fieldset>
+  <fieldset data-f="areaBox" hidden>
+    <legend>Area to fill</legend>
+    <div class="row">
+      <label><span>Width</span><input data-f="areaW" type="number" min="0" step="any"></label>
+      <label><span>Height</span><input data-f="areaH" type="number" min="0" step="any"></label>
+    </div>
+    <label class="check"><input data-f="squareLock" type="checkbox" checked> Keep tiles square</label>
+    <button class="btn alt small" data-f="fillArea" type="button">Fill printable area</button>
+  </fieldset>
+  <fieldset>
+    <legend>Tile size</legend>
+    <div class="row">
+      <label><span>Width</span><input data-f="tw" type="number" min="1" step="any"></label>
+      <label><span>Height</span><input data-f="th" type="number" min="1" step="any"></label>
+    </div>
+    <div class="note" data-f="tileNote"></div>
+  </fieldset>
+  <fieldset>
+    <legend>Grid</legend>
+    <div class="row">
+      <label><span>Tiles across</span><input data-f="cols" type="number" min="1" max="200" step="1"></label>
+      <label><span>Tiles down</span><input data-f="rows" type="number" min="1" max="200" step="1"></label>
+    </div>
+    <div class="note" data-f="gridNote"></div>
+  </fieldset>
+  <fieldset>
+    <legend>Cord</legend>
+    <div class="seg" data-f="cordMode">
+      <button type="button" data-v="ratio" aria-pressed="true">Scale with tiles</button>
+      <button type="button" data-v="fixed" aria-pressed="false">Fixed thickness</button>
+    </div>
+    <div data-f="ratioBox">
+      <label><span>Thickness (% of cord + gap)</span><input data-f="cordPct" type="number" min="0" max="98" step="any"></label>
+      <input data-f="ratioRange" type="range" min="0" max="98" step="1" aria-label="Cord thickness, % of cord + gap">
+    </div>
+    <div data-f="fixedBox" hidden>
+      <label><span>Thickness (measured across the cord)</span><input data-f="cord" type="number" min="0" step="any"></label>
+      <input data-f="cordRange" type="range" min="0" max="100" step="0.5" aria-label="Cord thickness slider">
+    </div>
+    <div class="note" data-f="cordNote"></div>
+  </fieldset>
+  <fieldset>
+    <legend>Appearance</legend>
+    <label><span>Shading of the gaps</span>
+      <select data-f="shade">
+        <option value="235">Light grey</option>
+        <option value="205" selected>Medium grey</option>
+        <option value="165">Dark grey</option>
+        <option value="none">None (outline only)</option>
+      </select>
+    </label>
+    <label class="check"><input data-f="outline" type="checkbox" checked> Outline the gaps</label>
+    <label class="check"><input data-f="tiles" type="checkbox" checked> Show tile lines (dashed)</label>
+  </fieldset>
+</template>
 <script type="module" src="/src/main.ts"></script>
 </body>
 </html>
