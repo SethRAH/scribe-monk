@@ -133,8 +133,12 @@ export function validatePlait(S: PlaitBlockParams, unit: Unit): string[] {
     if (areaOk && countsOk && !isDrawableTile(S.tw, S.th)) errs.push(PLAIT_COPY.areaTileOutOfRange);
   } else {
     if (!(S.tw > 0 && S.th > 0)) errs.push(PLAIT_COPY.tileSizePositive);
-    // A grid whose size overflows (tile × count = Infinity) can't be drawn or saved either.
-    else if (!isDrawableTile(S.tw, S.th) || !Number.isFinite(S.tw * S.cols) || !Number.isFinite(S.th * S.rows))
+    // A grid whose size overflows (tile × count = Infinity) can't be drawn or saved either;
+    // checked only with valid counts, so an empty count field gets just the counts message.
+    else if (
+      !isDrawableTile(S.tw, S.th) ||
+      (isCount(S.cols) && isCount(S.rows) && (!Number.isFinite(S.tw * S.cols) || !Number.isFinite(S.th * S.rows)))
+    )
       errs.push(PLAIT_COPY.tileSizeOutOfRange);
     if (!(isCount(S.cols) && isCount(S.rows))) errs.push(PLAIT_COPY.countsRange);
   }
