@@ -385,7 +385,7 @@ describe('ruling block contract', () => {
   });
 
   it('stats: trusted HTML from numbers only, heights in the page unit with mm in brackets', () => {
-    const L = blockLayout(ruling, p, PAGE_DEFAULTS);
+    const L = layoutBox(blockLayout(ruling, p, PAGE_DEFAULTS));
     const n = rulingLines(p, box).lines.length;
     expect(ruling.statsLines(p, L, 'in')).toEqual([`<b>${n} lines</b>`, 'x-height <b>0.472 in (12 mm)</b>', 'baseline to baseline 0.945 in (24 mm)']);
     expect(ruling.statsLines(p, L, 'mm')[1]).toBe('x-height <b>12 mm</b>');

@@ -78,10 +78,10 @@ export function mountToolPage<P>(block: BlockType<P>, form: BlockForm<P>, seeds:
     // downloads. Intrinsic blocks keep downloads on whatever they draw, as before.
     if (block.sizing === 'fill')
       $<HTMLButtonElement>('dlPdf').disabled = $<HTMLButtonElement>('dlSvg').disabled = block.shapes(params, layoutBox(L)).length === 0;
-    $('stats').innerHTML = [...block.statsLines(params, L, page.unit), COPY.pageOrient(L.orient)].join(' · ');
+    $('stats').innerHTML = [...block.statsLines(params, layoutBox(L), page.unit), COPY.pageOrient(L.orient)].join(' · ');
     const w = $('warn');
     if (L.tooBig && block.sizing === 'intrinsic') {
-      w.textContent = page.fit ? COPY.scaledToFit(L.scale) : block.tooBig(params, L.availW, L.availH, page.unit);
+      w.textContent = page.fit ? COPY.scaledToFit(L.scale) : block.tooBig(params, { w: L.availW, h: L.availH }, page.unit);
       w.classList.add('show');
     } else w.classList.remove('show');
 

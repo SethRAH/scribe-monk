@@ -53,16 +53,23 @@ All geometry is in **millimetres**; inches are a display unit only (`src/core/un
     values; don't duplicate sizing math elsewhere.
   - `copy.ts` — page wording the code builds; `plait-copy.ts` — the plait's (errors, warnings, stats, notes).
     Static labels are in `index.html`; plait caption/filename in `src/blocks/plait.ts`.
-  - `ruling.ts` — ruling geometry: `rulingLines(p, box)` → `{ lines: {asc, waist, base, desc}[], pitch }`
-    (also for the composer and initial box), ladder box, slant lines (clipped), `rulingShapes`.
+  - `ruling.ts` — ruling geometry: `rulingLines(p, box, fit)` → `{ lines: {asc, waist, base, desc}[], pitch }`
+    (also for the composer and initial box), ladder box, slant lines (clipped), `rulingShapes(p, box, fit)`.
+    `fit`: `'extenders'` (default; the ruling page: whole lines inside the box) or `'textblock'` (the folio:
+    line 1's waistline at the top, last baseline inside, ascenders/descenders hang outside).
   - `ruling-params.ts` — `RulingParams`, defaults, presets, parse, validate.
   - `ruling-copy.ts` — **all** the ruling's wording, form labels included (the form fills
     `data-l` slots in `template#form-ruling` from it).
-  - `draw.ts` — the drawing IR (below) and transforms.
+  - `draw.ts` — the drawing IR (below), transforms, `shapesBounds` (ink extent).
+  - `folio.ts` — the folio (one page, several blocks; generic, names no block): `Folio`/`FolioBlock`
+    types, margins (`canon` default, `equal`, `custom`) and the text block, `folioLayout` (places
+    blocks, snaps the text block), `folioWarnings`, `folioCaption`, `parseFolio`/`serializeFolio`.
+    `folio-copy.ts` — its wording. See Blocks, "Folio".
 - **`src/blocks/`** — block implementations (`plait.ts`, `ruling.ts`), pure like `core/`.
 - **`src/render/`** — backends that consume the IR: `svg.ts`, `pdf.ts` (written
   against a `PdfSink` subset of jsPDF, so tests can pass a recorder), and
-  `block-output.ts`, which composes any block + decorations into SVG / PDF output.
+  `block-output.ts`, which composes any block + decorations into SVG / PDF output;
+  `folio-output.ts` — `folioSvg` / `folioPdf`: a folio as one page (blocks, then one footer).
 - **`src/ui/`** — the only layer that touches the DOM: `tool-page.ts` (generic page, `mountToolPage`
   → unmount), `router.ts` (tabs + hashchange, `tool(block, form)`), `tools.ts` (the tool list —
   the one place that names every block), `block-form.ts` (form contract), `plait-form.ts` /
@@ -102,10 +109,16 @@ page. Every method except `parse`/`resolve` takes *resolved* params.
   given box for fill (`blockLayout` → `layoutBox(L)`).
 - `caption(p, unit, box)` — short; the page appends any `SCALED TO …` note
   (`footerCaption` in `decorations.ts`). `filename(p, unit, ext)`.
-- `statsLines(p, layout, unit)` — the block's stats parts (`L.gw × L.gh` is its
-  box); set as innerHTML, so **trusted HTML from numbers and fixed wording only,
+- `statsLines(p, box, unit)` — the block's stats parts (`box` as for `shapes`);
+  set as innerHTML, so **trusted HTML from numbers and fixed wording only,
   never user text**. The page appends its own part. Intrinsic only:
-  `tooBig(p, availW, availH, unit)` — the warning when too big and not scaled to fit.
+  `tooBig(p, avail, unit)` — the warning when too big for `avail` (the printable
+  area) and not scaled to fit.
+- `inFolio?` — what the block does differently when placed in a folio, each
+  member optional: `shapes(p, box)` (may reach outside the box, e.g. the
+  ruling's extenders), `statsLines`, and for fill blocks `snapHeight(p, box)`
+  (the height it really uses; a block filling the text block snaps it). The
+  ruling's: text-block fit, no nib ladder, snap to the last baseline.
 
 **Page settings vs block params.** `PageSettings` (`core/page.ts`: `unit`,
 `paper`, `orient`, `fit`; `PAGE_KEYS`, `PAGE_DEFAULTS`) belong to the page; all
@@ -153,6 +166,25 @@ is supplied by the page (`printableBox(page, content)`, which applies the auto
 orientation rule); block code never reads paper or orientation —
 `tests/block.test.ts`, "plait block code … never reads paper or orientation (the
 page supplies avail)" (no `.paper`, `.orient`, `printableArea`, `printableBox`).
+
+**Folio** (`core/folio.ts`, `render/folio-output.ts`; plan-bot
+`scribe-monk-folio-composer.md`; UI in later PRs). A `Folio` is
+`{ margins, blocks: FolioBlock[] }`; each block is `{ id, type, anchor, rect, params }`
+with `rect: 'textblock' | {x, y, w, h}` (mm; 'textblock' follows margin changes) and
+`anchor: 'text' | 'page'` (what a numeric rect is relative to). The sheet is the page
+settings' paper and orientation (auto = portrait, never scaled). Margins: canon (Van
+de Graaf: top/inner = h/9, w/9; bottom/outer = 2h/9, 2w/9; a single sheet is a recto,
+inner = left), equal or custom; the bottom margin must be at least `MARGIN + FOOTER`
+(errors). The first fill block with `inFolio.snapHeight` whose rect is 'textblock'
+moves the text block's bottom up to its last baseline (bottom margin grows). A fill
+block draws into its rect; an intrinsic block keeps its own size, centred across its
+rect, at its top (its form's `avail` will be the rect). Placement problems are
+**warnings**, measured on rect ∪ ink: larger than its rect, off the page, within
+`NEAR_EDGE` (5 mm) of the edge, into the footer, overlapping, more than one block
+snapping. Output: blocks in list order, then one caption ("Folio · paper · margins ·
+n blocks") + check bar; no clipping. `parseFolio(raw, lookup)` never throws, drops
+unknown types (with a note), caps at `MAX_BLOCKS` (30), regenerates ids, parses each
+block's params with its own `parse`.
 
 **Tools and routes.** `src/ui/tools.ts` lists `tool(block, form)` in tab order;
 the first is the default route. `ui/router.ts` builds the tabs (`<a href="#/type">`,
@@ -209,6 +241,8 @@ generators; don't add shape kinds without a reason.
 - `tests/block.test.ts` — saved-record re-save vs main (`fixtures/storage-resave.json`), plait contract, generic modules block-free.
 - `tests/ruling.test.ts` — ruling geometry (exact positions, floor fit, inside the box, toggles never move baselines,
   slant clipping, ladder), params/presets, ruling contract, fill layout (auto = portrait, fit ignored, top-aligned).
+- `tests/folio.test.ts` — folio margins/text block, ruling text-block fit and snapping, placing, warnings,
+  `parseFolio`, output cross-checked against the single-block PDF; folio modules name no block.
 - `tests/page-prefs.test.ts` — shared page settings: seeding from old plait saves (whole re-save corpus), shared key wins,
   plait mirrors it on its saves only, routes.
 - `tests/plait-settings.ts` — helper: the pre-block whole-record API (`Settings`, `parseSettings`, `plaitSvg`, …) as thin joins over the new modules.

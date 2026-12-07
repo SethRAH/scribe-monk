@@ -1,0 +1,380 @@
+/**
+ * The folio model (core/folio.ts) and its output (render/folio-output.ts):
+ * margins and the text block, the ruling's text-block fit and snapping,
+ * placing blocks, the placement checks, parsing a saved folio, and the page
+ * output cross-checked against the single-block output.
+ */
+import { readFileSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+import { plait } from '../src/blocks/plait.ts';
+import { ruling } from '../src/blocks/ruling.ts';
+import type { BlockType } from '../src/core/block.ts';
+import { scaleTranslate, transformShape, type Shape } from '../src/core/draw.ts';
+import {
+  DEFAULT_MARGIN,
+  emptyFolio,
+  folioCaption,
+  folioLayout,
+  folioSheet,
+  folioWarnings,
+  lookupIn,
+  marginsMm,
+  MAX_BLOCKS,
+  MIN_BOTTOM,
+  NEAR_EDGE,
+  parseFolio,
+  serializeFolio,
+  textBlockRect,
+  validateMargins,
+  type Folio,
+  type FolioBlock,
+  type Margins,
+} from '../src/core/folio.ts';
+import { footerTop, ORIENTS, PAGE_DEFAULTS, PAPERS, type Paper, type PageSettings } from '../src/core/page.ts';
+import { rulingLines, rulingShapes } from '../src/core/ruling.ts';
+import { blockLayout, blockPdf } from '../src/render/block-output.ts';
+import { folioPdf, folioShapes, folioSvg } from '../src/render/folio-output.ts';
+import { normPdf, recorder } from './normalize.ts';
+
+const lookup = lookupIn([plait, ruling] as BlockType<unknown>[]);
+const page: PageSettings = { ...PAGE_DEFAULTS };
+const papers = Object.keys(PAPERS) as Paper[];
+const R = ruling.defaults();
+const P = plait.resolve(plait.defaults());
+
+let n = 0;
+const fb = (type: 'plait' | 'ruling', rect: FolioBlock['rect'] = 'textblock', anchor: FolioBlock['anchor'] = 'text', params?: unknown): FolioBlock => ({
+  id: `t${++n}`,
+  type,
+  anchor,
+  rect,
+  params: params ?? (type === 'plait' ? P : R),
+});
+const folio = (blocks: FolioBlock[], margins: Margins = { kind: 'canon' }): Folio => ({ margins, blocks });
+
+describe('margins and the text block', () => {
+  it('canon (the default): top and inner a ninth, bottom and outer two ninths, on any paper; inner is the left', () => {
+    expect(emptyFolio().margins).toEqual({ kind: 'canon' });
+    for (const paper of papers)
+      for (const orient of ORIENTS) {
+        const { pw, ph } = folioSheet({ paper, orient });
+        const m = marginsMm({ kind: 'canon' }, pw, ph);
+        expect(m).toEqual({ top: ph / 9, bottom: (2 * ph) / 9, inner: pw / 9, outer: (2 * pw) / 9 });
+        const tb = textBlockRect(m, pw, ph);
+        expect(tb.x).toBe(pw / 9);
+        expect(tb.w).toBeCloseTo((2 * pw) / 3, 9);
+        expect(tb.h).toBeCloseTo((2 * ph) / 3, 9);
+        // Canon keeps the page's proportions.
+        expect(tb.w / tb.h).toBeCloseTo(pw / ph, 9);
+        expect(validateMargins({ kind: 'canon' }, pw, ph, 'in')).toEqual([]);
+      }
+  });
+
+  it('the sheet: auto orientation is portrait, landscape swaps', () => {
+    expect(folioSheet({ paper: 'letter', orient: 'auto' })).toEqual({ pw: 215.9, ph: 279.4, orient: 'portrait' });
+    expect(folioSheet({ paper: 'a4', orient: 'landscape' })).toEqual({ pw: 297, ph: 210, orient: 'landscape' });
+  });
+
+  it('equal and custom', () => {
+    expect(marginsMm({ kind: 'equal', m: 30 }, 200, 300)).toEqual({ top: 30, bottom: 30, inner: 30, outer: 30 });
+    const c = { kind: 'custom', top: 1, bottom: 2, inner: 3, outer: 4 } as const;
+    expect(marginsMm(c, 200, 300)).toEqual({ top: 1, bottom: 2, inner: 3, outer: 4 });
+    expect(textBlockRect(marginsMm(c, 200, 300), 200, 300)).toEqual({ x: 3, y: 1, w: 193, h: 297 });
+  });
+
+  it('validated: each 0 or more, room left, text block ending above the footer', () => {
+    const { pw, ph } = folioSheet(page);
+    expect(validateMargins({ kind: 'equal', m: MIN_BOTTOM }, pw, ph, 'mm')).toEqual([]);
+    expect(validateMargins({ kind: 'equal', m: DEFAULT_MARGIN }, pw, ph, 'mm')).toEqual([]);
+    expect(validateMargins({ kind: 'equal', m: MIN_BOTTOM - 0.01 }, pw, ph, 'mm')).toEqual([
+      'The bottom margin must be at least 24 mm, so the text block ends above the caption and check bar.',
+    ]);
+    expect(footerTop(ph)).toBe(ph - MIN_BOTTOM);
+    expect(validateMargins({ kind: 'custom', top: 0, bottom: MIN_BOTTOM, inner: 0, outer: 0 }, pw, ph, 'mm')).toEqual([]);
+    expect(validateMargins({ kind: 'equal', m: -1 }, pw, ph, 'mm')).toEqual(['Margins must be 0 or more.']);
+    expect(validateMargins({ kind: 'equal', m: NaN }, pw, ph, 'mm')).toEqual(['Margins must be 0 or more.']);
+    expect(validateMargins({ kind: 'equal', m: pw / 2 }, pw, ph, 'mm')).toEqual(['The margins leave no room for the text block.']);
+  });
+});
+
+describe('ruling: text-block fit', () => {
+  const box = { w: 140, h: 180 };
+
+  it("line 1's waistline at the top, last baseline inside, the next one not; extenders outside", () => {
+    const { lines, pitch } = rulingLines(R, box, 'textblock');
+    const asc = R.nib * R.ascNibs;
+    const x = R.nib * R.xNibs;
+    expect(lines[0]).toEqual({ asc: -asc, waist: 0, base: x, desc: x + R.nib * R.descNibs });
+    const last = lines.at(-1)!;
+    expect(last.base).toBeLessThanOrEqual(box.h);
+    expect(last.base + pitch).toBeGreaterThan(box.h);
+    lines.forEach((l, i) => expect(l.waist).toBeCloseTo(i * pitch, 9));
+  });
+
+  it('property: over random params and boxes, waist 0 first, last baseline in, never a missed line', () => {
+    let s = 11;
+    const rand = () => (s = (s * 16807) % 2147483647) / 2147483647;
+    for (let run = 0; run < 300; run++) {
+      const p = { ...R, nib: 0.3 + rand() * 6, xNibs: 0.5 + rand() * 8, ascNibs: rand() * 5 + 0.1, descNibs: rand() * 5 + 0.1, interlineNibs: rand() * 6 };
+      const b = { w: 100, h: rand() * 300 };
+      const { lines, pitch } = rulingLines(p, b, 'textblock');
+      const x = p.nib * p.xNibs;
+      if (b.h < x) {
+        expect(lines).toEqual([]);
+        continue;
+      }
+      expect(lines[0]!.waist).toBe(0);
+      expect(lines.at(-1)!.base).toBeLessThanOrEqual(b.h + 1e-9);
+      expect(lines.at(-1)!.base + pitch).toBeGreaterThan(b.h - 1e-9);
+    }
+  });
+
+  it("'extenders' is the default and unchanged: the whole line inside, starting at the top", () => {
+    expect(rulingLines(R, box)).toEqual(rulingLines(R, box, 'extenders'));
+    expect(rulingLines(R, box).lines[0]!.asc).toBe(0);
+    expect(rulingShapes(R, box)).toEqual(rulingShapes(R, box, 'extenders'));
+  });
+
+  it('in a folio: text-block fit, no nib ladder (lines start at the edge), snap height = last baseline', () => {
+    const p = { ...R, ladder: true, bounds: true, slant: true };
+    const shapes = ruling.inFolio!.shapes!(p, box);
+    expect(shapes).toEqual(rulingShapes({ ...p, ladder: false }, box, 'textblock'));
+    const xs = shapes.flatMap((s) => (s.kind === 'path' ? s.segs.flatMap((g) => ('x' in g ? [g.x] : [])) : []));
+    expect(Math.min(...xs)).toBe(0);
+    const { lines } = rulingLines(p, box, 'textblock');
+    expect(ruling.inFolio!.snapHeight!(p, box)).toBe(lines.at(-1)!.base);
+    expect(ruling.inFolio!.snapHeight!({ ...R, nib: 25, xNibs: 20 }, box)).toBeNull();
+    expect(ruling.inFolio!.statsLines!(p, box, 'mm')[0]).toBe(`<b>${lines.length} lines</b>`);
+  });
+
+  it('slant and bound lines span the first ascender line to the last descender line', () => {
+    const p = { ...R, bounds: true, showAsc: false, showDesc: false, slant: false, ladder: false };
+    const { lines } = rulingLines(p, box, 'textblock');
+    const bounds = rulingShapes(p, box, 'textblock')[0]!;
+    expect(bounds.kind === 'path' && bounds.segs.slice(0, 2)).toEqual([
+      { op: 'M', x: 0, y: lines[0]!.asc },
+      { op: 'L', x: 0, y: lines.at(-1)!.desc },
+    ]);
+  });
+});
+
+describe('placing blocks', () => {
+  it('a ruling filling the text block snaps it to its last baseline; the bottom margin grows by the rest', () => {
+    const { pw, ph } = folioSheet(page);
+    const tb0 = textBlockRect(marginsMm({ kind: 'canon' }, pw, ph), pw, ph);
+    const L = folioLayout(folio([fb('ruling'), fb('plait')]), page, lookup);
+    const base = rulingLines(R, tb0, 'textblock').lines.at(-1)!.base;
+    expect(L.text).toEqual({ ...tb0, h: base });
+    expect(L.snap).toEqual({ index: 0, grew: tb0.h - base });
+    expect(L.margins.bottom).toBeCloseTo((2 * ph) / 9 + (tb0.h - base), 9);
+    expect(L.blocks[0]!.rect).toEqual(L.text);
+    // The same lines after snapping.
+    expect(rulingLines(R, L.text, 'textblock').lines).toEqual(rulingLines(R, tb0, 'textblock').lines);
+  });
+
+  it('no snapping without a ruling filling the text block', () => {
+    const { pw, ph } = folioSheet(page);
+    const tb0 = textBlockRect(marginsMm({ kind: 'canon' }, pw, ph), pw, ph);
+    for (const blocks of [[], [fb('plait')], [fb('ruling', { x: 0, y: 0, w: 50, h: 50 })]]) {
+      const L = folioLayout(folio(blocks), page, lookup);
+      expect(L.snap).toBeNull();
+      expect(L.text).toEqual(tb0);
+    }
+  });
+
+  it('two rulings filling the text block: the first in draw order snaps, with a warning naming it', () => {
+    const big = { ...R, nib: 5 };
+    const L = folioLayout(folio([fb('ruling', 'textblock', 'text', big), fb('ruling')]), page, lookup);
+    expect(L.snap?.index).toBe(0);
+    expect(L.text.h).toBe(ruling.inFolio!.snapHeight!(big, textBlockRect(marginsMm({ kind: 'canon' }, L.pw, L.ph), L.pw, L.ph)));
+    const w = folioWarnings(L, 'mm');
+    expect(w).toContain('More than one block fills the text block; the text block ends on Block 1 (Ruling lines)’s lines.');
+    expect(w).toContain('Block 1 (Ruling lines) and Block 2 (Ruling lines) overlap.');
+  });
+
+  it("anchor 'text' is relative to the text block, 'page' to the page", () => {
+    const r = { x: 5, y: 7, w: 40, h: 30 };
+    const L = folioLayout(folio([fb('ruling', r, 'text'), fb('ruling', r, 'page')]), page, lookup);
+    expect(L.blocks[0]!.rect).toEqual({ x: L.text.x + 5, y: L.text.y + 7, w: 40, h: 30 });
+    expect(L.blocks[1]!.rect).toEqual(r);
+    expect([L.blocks[0]!.x, L.blocks[0]!.y]).toEqual([L.text.x + 5, L.text.y + 7]);
+  });
+
+  it('a plait keeps its own size: centred across its rect, at the top', () => {
+    const L = folioLayout(folio([fb('plait')]), page, lookup);
+    const pb = L.blocks[0]!;
+    const size = plait.size(P);
+    expect(pb.box).toEqual(size);
+    expect(pb.x).toBeCloseTo(L.text.x + (L.text.w - size.w) / 2, 9);
+    expect(pb.y).toBe(L.text.y);
+    expect(pb.shapes).toEqual(plait.shapes(P, size));
+  });
+
+  it('blocks are drawn in list order; a block with errors draws nothing', () => {
+    const bad = { ...R, nib: -1 };
+    const L = folioLayout(folio([fb('plait'), fb('ruling', 'textblock', 'text', bad)]), page, lookup);
+    expect(L.blocks.map((b) => b.block.type)).toEqual(['plait', 'ruling']);
+    expect(L.blocks[1]!.errors.length).toBeGreaterThan(0);
+    expect(L.blocks[1]!.shapes).toEqual([]);
+    expect(L.snap).toBeNull(); // an invalid ruling doesn't snap
+  });
+});
+
+describe('placement checks (warnings)', () => {
+  it('a ruling filling the canon text block: no warnings (extenders stay in the margins)', () => {
+    for (const paper of papers) {
+      const L = folioLayout(folio([fb('ruling', 'textblock', 'text', { ...R, showAsc: true, showDesc: true })]), { ...page, paper }, lookup);
+      expect(folioWarnings(L, 'mm')).toEqual([]);
+      // Its ink does reach outside the text block: line 1's ascenders.
+      expect(L.blocks[0]!.ink!.y).toBeLessThan(L.text.y);
+    }
+  });
+
+  it('overlap, off the page, near the edge, over the footer', () => {
+    const L = folioLayout(
+      folio([
+        fb('ruling', { x: 20, y: 20, w: 50, h: 50 }, 'page'),
+        fb('ruling', { x: 60, y: 60, w: 50, h: 50 }, 'page'),
+        fb('ruling', { x: -5, y: 100, w: 30, h: 30 }, 'page'),
+        fb('ruling', { x: 2, y: 150, w: 30, h: 30 }, 'page'),
+        fb('ruling', { x: 100, y: 240, w: 50, h: 20 }, 'page'),
+      ]),
+      page,
+      lookup,
+    );
+    const w = folioWarnings(L, 'mm');
+    expect(w).toContain('Block 1 (Ruling lines) and Block 2 (Ruling lines) overlap.');
+    expect(w).toContain('Block 3 (Ruling lines) runs off the page.');
+    expect(w).toContain(`Block 4 (Ruling lines) is within ${NEAR_EDGE} mm of the paper’s edge, where many printers can’t print.`);
+    expect(w).toContain('Block 5 (Ruling lines) runs into the caption and check bar at the foot of the page.');
+    expect(w.filter((s) => s.startsWith('Block 1 '))).toEqual(['Block 1 (Ruling lines) and Block 2 (Ruling lines) overlap.']);
+    expect(w).toHaveLength(4);
+  });
+
+  it('touching blocks do not overlap', () => {
+    const L = folioLayout(folio([fb('ruling', { x: 0, y: 0, w: 50, h: 40 }), fb('ruling', { x: 50, y: 0, w: 50, h: 40 })]), page, lookup);
+    expect(folioWarnings(L, 'mm')).toEqual([]);
+  });
+
+  it('a plait larger than its rect: drawn at its own size, with a warning', () => {
+    const L = folioLayout(folio([fb('plait', { x: 0, y: 0, w: 10, h: 10 })]), page, lookup);
+    expect(L.blocks[0]!.box).toEqual(plait.size(P));
+    expect(folioWarnings(L, 'in')[0]).toBe(
+      'Block 1 (Plait grid) is larger than its box (0.394 in × 0.394 in). It is drawn at its own size; make it smaller or the box bigger.',
+    );
+  });
+});
+
+describe('parseFolio', () => {
+  it('garbage gives an empty folio', () => {
+    for (const raw of [null, undefined, 1, 'x', [], {}, { v: 2, blocks: [] }, { v: '1' }])
+      expect(parseFolio(raw, lookup)).toEqual({ folio: emptyFolio(), notes: [] });
+    expect(parseFolio({ v: 1 }, lookup)).toEqual({ folio: emptyFolio(), notes: [] });
+  });
+
+  it('unknown types and non-objects are dropped, with a note', () => {
+    const { folio: f, notes } = parseFolio({ v: 1, blocks: [{ type: 'dragon' }, 7, { type: 'ruling' }, { type: '__proto__' }] }, lookup);
+    expect(f.blocks.map((b) => b.type)).toEqual(['ruling']);
+    expect(notes).toEqual(['Skipped 3 blocks of a kind this version doesn’t know.']);
+  });
+
+  it("each block's params go through its own parse (garbage → its defaults); bad fields fall back one by one", () => {
+    const { folio: f } = parseFolio(
+      { v: 1, margins: { kind: 'equal', m: -3 }, blocks: [{ type: 'plait', params: 'junk', anchor: 'sideways', rect: { x: 1, y: 2, w: 0, h: 5 } }, { type: 'ruling', params: { nib: 2 }, anchor: 'page', rect: { x: 1, y: 2, w: 3, h: 4, extra: 1 } }] },
+      lookup,
+    );
+    expect(f.margins).toEqual({ kind: 'equal', m: DEFAULT_MARGIN });
+    expect(f.blocks[0]).toEqual({ id: 'b1', type: 'plait', anchor: 'text', rect: 'textblock', params: plait.resolve(plait.defaults()) });
+    expect(f.blocks[1]).toEqual({ id: 'b2', type: 'ruling', anchor: 'page', rect: { x: 1, y: 2, w: 3, h: 4 }, params: { ...R, nib: 2 } });
+    expect(parseFolio({ v: 1, margins: { kind: 'custom', top: 5, bottom: 'x' } }, lookup).folio.margins).toEqual({
+      kind: 'custom',
+      top: 5,
+      bottom: DEFAULT_MARGIN,
+      inner: DEFAULT_MARGIN,
+      outer: DEFAULT_MARGIN,
+    });
+    expect(parseFolio({ v: 1, margins: { kind: 'golden' } }, lookup).folio.margins).toEqual({ kind: 'canon' });
+  });
+
+  it('round trip; ids are regenerated, never read from the data', () => {
+    const f = folio(
+      [fb('ruling'), fb('plait', { x: -3, y: 4.5, w: 60, h: 70 }, 'page'), fb('ruling', { x: 1, y: 2, w: 3, h: 4 })],
+      { kind: 'custom', top: 30, bottom: 40, inner: 25, outer: 35 },
+    );
+    const json = serializeFolio(f);
+    expect(json).not.toMatch(/"id"/);
+    const back = parseFolio(JSON.parse(json), lookup);
+    expect(back.notes).toEqual([]);
+    expect(back.folio).toEqual({ ...f, blocks: f.blocks.map((b, i) => ({ ...b, id: `b${i + 1}` })) });
+    expect(serializeFolio(back.folio)).toBe(json);
+    const withIds = parseFolio({ v: 1, blocks: [{ id: 'evil', type: 'ruling' }] }, lookup);
+    expect(withIds.folio.blocks[0]!.id).toBe('b1');
+  });
+
+  it(`at most ${MAX_BLOCKS} blocks, with a note`, () => {
+    const { folio: f, notes } = parseFolio({ v: 1, blocks: Array.from({ length: 40 }, () => ({ type: 'ruling' })) }, lookup);
+    expect(f.blocks).toHaveLength(MAX_BLOCKS);
+    expect(new Set(f.blocks.map((b) => b.id)).size).toBe(MAX_BLOCKS);
+    expect(notes).toEqual([`Only the first ${MAX_BLOCKS} blocks were loaded.`]);
+  });
+});
+
+describe('folio output', () => {
+  const translated = (shapes: Shape[], x: number, y: number) => shapes.map((s) => transformShape(s, scaleTranslate(1, x, y)));
+
+  it("one ruling filling the text block: its folio shapes moved by the margins, then the page's footer", () => {
+    const f = folio([fb('ruling')]);
+    const L = folioLayout(f, page, lookup);
+    const shapes = folioShapes(f, L, page);
+    const own = translated(ruling.inFolio!.shapes!(R, L.text), L.text.x, L.text.y);
+    expect(shapes.slice(0, own.length)).toEqual(own);
+    const texts = shapes.filter((s) => s.kind === 'text').map((s) => s.text);
+    expect(texts).toEqual(['Folio  ·  Letter  ·  canon margins  ·  1 block', '2 in check bar (print at 100%)']);
+  });
+
+  it('a plait placed where its own page puts it draws exactly as its own PDF, with one footer', () => {
+    const page: PageSettings = { ...PAGE_DEFAULTS, orient: 'landscape' }; // the default plait is wider than tall
+    const Lb = blockLayout(plait, P, page);
+    const f = folio([fb('plait', { x: Lb.ox, y: Lb.oy, w: Lb.gw, h: Lb.gh }, 'page')], { kind: 'equal', m: 25 });
+    const L = folioLayout(f, page, lookup);
+    const mk = (draw: (create: (o: unknown) => never) => unknown) => {
+      const rec = recorder();
+      draw((opts) => {
+        rec.calls.push(['new', opts]);
+        return rec as never;
+      });
+      return normPdf(rec.calls as never);
+    };
+    const single = mk((c) => blockPdf(plait, P, page, c));
+    const paged = mk((c) => folioPdf(f, L, page, c));
+    expect(paged.opts).toEqual(single.opts);
+    const shapesOnly = (d: typeof single.drawn) => d.filter((x) => x.kind !== 'text');
+    expect(shapesOnly(paged.drawn)).toEqual(shapesOnly(single.drawn));
+    const texts = paged.drawn.filter((x) => x.kind === 'text').map((x) => (x as { text: string }).text);
+    expect(texts).toEqual(['Folio  ·  Letter  ·  margins 0.984 in  ·  1 block', '2 in check bar (print at 100%)']);
+  });
+
+  it('SVG: the whole page, true size, white sheet, one check bar, no clipping', () => {
+    const f = folio([fb('ruling'), fb('plait', { x: 0, y: 0, w: 60, h: 60 })]);
+    const L = folioLayout(f, page, lookup);
+    const svg = folioSvg(f, L, page, 'file');
+    expect(svg).toContain(`viewBox="0 0 215.9 279.4" width="215.9mm" height="279.4mm"`);
+    expect(svg).toContain('<rect x="0" y="0" width="215.9" height="279.4" fill="#fff"/>');
+    expect(svg.match(/check bar/g)).toHaveLength(1);
+    expect(svg).toContain('Folio  ·  Letter  ·  canon margins  ·  2 blocks');
+    expect(svg).not.toMatch(/clip/i);
+  });
+
+  it('caption names the paper and margins', () => {
+    expect(folioCaption(folio([], { kind: 'custom', top: 1, bottom: 30, inner: 1, outer: 1 }), { paper: 'a4', unit: 'mm' }, 3)).toBe(
+      'Folio  ·  A4  ·  custom margins  ·  3 blocks',
+    );
+  });
+});
+
+describe('generic folio modules', () => {
+  it.each(['src/core/folio.ts', 'src/core/folio-copy.ts', 'src/render/folio-output.ts'])('%s never names a block', (file) => {
+    const src = readFileSync(new URL(`../${file}`, import.meta.url), 'utf8');
+    expect(src).not.toMatch(/plait|\bcords?\b|\btiles?\b|ruling|\bnib|ladder|baseline|ascender|descender/i);
+  });
+});

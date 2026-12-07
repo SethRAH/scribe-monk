@@ -38,25 +38,38 @@ export const lineHeight = (p: LineParams): number => p.nib * (p.ascNibs + p.xNib
 export const linePitch = (p: LineParams): number => p.nib * (p.xNibs + p.interlineNibs);
 
 /**
- * The lines that fit in `box`, top-aligned: line i's ascender line is at
- * i × pitch, and a line fits when its descender line is inside the box.
+ * How the lines fit the box. 'extenders' (the ruling page): the whole line,
+ * ascender to descender, is inside the box. 'textblock' (the folio): the box
+ * is a text block, so line 1's waistline is its top and the last baseline is
+ * inside it; ascenders and descenders hang outside (line 1's ascender line
+ * has a negative y).
+ */
+export type RulingFit = 'extenders' | 'textblock';
+
+/**
+ * The lines that fit in `box`, top-aligned, ruled every pitch: under
+ * 'extenders' line i's ascender line is at i × pitch and a line fits when its
+ * descender line is inside the box; under 'textblock' its waistline is at
+ * i × pitch and it fits when its baseline is inside the box.
  * For the folio composer and the initial-letter box as well as the drawing.
  * This is the one place the fit rule lives: shapes, stats and caption all
  * count lines through it.
  */
-export function rulingLines(p: LineParams, box: Box): { lines: RuledLine[]; pitch: number } {
+export function rulingLines(p: LineParams, box: Box, fit: RulingFit = 'extenders'): { lines: RuledLine[]; pitch: number } {
   const pitch = linePitch(p);
   const h = lineHeight(p);
   const asc = p.nib * p.ascNibs;
   const x = p.nib * p.xNibs;
+  // What must be inside the box, and where line 0's ascender line sits.
+  const [need, top0] = fit === 'textblock' ? [x, -asc] : [h, 0];
   // Unchecked callers (composer, initial box) must never loop or get NaN: no lines
   // for a non-finite or non-positive pitch or height, and never more than MAX_LINES.
-  if (!(Number.isFinite(pitch) && pitch > 0 && Number.isFinite(h) && h > 0 && Number.isFinite(asc) && Number.isFinite(x)) || !(box.h + EPS >= h))
+  if (!(Number.isFinite(pitch) && pitch > 0 && Number.isFinite(h) && h > 0 && Number.isFinite(asc) && Number.isFinite(x)) || !(box.h + EPS >= need))
     return { lines: [], pitch };
-  const n = Math.min(MAX_LINES, Math.floor((box.h - h + EPS) / pitch) + 1);
+  const n = Math.min(MAX_LINES, Math.floor((box.h - need + EPS) / pitch) + 1);
   const lines: RuledLine[] = [];
   for (let i = 0; i < n; i++) {
-    const top = i * pitch;
+    const top = top0 + i * pitch;
     const line = { asc: top, waist: top + asc, base: top + asc + x, desc: top + h };
     if (!Object.values(line).every(Number.isFinite)) return { lines: [], pitch };
     lines.push(line);
@@ -113,20 +126,20 @@ export function clipSegment(
 }
 
 /**
- * Slant lines over the rectangle x0..x1 × 0..bottom, `angle` degrees from
+ * Slant lines over the rectangle x0..x1 × top..bottom, `angle` degrees from
  * vertical leaning right, `spacing` mm apart measured along the bottom edge
  * from x0. Clipped to the rectangle.
  */
-export function slantLines(x0: number, x1: number, bottom: number, angle: number, spacing: number): [number, number, number, number][] {
-  if (!(bottom > 0) || !(x1 > x0) || !(spacing > 0)) return [];
-  const lean = bottom * Math.tan((angle * Math.PI) / 180);
-  const rect = { x0, y0: 0, x1, y1: bottom };
+export function slantLines(x0: number, x1: number, bottom: number, angle: number, spacing: number, top = 0): [number, number, number, number][] {
+  if (!(bottom > top) || !(x1 > x0) || !(spacing > 0)) return [];
+  const lean = (bottom - top) * Math.tan((angle * Math.PI) / 180);
+  const rect = { x0, y0: top, x1, y1: bottom };
   const out: [number, number, number, number][] = [];
   const kFirst = Math.floor(-lean / spacing);
   const kLast = Math.floor((x1 - x0) / spacing + EPS);
   for (let k = kFirst; k <= kLast; k++) {
     const xb = x0 + k * spacing;
-    const seg = clipSegment([xb, bottom], [xb + lean, 0], rect);
+    const seg = clipSegment([xb, bottom], [xb + lean, top], rect);
     if (seg && Math.hypot(seg[2] - seg[0], seg[3] - seg[1]) > EPS) out.push(seg);
   }
   return out;
@@ -141,12 +154,12 @@ export const LINE_STYLE: Readonly<Record<LineStyle, PathStyle>> = {
 /** Dash for the ascender and descender lines, page mm. */
 export const ASC_DESC_DASH = [2, 1.5] as const;
 
-/** The ruled sheet's shapes in `box`. */
-export function rulingShapes(p: RulingParams, box: Box): Shape[] {
+/** The ruled sheet's shapes in `box`, lines fitted by `fit` (under 'textblock' they reach outside the box). */
+export function rulingShapes(p: RulingParams, box: Box, fit: RulingFit = 'extenders'): Shape[] {
   // An unusable box (NaN, infinite, empty) draws nothing rather than NaN coordinates.
   if (!(Number.isFinite(box.w) && Number.isFinite(box.h) && box.w > 0 && box.h > 0)) return [];
   const style = LINE_STYLE[p.lineStyle];
-  const { lines } = rulingLines(p, box);
+  const { lines } = rulingLines(p, box, fit);
   const { x0, x1 } = ruledSpan(p, box);
   const shapes: Shape[] = [];
   const add = (segs: [number, number, number, number][], s: PathStyle = style) => {
@@ -154,13 +167,15 @@ export function rulingShapes(p: RulingParams, box: Box): Shape[] {
   };
   const across = (y: number): [number, number, number, number] => [x0, y, x1, y];
   const last = lines[lines.length - 1];
+  // Slant and bound lines run from the first ascender line to the last descender line.
+  const top = lines[0]?.asc ?? 0;
   const bottom = last ? last.desc : 0;
 
-  if (p.slant) add(slantLines(x0, x1, bottom, p.slantAngle, p.slantSpacing));
+  if (p.slant) add(slantLines(x0, x1, bottom, p.slantAngle, p.slantSpacing, top));
   if (p.bounds && last)
     add([
-      [x0, 0, x0, bottom],
-      [x1, 0, x1, bottom],
+      [x0, top, x0, bottom],
+      [x1, top, x1, bottom],
     ]);
   const lb = ladderBox(p, lines[0]);
   if (lb && lb.w <= box.w) shapes.push({ kind: 'path', segs: rectSegs(lb.x, lb.y, lb.w, lb.h), style });

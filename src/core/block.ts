@@ -15,7 +15,6 @@
  * box, so the page never special-cases a block.
  */
 import type { Shape } from './draw.ts';
-import type { Layout } from './page.ts';
 import type { Unit } from './units.ts';
 
 /** A size in mm. */
@@ -59,12 +58,34 @@ interface BlockCommon<P> {
   caption(p: P, unit: Unit, box: Box): string;
   filename(p: P, unit: Unit, ext: string): string;
   /**
-   * Stats line parts, shown before the page's own part (`L.gw × L.gh` is the
-   * block's box). The page sets them as innerHTML, so they must be trusted
+   * Stats line parts, shown before the page's own part. `box` as for
+   * `shapes`. The page sets them as innerHTML, so they must be trusted
    * HTML built from numbers and fixed wording (e.g. <b>): never interpolate
    * user-entered text here.
    */
-  statsLines(p: P, L: Layout, unit: Unit): string[];
+  statsLines(p: P, box: Box, unit: Unit): string[];
+  /** How the block draws when placed in a folio, where that differs from its own page. */
+  readonly inFolio?: InFolio<P>;
+}
+
+/**
+ * A block placed in a folio (core/folio.ts) beside others. Members left out
+ * are the block's own; all take resolved params and the block's box.
+ */
+export interface InFolio<P> {
+  /**
+   * Drawing in the box's mm, as `shapes`, but it may reach above or below
+   * the box where the block's own rules say (ruling: extenders hang outside
+   * the text block). The folio checks the ink, not just the box.
+   */
+  shapes?(p: P, box: Box): Shape[];
+  statsLines?(p: P, box: Box, unit: Unit): string[];
+  /**
+   * Fill blocks: the height of `box` the drawing really uses (ruling: down to
+   * the last baseline), or null when nothing is drawn. When the block fills
+   * the text block, the folio moves the text block's bottom up to it.
+   */
+  snapHeight?(p: P, box: Box): number | null;
 }
 
 /** A block whose size comes from its own params. */
@@ -72,8 +93,8 @@ export interface IntrinsicBlock<P> extends BlockCommon<P> {
   readonly sizing: 'intrinsic';
   /** Natural drawn size, mm. */
   size(p: P): Box;
-  /** Warning when the block is larger than the printable area and not scaled to fit. */
-  tooBig(p: P, availW: number, availH: number, unit: Unit): string;
+  /** Warning when the block is larger than the space it has (`avail`: the printable area, or its folio rect) and not scaled. */
+  tooBig(p: P, avail: Box, unit: Unit): string;
 }
 
 /**

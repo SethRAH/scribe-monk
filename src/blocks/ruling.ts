@@ -4,10 +4,11 @@
  * core/ruling.ts, params and validation in core/ruling-params.ts, wording in
  * core/ruling-copy.ts; its form is ui/ruling-form.ts.
  */
-import type { FillBlock } from '../core/block.ts';
+import type { Box, FillBlock } from '../core/block.ts';
 import { RULING_COPY } from '../core/ruling-copy.ts';
 import { parseRulingParams, RULING_DEFAULTS, validateRuling, type RulingParams } from '../core/ruling-params.ts';
-import { rulingLines, rulingShapes } from '../core/ruling.ts';
+import { rulingLines, rulingShapes, type RulingFit } from '../core/ruling.ts';
+import type { Unit } from '../core/units.ts';
 
 export const ruling: FillBlock<RulingParams> = {
   type: 'ruling',
@@ -24,8 +25,17 @@ export const ruling: FillBlock<RulingParams> = {
   caption: (p, _unit, box) =>
     RULING_COPY.caption(p.nib, p.xNibs, p.ascNibs, p.descNibs, p.interlineNibs, p.nib * p.xNibs, rulingLines(p, box).lines.length),
   filename: (p, _unit, ext) => RULING_COPY.filename(p.nib, p.xNibs, p.ascNibs, p.descNibs, p.interlineNibs, ext),
-  statsLines: (p, L, unit) => {
-    const { lines, pitch } = rulingLines(p, { w: L.gw, h: L.gh });
-    return RULING_COPY.stats(lines.length, p.nib * p.xNibs, pitch, unit);
+  statsLines: (p, box, unit) => stats(p, box, unit, 'extenders'),
+  // In a folio the box is (part of) a text block: lines fit by 'textblock', with
+  // no nib ladder, so they start at the text block's edge.
+  inFolio: {
+    shapes: (p, box) => rulingShapes({ ...p, ladder: false }, box, 'textblock'),
+    statsLines: (p, box, unit) => stats(p, box, unit, 'textblock'),
+    snapHeight: (p, box) => rulingLines(p, box, 'textblock').lines.at(-1)?.base ?? null,
   },
 };
+
+function stats(p: RulingParams, box: Box, unit: Unit, fit: RulingFit): string[] {
+  const { lines, pitch } = rulingLines(p, box, fit);
+  return RULING_COPY.stats(lines.length, p.nib * p.xNibs, pitch, unit);
+}
