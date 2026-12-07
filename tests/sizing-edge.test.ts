@@ -408,6 +408,30 @@ describe('error messages name what the user can edit', () => {
     // A tile mode-only problem (tile size) is not reported in area mode, because the area wins.
     expect(validateSettings(resolveSettings({ ...mm({ sizeBy: 'area' }), tw: -5 }))).toEqual([]);
   });
+
+  it('a tile × count that overflows is out of range, and its area is never Infinity', () => {
+    // th alone is drawable here (1/20² + 1/th² > 0), but 5 rows of it overflow.
+    const s = parseSettings(JSON.stringify({ v: 1, unit: 'mm', tw: 20, th: 1e308, cols: 8, rows: 5, cord: 1 }));
+    expect([s.areaW, s.areaH]).toEqual([160, DEFAULTS.areaH]);
+    expect(validateSettings(resolveSettings(s))).toEqual([COPY.tileSizeOutOfRange]);
+    const huge = resolveSettings(parseSettings(JSON.stringify({ v: 1, tw: 1e308, th: 1e308, cols: 200, rows: 200 })));
+    expect([huge.areaW, huge.areaH]).toEqual([DEFAULTS.areaW, DEFAULTS.areaH]);
+    expect(validateSettings(huge)).toContain(COPY.tileSizeOutOfRange);
+    // An edit in the form that overflows keeps the previous area.
+    expect(resolveSettings({ ...mm({}), th: 1e308, rows: 5 }).areaH).toBe(mm({}).areaH);
+  });
+
+  it('an empty or invalid count gives only the counts message, not tile out of range', () => {
+    for (const bad of [NaN, 0, 201, 2.5]) {
+      for (const k of ['cols', 'rows'] as const) {
+        expect(validateSettings(mm({ sizeBy: 'tile', [k]: bad })), `tile ${k}=${bad}`).toEqual([COPY.countsRange]);
+        expect(validateSettings(mm({ sizeBy: 'area', squareLock: false, [k]: bad })), `area ${k}=${bad}`).toEqual([COPY.countsRange]);
+      }
+      expect(validateSettings(mm({ sizeBy: 'area', squareLock: true, cols: bad })), `locked cols=${bad}`).toEqual([COPY.colsRange]);
+      // An invalid count next to a huge tile is still only the counts message.
+      expect(validateSettings(mm({ sizeBy: 'tile', th: 1e308, rows: bad })), `huge th, rows=${bad}`).toEqual([COPY.countsRange]);
+    }
+  });
 });
 
 describe('settings migration and malformed saves', () => {

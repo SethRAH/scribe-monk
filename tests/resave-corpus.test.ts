@@ -11,6 +11,7 @@
  */
 import { readFileSync } from 'node:fs';
 import { plait } from '../src/blocks/plait.ts';
+import { PLAIT_DEFAULTS } from '../src/core/plait-params.ts';
 import { parseRecord, serializeRecord, storageKey } from '../src/core/record.ts';
 import { loadRecord, saveRecord } from '../src/ui/storage.ts';
 
@@ -25,7 +26,19 @@ const corpus = JSON.parse(readFileSync(new URL('./fixtures/resave-corpus.json', 
   storageKey: string;
   cases: Case[];
 };
-const table = corpus.cases.map((c) => [`${c.group}: ${c.name}`, c] as const);
+
+/**
+ * The one intended change from main's bytes: where main wrote `"areaW":null` /
+ * `"areaH":null` (a derived area that overflowed to Infinity, e.g. tile 1e308 ×
+ * 200), we write the default area instead. Applied here rather than by
+ * regenerating the corpus, because the generator runs main's code and would
+ * write the nulls again. Everything else must still match main byte for byte.
+ */
+const OVERFLOWED = /"(areaW|areaH)":null/g;
+const withoutOverflow = (bytes: string): string =>
+  bytes.replace(OVERFLOWED, (_m, k: 'areaW' | 'areaH') => `"${k}":${JSON.stringify(PLAIT_DEFAULTS[k])}`);
+const cases: Case[] = corpus.cases.map((c) => ({ ...c, resaved: withoutOverflow(c.resaved), resaved2: withoutOverflow(c.resaved2) }));
+const table = cases.map((c) => [`${c.group}: ${c.name}`, c] as const);
 
 const resave = (blob: string | null): string => serializeRecord(plait, parseRecord(plait, blob));
 
@@ -118,21 +131,22 @@ describe('re-save through the page’s localStorage wrapper', () => {
 
 describe('re-save never writes non-numbers for numeric fields', () => {
   /**
-   * Pre-existing on main (d03c8c5), kept byte-for-byte by this branch: when a
-   * saved tile size × count overflows to Infinity (e.g. tw 1e308 × 200 cols),
-   * the derived areaW/areaH are Infinity and JSON.stringify writes `null`.
-   * It round-trips (null is re-derived), so nothing breaks today, but the
-   * sizing work's rule was "never write NaN" and a later strict reader would
-   * trip on it. Marked it.fails so it flips when someone fixes it.
+   * Main (d03c8c5) wrote `null` for areaW/areaH when the saved tile size × count
+   * overflowed to Infinity (e.g. tw 1e308 × 200 cols), breaking the "never write
+   * NaN or non-finite values" rule. Fixed here: the area falls back to the default.
    * Trigger: {"v":1,"tw":1e308,"th":1e308,"cols":200,"rows":200}
    */
-  it.fails('no resaved blob in the corpus contains null', () => {
-    for (const c of corpus.cases) expect(c.resaved, `${c.group}: ${c.name}`).not.toMatch(/:null[,}]/);
+  it('no re-saved blob contains null', () => {
+    for (const c of cases) {
+      expect(c.resaved, `${c.group}: ${c.name}`).not.toMatch(/:null[,}]/);
+      expect(resave(c.blob), `${c.group}: ${c.name}`).not.toMatch(/:null[,}]/);
+    }
   });
 
-  it('the only nulls are the overflowing derived areas', () => {
-    const withNull = corpus.cases.filter((c) => /:null[,}]/.test(c.resaved));
-    for (const c of withNull) {
+  it('the only change from main is the overflowing derived areas, in exactly these cases', () => {
+    const changed = corpus.cases.filter((c) => withoutOverflow(c.resaved) !== c.resaved).map((c) => `${c.group}: ${c.name}`);
+    expect(changed).toEqual(['odd: huge numbers', 'mutation: #19 th= fit=']);
+    for (const c of corpus.cases.filter((c) => /:null[,}]/.test(c.resaved))) {
       const rec = JSON.parse(c.resaved) as Record<string, unknown>;
       const nullKeys = Object.keys(rec).filter((k) => rec[k] === null);
       expect(nullKeys.every((k) => k === 'areaW' || k === 'areaH'), c.name).toBe(true);
