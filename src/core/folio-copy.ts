@@ -31,6 +31,7 @@ export const FOLIO_COPY = {
   overFooter: (name: string) => `${name} runs into the caption and check bar at the foot of the page.`,
   overlap: (a: string, b: string) => `${a} and ${b} overlap.`,
   severalSnap: (name: string) => `More than one block fills the text block; the text block ends on ${name}’s lines.`,
+  severalNoSnap: 'More than one block fills the text block, and none of them can set where it ends, so it keeps its full height.',
 
   // ---- load notes ----
   unknownDropped: (n: number) => `Skipped ${blocks(n)} of a kind this version doesn’t know.`,

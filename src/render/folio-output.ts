@@ -8,7 +8,7 @@ import { pageDecorations } from '../core/decorations.ts';
 import { scaleTranslate, transformShape, type Shape } from '../core/draw.ts';
 import { folioCaption, type Folio, type FolioLayout } from '../core/folio.ts';
 import type { PageSettings } from '../core/page.ts';
-import type { PdfDocOptions } from './block-output.ts';
+import { newPageDoc, type PdfDocOptions } from './block-output.ts';
 import { drawPdf, type PdfSink } from './pdf.ts';
 import { svgDocument } from './svg.ts';
 
@@ -25,7 +25,7 @@ export function folioSvg(folio: Folio, L: FolioLayout, page: Pick<PageSettings, 
 
 /** The page as PDF, into a new document from `create`. */
 export function folioPdf<D extends PdfSink>(folio: Folio, L: FolioLayout, page: Pick<PageSettings, 'paper' | 'unit'>, create: (opts: PdfDocOptions) => D): D {
-  const doc = create({ unit: 'mm', format: [L.pw, L.ph].sort((x, y) => x - y), orientation: L.orient });
+  const doc = newPageDoc(L, create);
   drawPdf(doc, folioShapes(folio, L, page));
   return doc;
 }

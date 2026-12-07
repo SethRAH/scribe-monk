@@ -26,6 +26,7 @@ import {
   lookupIn,
   marginsMm,
   MAX_BLOCKS,
+  RECT_LIMIT,
   MIN_BOTTOM,
   NEAR_EDGE,
   parseFolio,
@@ -39,7 +40,7 @@ import {
 } from '../src/core/folio.ts';
 import { footerTop, ORIENTS, PAGE_DEFAULTS, PAPERS, type Paper, type PageSettings } from '../src/core/page.ts';
 import type { RulingParams } from '../src/core/ruling-params.ts';
-import { linePitch, MAX_LINES, rulingLines, rulingShapes } from '../src/core/ruling.ts';
+import { linePitch, MAX_LINES, MAX_SLANT_LINES, rulingLines, rulingShapes } from '../src/core/ruling.ts';
 import { folioPdf, folioShapes, folioSvg } from '../src/render/folio-output.ts';
 import { recorder } from './normalize.ts';
 
@@ -412,7 +413,7 @@ describe('each warning fires exactly at its boundary', () => {
   });
 
   /**
-   * BUG (low; plan: "several ruling blocks filling the text block: snap to
+   * Fixed in the review follow-up; was BUG (low; plan: "several ruling blocks filling the text block: snap to
    * the first in draw order, with a warning naming it"): when the first
    * ruling filling the text block cannot snap (it has errors, or no line
    * fits), folioLayout gives up — L.snap is null and the text block is not
@@ -424,7 +425,7 @@ describe('each warning fires exactly at its boundary', () => {
    *   → L.snap === null, warnings include "…the text block ends on Block 1 (Ruling lines)’s lines."
    * (Same with params {nib: -1} for block 1.)
    */
-  it.fails('BUG: the several-snapping warning names a block the text block really snapped to', () => {
+  it('fixed: the several-snapping warning names a block the text block really snapped to', () => {
     for (const first of [{ ...R, nib: 25, xNibs: 20 }, { ...R, nib: -1 }]) {
       const L = folioLayout(folio([fb('ruling', 'textblock', 'text', first), fb('ruling', 'textblock', 'text', R)]), page, lookup);
       const w = folioWarnings(L, 'mm').find((x) => x.startsWith('More than one'));
@@ -525,7 +526,7 @@ describe('folio output sanity', () => {
   });
 
   /**
-   * BUG (medium: a loaded folio file is untrusted; parseFolio accepts any
+   * Fixed in the review follow-up; was BUG (medium: a loaded folio file is untrusted; parseFolio accepts any
    * finite rect): a rect near the top of the double range overflows when the
    * folio adds its position to its size, and the SVG/PDF get Infinity and NaN
    * coordinates (transform: 0 × Infinity = NaN).
@@ -533,7 +534,7 @@ describe('folio output sanity', () => {
    *   parseFolio({v:1, blocks:[{type:'ruling', anchor:'page', rect:{x:1e308, y:0, w:1e308, h:100}}]})
    *   → folioSvg contains d="M1e+308 0LInfinity NaN…"
    */
-  it.fails('BUG: a huge rect from a loaded file never puts NaN or Infinity in the output', () => {
+  it('fixed: a huge rect from a loaded file never puts NaN or Infinity in the output', () => {
     const { folio: f } = parseFolio({ v: 1, blocks: [{ type: 'ruling', anchor: 'page', rect: { x: 1e308, y: 0, w: 1e308, h: 100 } }] }, lookup);
     const L = folioLayout(f, page, lookup);
     expect(folioSvg(f, L, page, 'file')).not.toMatch(/NaN|Infinity/);
@@ -649,9 +650,10 @@ describe('parseFolio fuzz', () => {
     expect(f.blocks.map((b) => b.id)).toEqual(['b1', 'b2', 'b3', 'b4', 'b5']);
   });
 
-  it('huge numbers: 1e155 and 1e308 kept only where finite and in range; NaN strings and JSON overflow (1e400) fall back', () => {
+  it('huge numbers: rects beyond the largest paper, NaN strings and JSON overflow (1e400) fall back; huge margins are kept (an error on the page)', () => {
     const parsed = (rect: unknown, margins: unknown = { kind: 'equal', m: 30 }) => parseFolio(JSON.parse(JSON.stringify({ v: 1, margins, blocks: [{ type: 'ruling', rect }] })), lookup).folio;
-    expect(parsed({ x: 1e155, y: -1e155, w: 1e155, h: 1e308 }).blocks[0]!.rect).toEqual({ x: 1e155, y: -1e155, w: 1e155, h: 1e308 });
+    expect(parsed({ x: 1e155, y: -1e155, w: 1e155, h: 1e308 }).blocks[0]!.rect).toBe('textblock');
+    expect(parsed({ x: -RECT_LIMIT, y: RECT_LIMIT, w: RECT_LIMIT, h: RECT_LIMIT }).blocks[0]!.rect).toEqual({ x: -RECT_LIMIT, y: RECT_LIMIT, w: RECT_LIMIT, h: RECT_LIMIT });
     expect(parsed({ x: 'NaN', y: 0, w: 10, h: 10 }).blocks[0]!.rect).toBe('textblock');
     expect(parsed({ x: 0, y: 0, w: 'Infinity', h: 10 }).blocks[0]!.rect).toBe('textblock');
     expect(parsed({ x: 0, y: 0, w: -1e308, h: 10 }).blocks[0]!.rect).toBe('textblock');
@@ -663,6 +665,7 @@ describe('parseFolio fuzz', () => {
     expect((overflow.blocks[0]!.params as RulingParams).nib).toBe(R.nib);
     // Kept huge margins are an error on the page, never NaN output.
     const f = parsed({ x: 1e155, y: 1e155, w: 1e155, h: 1e155 }, { kind: 'custom', top: 1e308, bottom: 1e308, inner: 1e308, outer: 1e308 });
+    expect(f.blocks[0]!.rect).toBe('textblock');
     const L = folioLayout(f, page, lookup);
     expect(L.errors).toEqual([FOLIO_COPY.noRoom]);
     expect(folioSvg(f, L, page, 'file')).not.toMatch(/NaN|Infinity/);
@@ -675,7 +678,7 @@ describe('parseFolio fuzz', () => {
   });
 
   /**
-   * BUG (medium: a loaded folio file is untrusted, and the plan caps a file
+   * Fixed in the review follow-up; was BUG (medium: a loaded folio file is untrusted, and the plan caps a file
    * at 30 blocks precisely to bound its cost): parseFolio accepts any finite
    * rect size, and a ruling's slant lines are drawn every `slantSpacing` mm
    * across the rect's full width, uncapped (slantLines has no MAX like
@@ -686,7 +689,7 @@ describe('parseFolio fuzz', () => {
    *   then folioLayout(…)  → hangs in slantLines.
    * (Not run here: it would hang. The segment count is computed instead.)
    */
-  it.fails('BUG: a loaded folio never asks a ruling for more than 100 000 slant lines', () => {
+  it('fixed: a loaded folio never asks a ruling for more than 100 000 slant lines', () => {
     const { folio: f } = parseFolio({ v: 1, blocks: [{ type: 'ruling', anchor: 'page', rect: { x: 0, y: 0, w: 1e9, h: 100 }, params: { slant: true, slantSpacing: 1 } }] }, lookup);
     const b = f.blocks[0]!;
     const p = b.params as RulingParams;
@@ -695,9 +698,13 @@ describe('parseFolio fuzz', () => {
     expect(Math.floor(w / p.slantSpacing)).toBeLessThanOrEqual(100_000);
   });
 
-  it('the slant-line cost is real: a 1e5 mm rect already draws ~100 000 segments (kept small here)', () => {
-    const shapes = rulingShapes({ ...R, slant: true, slantSpacing: 1, ladder: false }, { w: 1e5, h: 100 }, 'textblock');
-    const segs = shapes.reduce((acc, s) => acc + (s.kind === 'path' ? s.segs.length : 0), 0);
-    expect(segs).toBeGreaterThan(200_000);
+  it('slant lines are capped for unchecked callers: a 1e5 mm or 1e9 mm box, wide or tall, draws at most MAX_SLANT_LINES', () => {
+    for (const box of [{ w: 1e5, h: 100 }, { w: 1e9, h: 100 }, { w: 100, h: 1e9 }, { w: 1e9, h: 1e9 }]) {
+      const t = performance.now();
+      const shapes = rulingShapes({ ...R, slant: true, slantSpacing: 1, slantAngle: 60, ladder: false }, box, 'extenders');
+      expect(performance.now() - t).toBeLessThan(500);
+      const slant = shapes[0]!;
+      expect(slant.kind === 'path' ? slant.segs.length : 0).toBeLessThanOrEqual(2 * MAX_SLANT_LINES);
+    }
   });
 });

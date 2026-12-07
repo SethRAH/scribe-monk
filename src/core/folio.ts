@@ -17,7 +17,7 @@ import type { BlockType, Box } from './block.ts';
 import { isOneOf } from './checks.ts';
 import { shapesBounds, type Shape } from './draw.ts';
 import { FOLIO_COPY } from './folio-copy.ts';
-import { fillPage, footerTop, FOOTER, MARGIN, PAPER_NAMES, printableArea, type Orientation, type PageSettings } from './page.ts';
+import { fillPage, footerTop, FOOTER, MARGIN, PAPER_NAMES, PAPERS, printableArea, type Orientation, type PageSettings } from './page.ts';
 import { fmtU, type Unit } from './units.ts';
 
 export const ANCHORS = ['text', 'page'] as const;
@@ -79,6 +79,18 @@ export const NEAR_EDGE = 5;
 export const DEFAULT_MARGIN = 25.4;
 /** The least bottom margin: the text block must end above the footer, mm. */
 export const MIN_BOTTOM = MARGIN + FOOTER;
+
+/**
+ * The largest paper side, mm. A rect's size is at most this and its position
+ * within ± this: anything bigger can't be on any page, and would only cost
+ * time to draw (a loaded file is untrusted).
+ */
+export const RECT_LIMIT = Math.max(...Object.values(PAPERS).flat());
+
+/** A usable rect: finite position within ±RECT_LIMIT, size more than 0 and at most RECT_LIMIT. For parsing and (later) the rect fields. */
+export const isRect = (r: { x: unknown; y: unknown; w: unknown; h: unknown }): r is Rect =>
+  [r.x, r.y].every((v) => typeof v === 'number' && Math.abs(v) <= RECT_LIMIT) &&
+  [r.w, r.h].every((v) => typeof v === 'number' && v > 0 && v <= RECT_LIMIT);
 
 /** Tolerance for comparisons, mm (floating point only). */
 const EPS = 1e-9;
@@ -170,7 +182,7 @@ export interface FolioLayout {
   blocks: PlacedBlock[];
 }
 
-/** Does this block fill the text block and snap it (a fill block with `inFolio.snapHeight`)? */
+/** Does this block fill the text block and want to snap it (a fill block with `inFolio.snapHeight`)? */
 const snaps = (fb: FolioBlock, block: BlockType<unknown> | undefined): block is BlockType<unknown> =>
   fb.rect === 'textblock' && block?.sizing === 'fill' && !!block.inFolio?.snapHeight;
 
@@ -187,21 +199,20 @@ export function folioLayout(folio: Folio, page: Pick<PageSettings, 'paper' | 'or
   let text = textBlockRect(margins, pw, ph);
   let snap: FolioLayout['snap'] = null;
 
-  if (!errors.length) {
-    const index = folio.blocks.findIndex((fb) => snaps(fb, lookup(fb.type)));
-    const fb = folio.blocks[index];
-    const block = fb && lookup(fb.type);
-    if (fb && block) {
+  // The first block in draw order that wants to snap and can: valid, with a usable height.
+  if (!errors.length)
+    for (const [index, fb] of folio.blocks.entries()) {
+      const block = lookup(fb.type);
+      if (!snaps(fb, block)) continue;
       const p = block.resolve(fb.params);
       const h = block.validate(p, page.unit).length ? null : (block.inFolio?.snapHeight?.(p, { w: text.w, h: text.h }) ?? null);
-      if (h !== null && Number.isFinite(h) && h > 0 && h <= text.h + EPS) {
-        const grew = Math.max(0, text.h - h);
-        text = { ...text, h: text.h - grew };
-        margins.bottom += grew;
-        snap = { index, grew };
-      }
+      if (h === null || !Number.isFinite(h) || !(h > 0) || h > text.h + EPS) continue;
+      const grew = Math.max(0, text.h - h);
+      text = { ...text, h: text.h - grew };
+      margins.bottom += grew;
+      snap = { index, grew };
+      break;
     }
-  }
 
   const blocks: PlacedBlock[] = [];
   folio.blocks.forEach((fb, index) => {
@@ -267,8 +278,10 @@ export function folioWarnings(L: FolioLayout, unit: Unit): string[] {
   for (let i = 0; i < L.blocks.length; i++)
     for (let j = i + 1; j < L.blocks.length; j++)
       if (overlaps(extent[i]!, extent[j]!)) out.push(FOLIO_COPY.overlap(nameOf(L.blocks[i]!), nameOf(L.blocks[j]!)));
-  const snappers = L.blocks.filter((pb) => snaps(pb.fb, pb.block));
-  if (snappers.length > 1) out.push(FOLIO_COPY.severalSnap(nameOf(snappers[0]!)));
+  if (L.blocks.filter((pb) => snaps(pb.fb, pb.block)).length > 1) {
+    const snapped = L.snap && L.blocks.find((pb) => pb.index === L.snap!.index);
+    out.push(snapped ? FOLIO_COPY.severalSnap(nameOf(snapped)) : FOLIO_COPY.severalNoSnap);
+  }
   return out;
 }
 
@@ -301,11 +314,11 @@ function parseMargins(raw: unknown): Margins {
   }
 }
 
-/** A numeric rect (finite position, positive finite size), or 'textblock' for anything else. */
+/** A usable numeric rect (`isRect`), copied field by field, or 'textblock' for anything else. */
 function parseRect(raw: unknown): FolioBlock['rect'] {
   if (!isObject(raw)) return 'textblock';
-  const { x, y, w, h } = raw;
-  return isFiniteNum(x) && isFiniteNum(y) && isFiniteNum(w) && isFiniteNum(h) && w > 0 && h > 0 ? { x, y, w, h } : 'textblock';
+  const r = { x: raw.x, y: raw.y, w: raw.w, h: raw.h };
+  return isRect(r) ? { x: r.x, y: r.y, w: r.w, h: r.h } : 'textblock';
 }
 
 /** Ids for a loaded folio: never taken from the file. */

@@ -54,7 +54,7 @@ All geometry is in **millimetres**; inches are a display unit only (`src/core/un
   - `copy.ts` — page wording the code builds; `plait-copy.ts` — the plait's (errors, warnings, stats, notes).
     Static labels are in `index.html`; plait caption/filename in `src/blocks/plait.ts`.
   - `ruling.ts` — ruling geometry: `rulingLines(p, box, fit)` → `{ lines: {asc, waist, base, desc}[], pitch }`
-    (also for the composer and initial box), ladder box, slant lines (clipped), `rulingShapes(p, box, fit)`.
+    (also for the composer and initial box), ladder box, slant lines (clipped, at most `MAX_SLANT_LINES`), `rulingShapes(p, box, fit)`.
     `fit`: `'extenders'` (default; the ruling page: whole lines inside the box) or `'textblock'` (the folio:
     line 1's waistline at the top, last baseline inside, ascenders/descenders hang outside).
   - `ruling-params.ts` — `RulingParams`, defaults, presets, parse, validate.
@@ -176,8 +176,11 @@ with `rect: 'textblock' | {x, y, w, h}` (mm; 'textblock' follows margin changes)
 settings' paper and orientation (auto = portrait, never scaled). Margins: canon (Van
 de Graaf: top/inner = h/9, w/9; bottom/outer = 2h/9, 2w/9; a single sheet is a recto,
 inner = left), equal or custom; the bottom margin must be at least `MARGIN + FOOTER`
-(errors). The first fill block with `inFolio.snapHeight` whose rect is 'textblock'
-moves the text block's bottom up to its last baseline (bottom margin grows). A fill
+(errors). The first fill block with `inFolio.snapHeight` whose rect is 'textblock',
+is valid and has a usable height moves the text block's bottom up to its last
+baseline (bottom margin grows). Rects are bounded (`isRect`: position within
+±`RECT_LIMIT`, size in (0, `RECT_LIMIT`], the largest paper side), and
+`slantLines` caps at `MAX_SLANT_LINES`, so a loaded file can't hang the tab. A fill
 block draws into its rect; an intrinsic block keeps its own size, centred across its
 rect, at its top (its form's `avail` will be the rect). Placement problems are
 **warnings**, measured on rect ∪ ink: larger than its rect, off the page, within

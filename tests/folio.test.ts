@@ -23,6 +23,7 @@ import {
   MIN_BOTTOM,
   NEAR_EDGE,
   parseFolio,
+  RECT_LIMIT,
   serializeFolio,
   textBlockRect,
   validateMargins,
@@ -31,7 +32,7 @@ import {
   type Margins,
 } from '../src/core/folio.ts';
 import { footerTop, ORIENTS, PAGE_DEFAULTS, PAPERS, type Paper, type PageSettings } from '../src/core/page.ts';
-import { rulingLines, rulingShapes } from '../src/core/ruling.ts';
+import { MAX_SLANT_LINES, rulingLines, rulingShapes, slantLines } from '../src/core/ruling.ts';
 import { blockLayout, blockPdf, blockSvg } from '../src/render/block-output.ts';
 import { folioPdf, folioShapes, folioSvg } from '../src/render/folio-output.ts';
 import { normPdf, recorder } from './normalize.ts';
@@ -387,6 +388,85 @@ describe('folio output', () => {
     expect(folioCaption(folio([], { kind: 'custom', top: 1, bottom: 30, inner: 1, outer: 1 }), { paper: 'a4', unit: 'mm' }, 3)).toBe(
       'Folio  ·  A4  ·  custom margins  ·  3 blocks',
     );
+  });
+});
+
+describe('review follow-ups', () => {
+  const { pw, ph } = folioSheet(page);
+  const warnFor = (rect: FolioBlock['rect']) => folioWarnings(folioLayout(folio([fb('ruling', rect, 'page')]), page, lookup), 'mm');
+  const near = 'Ruling lines 1 is within 5 mm of the paper’s edge, where many printers can’t print.';
+
+  it.each([
+    ['left', { x: NEAR_EDGE - 0.5, y: 100, w: 40, h: 40 }],
+    ['top', { x: 100, y: NEAR_EDGE - 0.5, w: 40, h: 40 }],
+    ['right', { x: pw - NEAR_EDGE - 40 + 0.5, y: 100, w: 40, h: 40 }],
+    ['bottom', { x: 100, y: ph - NEAR_EDGE - 40 + 0.5, w: 40, h: 40 }],
+  ])('near-edge warning on the %s side; exactly NEAR_EDGE in is clean', (side, r) => {
+    expect(warnFor(r)).toContain(near);
+    const back = { ...r };
+    if (side === 'left') back.x = NEAR_EDGE;
+    if (side === 'top') back.y = NEAR_EDGE;
+    if (side === 'right') back.x = pw - NEAR_EDGE - 40;
+    if (side === 'bottom') back.y = ph - NEAR_EDGE - 40;
+    expect(warnFor(back)).not.toContain(near);
+  });
+
+  it('footer boundary: ending a hair (1e-10 mm) past its top is fine, 1 mm past warns', () => {
+    const over = 'Ruling lines 1 runs into the caption and check bar at the foot of the page.';
+    const foot = footerTop(ph);
+    expect(warnFor({ x: 100, y: foot - 40 + 1e-10, w: 40, h: 40 })).not.toContain(over);
+    expect(warnFor({ x: 100, y: foot - 40 + 1, w: 40, h: 40 })).toContain(over);
+  });
+
+  it('noRoom when the margins leave zero height (or width)', () => {
+    expect(validateMargins({ kind: 'custom', top: ph - 30, bottom: 30, inner: 10, outer: 10 }, pw, ph, 'mm')).toEqual(['The margins leave no room for the text block.']);
+    expect(validateMargins({ kind: 'custom', top: 10, bottom: 30, inner: pw / 2, outer: pw / 2 }, pw, ph, 'mm')).toEqual(['The margins leave no room for the text block.']);
+  });
+
+  it('parseRect: zero or negative size, or size/position beyond the largest paper, falls back to the text block', () => {
+    const rect = (r: unknown) => parseFolio({ v: 1, blocks: [{ type: 'ruling', rect: r }] }, lookup).folio.blocks[0]!.rect;
+    for (const r of [
+      { x: 0, y: 0, w: 10, h: 0 },
+      { x: 0, y: 0, w: 10, h: -5 },
+      { x: 0, y: 0, w: 0, h: 10 },
+      { x: 0, y: 0, w: RECT_LIMIT + 0.01, h: 10 },
+      { x: 0, y: 0, w: 10, h: 1e9 },
+      { x: RECT_LIMIT + 0.01, y: 0, w: 10, h: 10 },
+      { x: 0, y: -1e5, w: 10, h: 10 },
+    ])
+      expect(rect(r)).toBe('textblock');
+    expect(RECT_LIMIT).toBe(431.8);
+    expect(rect({ x: -RECT_LIMIT, y: RECT_LIMIT, w: RECT_LIMIT, h: 0.01 })).toEqual({ x: -RECT_LIMIT, y: RECT_LIMIT, w: RECT_LIMIT, h: 0.01 });
+  });
+
+  it('a huge rect with slant lines from a file finishes quickly with bounded output', () => {
+    const raw = { v: 1, blocks: [{ type: 'ruling', anchor: 'page', rect: { x: 0, y: 0, w: 1e9, h: 50 }, params: { slant: true, slantSpacing: 1 } }] };
+    const t = performance.now();
+    const { folio: f } = parseFolio(raw, lookup);
+    const L = folioLayout(f, page, lookup);
+    const svg = folioSvg(f, L, page, 'file');
+    expect(performance.now() - t).toBeLessThan(1000);
+    expect(svg.length).toBeLessThan(2_000_000);
+    // And the cap itself, for unchecked callers of the geometry.
+    const segs = slantLines(0, 1e9, 1e9, 60, 1);
+    expect(segs.length).toBeLessThanOrEqual(MAX_SLANT_LINES);
+  });
+
+  it('snapping skips blocks that fail validation or have no usable height; the warning names the one that snapped', () => {
+    for (const first of [{ ...R, nib: -1 }, { ...R, nib: 25, xNibs: 20 }]) {
+      const L = folioLayout(folio([fb('ruling', 'textblock', 'text', first), fb('ruling')]), page, lookup);
+      expect(L.snap?.index).toBe(1);
+      expect(folioWarnings(L, 'mm')).toContain('More than one block fills the text block; the text block ends on Ruling lines 2’s lines.');
+    }
+  });
+
+  it('several blocks fill the text block but none can snap: the warning says the text block keeps its full height', () => {
+    const bad = { ...R, nib: -1 };
+    const L = folioLayout(folio([fb('ruling', 'textblock', 'text', bad), fb('ruling', 'textblock', 'text', { ...R, nib: 25, xNibs: 20 })]), page, lookup);
+    expect(L.snap).toBeNull();
+    const w = folioWarnings(L, 'mm');
+    expect(w).toContain('More than one block fills the text block, and none of them can set where it ends, so it keeps its full height.');
+    expect(w.filter((x) => x.startsWith('More than one'))).toHaveLength(1);
   });
 });
 

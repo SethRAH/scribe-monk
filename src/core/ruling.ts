@@ -28,6 +28,12 @@ export type LineParams = Pick<RulingParams, 'nib' | 'xNibs' | 'ascNibs' | 'descN
  */
 export const MAX_LINES = 2000;
 
+/**
+ * Hard limit on slant lines in one box, the same safety net: valid params on
+ * the largest paper need ~1200 (1 mm spacing, 60°).
+ */
+export const MAX_SLANT_LINES = 10000;
+
 /** Tolerance for "fits", mm (floating point only). */
 const EPS = 1e-9;
 
@@ -136,7 +142,9 @@ export function slantLines(x0: number, x1: number, bottom: number, angle: number
   const rect = { x0, y0: top, x1, y1: bottom };
   const out: [number, number, number, number][] = [];
   const kFirst = Math.floor(-lean / spacing);
-  const kLast = Math.floor((x1 - x0) / spacing + EPS);
+  // Unchecked callers (a folio rect from a file) must never loop: at most MAX_SLANT_LINES.
+  const kLast = Math.min(Math.floor((x1 - x0) / spacing + EPS), kFirst + MAX_SLANT_LINES - 1);
+  if (!(Number.isFinite(kFirst) && Number.isFinite(kLast))) return [];
   for (let k = kFirst; k <= kLast; k++) {
     const xb = x0 + k * spacing;
     const seg = clipSegment([xb, bottom], [xb + lean, top], rect);
