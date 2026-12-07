@@ -89,6 +89,8 @@ const CHECKS: { [K in keyof PlaitBlockParams]: (v: unknown) => v is PlaitBlockPa
  * (allowing for float noise at the boundary).
  * The result is not resolved yet (see sizing.ts).
  */
+const finiteOr = (v: number, fallback: number): number => (Number.isFinite(v) ? v : fallback);
+
 export function parsePlaitParams(raw: unknown): PlaitBlockParams {
   const out: PlaitBlockParams = { ...PLAIT_DEFAULTS };
   if (typeof raw !== 'object' || raw === null) return out;
@@ -97,8 +99,9 @@ export function parsePlaitParams(raw: unknown): PlaitBlockParams {
   for (const key of Object.keys(CHECKS) as (keyof PlaitBlockParams)[]) {
     if (has(key)) (out as Record<keyof PlaitBlockParams, unknown>)[key] = rec[key];
   }
-  if (!has('areaW')) out.areaW = out.tw * out.cols;
-  if (!has('areaH')) out.areaH = out.th * out.rows;
+  // A tile × count that overflows (e.g. 1e308 × 200) keeps the default area, never Infinity (saved as null).
+  if (!has('areaW')) out.areaW = finiteOr(out.tw * out.cols, PLAIT_DEFAULTS.areaW);
+  if (!has('areaH')) out.areaH = finiteOr(out.th * out.rows, PLAIT_DEFAULTS.areaH);
   const savedRatio = cordRatioOf(out.cord, out.tw, out.th);
   if (!has('cordRatio')) out.cordRatio = Math.min(savedRatio, MAX_RATIO);
   if (!has('cordMode')) out.cordMode = withinMaxRatio(savedRatio) ? 'ratio' : 'fixed';
@@ -130,7 +133,9 @@ export function validatePlait(S: PlaitBlockParams, unit: Unit): string[] {
     if (areaOk && countsOk && !isDrawableTile(S.tw, S.th)) errs.push(PLAIT_COPY.areaTileOutOfRange);
   } else {
     if (!(S.tw > 0 && S.th > 0)) errs.push(PLAIT_COPY.tileSizePositive);
-    else if (!isDrawableTile(S.tw, S.th)) errs.push(PLAIT_COPY.tileSizeOutOfRange);
+    // A grid whose size overflows (tile × count = Infinity) can't be drawn or saved either.
+    else if (!isDrawableTile(S.tw, S.th) || !Number.isFinite(S.tw * S.cols) || !Number.isFinite(S.th * S.rows))
+      errs.push(PLAIT_COPY.tileSizeOutOfRange);
     if (!(isCount(S.cols) && isCount(S.rows))) errs.push(PLAIT_COPY.countsRange);
   }
   if (!isDrawableTile(S.tw, S.th)) return errs;
