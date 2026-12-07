@@ -3,7 +3,7 @@
   "private": true,
   "version": "0.0.0",
   "type": "module",
-  "description": "Printable guides for scribes: Celtic plait grid",
+  "description": "Printable guides for scribes: Celtic plait grid, ruling lines",
   "license": "MIT",
   "engines": {
     "node": "^22.12 || ^24 || >=26"

@@ -30,17 +30,23 @@ test.afterEach(() => {
 const field = (page: Page, f: string) => page.locator(`#blockForm [data-f="${f}"]`);
 const stored = (page: Page) => page.evaluate((k) => localStorage.getItem(k), KEY);
 
-/** Put a raw blob in localStorage before the app starts, then load the page. */
+/**
+ * Put a raw plait blob in an otherwise empty localStorage, then load the page:
+ * a user arriving from before the shared page settings (scribe-monk:page:v1).
+ */
 async function loadWith(page: Page, blob: string) {
   await page.goto('./');
-  await page.evaluate(([k, v]) => localStorage.setItem(k!, v!), [KEY, blob]);
+  await page.evaluate(([k, v]) => {
+    localStorage.clear();
+    localStorage.setItem(k!, v!);
+  }, [KEY, blob]);
   await page.reload();
 }
 
 test('loads, draws the preview, and downloads the SVG', async ({ page }) => {
   await page.goto('./');
 
-  await expect(page.getByRole('heading', { name: 'Celtic Plait Grid' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Celtic plait grid' })).toBeVisible();
   const preview = page.locator('#preview svg');
   await expect(preview).toBeVisible();
   expect(await preview.locator('path').count()).toBeGreaterThan(0);
@@ -152,4 +158,15 @@ test('Download PDF produces a non-empty PDF', async ({ page }) => {
   expect(pdf.length).toBeGreaterThan(1000);
   expect(pdf.subarray(-6).toString('latin1')).toMatch(/%%EOF\s*$/);
   await expect(page.locator('#status')).toHaveText('Saved plait-grid-4x5-0.75x0.75in-cord0.25.pdf');
+});
+
+test('a plait with nothing drawn (no shading, outline or tile lines) keeps both downloads enabled, as on main', async ({ page }) => {
+  await page.goto('./');
+  await field(page, 'shade').selectOption('none');
+  await field(page, 'outline').uncheck();
+  await field(page, 'tiles').uncheck();
+  await expect(page.locator('#preview svg path')).toHaveCount(0);
+  await expect(page.locator('#err')).toBeEmpty();
+  await expect(page.getByRole('button', { name: 'Download PDF' })).toBeEnabled();
+  await expect(page.getByRole('button', { name: 'Download SVG' })).toBeEnabled();
 });

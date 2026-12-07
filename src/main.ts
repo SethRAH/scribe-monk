@@ -1,6 +1,7 @@
 import './style.css';
-import { plait } from './blocks/plait.ts';
-import { plaitForm } from './ui/plait-form.ts';
-import { startToolPage } from './ui/tool-page.ts';
+import { startRouter } from './ui/router.ts';
+import { TOOLS } from './ui/tools.ts';
 
-startToolPage(plait, plaitForm);
+const nav = document.getElementById('tools');
+if (!nav) throw new Error('#tools missing');
+startRouter(TOOLS, nav);

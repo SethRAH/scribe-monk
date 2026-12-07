@@ -9,7 +9,8 @@ const pct = (r: number): number => Math.round(r * 100);
 
 export const PLAIT_COPY = {
   // ---- page heading and hint ----
-  title: 'Celtic Plait Grid',
+  tab: 'Plait grid',
+  title: 'Celtic plait grid',
   blurb: 'Printable blocking-out grid: clipped tile corners and centre rhombuses shaded, cords left clear.',
   hint: 'Cords cross at the midpoint of every tile edge.',
 

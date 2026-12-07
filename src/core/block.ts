@@ -1,6 +1,6 @@
 /**
  * The block contract. A block is one kind of drawing a page can place (see
- * src/blocks/; ruling lines and an initial-letter box are next). A block knows
+ * src/blocks/; an initial-letter box is next). A block knows
  * its own parameters, size, shapes and wording. Everything about the page
  * around it (unit, paper, orientation, scale-to-fit, preview, check bar,
  * downloads, saving) is generic: see ui/tool-page.ts and render/block-output.ts,
@@ -8,6 +8,11 @@
  *
  * All lengths are mm. Except `parse` and `resolve`, every method takes
  * resolved params (the output of `resolve`).
+ *
+ * `sizing` says where the block's box comes from: an intrinsic block sizes
+ * itself (`size`); a fill block is handed a box by the page (or, later, the
+ * folio composer) and draws into it. Either way the drawing methods get the
+ * box, so the page never special-cases a block.
  */
 import type { Shape } from './draw.ts';
 import type { Layout } from './page.ts';
@@ -19,9 +24,11 @@ export interface Box {
   h: number;
 }
 
-export interface BlockType<P> {
-  /** Id; part of the storage key (`scribe-monk:<type>:v1`). */
+interface BlockCommon<P> {
+  /** Id; part of the storage key (`scribe-monk:<type>:v1`) and the route (`#/<type>`). */
   readonly type: string;
+  /** Short name on the tool's tab. */
+  readonly tab: string;
   /** Page heading (the tool's name). */
   readonly title: string;
   /** One line under the heading. */
@@ -29,14 +36,9 @@ export interface BlockType<P> {
   /** Sentence appended to the page's printing hint. */
   readonly hint: string;
   /**
-   * 'intrinsic': the block's size comes from its own params (e.g. an initial box).
-   * 'fill': it takes the size of the box it is given (ruling lines). Declared
-   * now; only intrinsic blocks exist so far.
-   */
-  readonly sizing: 'intrinsic' | 'fill';
-  /**
    * Key order of the saved record, page keys included, so existing saves
    * re-save byte-identically. Default: page keys, then the params' own order.
+   * Only for an existing format; a new block leaves it out.
    */
   readonly recordOrder?: readonly string[];
 
@@ -47,19 +49,40 @@ export interface BlockType<P> {
   resolve(p: P): P;
   /** Human-readable problems, empty when drawable; wording uses `unit`. */
   validate(p: P, unit: Unit): string[];
-  /** Natural drawn size, mm. */
-  size(p: P): Box;
-  /** Drawing in local mm: origin top-left, within `size`, no page knowledge. */
-  shapes(p: P): Shape[];
-  /** Short caption for the page footer (the page adds any scale note). */
-  caption(p: P, unit: Unit): string;
+  /**
+   * Drawing in local mm: origin top-left, within `box`, no page knowledge.
+   * `box` is the block's drawn size: `size(p)` for an intrinsic block, the
+   * box the page gives it for a fill block.
+   */
+  shapes(p: P, box: Box): Shape[];
+  /** Short caption for the page footer (the page adds any scale note). `box` as for `shapes`. */
+  caption(p: P, unit: Unit, box: Box): string;
   filename(p: P, unit: Unit, ext: string): string;
   /**
-   * Stats line parts, shown before the page's own part. The page sets them as
-   * innerHTML, so they must be trusted HTML built from numbers and fixed
-   * wording (e.g. <b>): never interpolate user-entered text here.
+   * Stats line parts, shown before the page's own part (`L.gw × L.gh` is the
+   * block's box). The page sets them as innerHTML, so they must be trusted
+   * HTML built from numbers and fixed wording (e.g. <b>): never interpolate
+   * user-entered text here.
    */
   statsLines(p: P, L: Layout, unit: Unit): string[];
+}
+
+/** A block whose size comes from its own params. */
+export interface IntrinsicBlock<P> extends BlockCommon<P> {
+  readonly sizing: 'intrinsic';
+  /** Natural drawn size, mm. */
+  size(p: P): Box;
   /** Warning when the block is larger than the printable area and not scaled to fit. */
   tooBig(p: P, availW: number, availH: number, unit: Unit): string;
 }
+
+/**
+ * A block that takes the box it is given: on its own page, the
+ * printable area (auto orientation = portrait, never scaled to fit; see
+ * core/page.ts `fillPage`). It never sees paper or orientation, only the box.
+ */
+export interface FillBlock<P> extends BlockCommon<P> {
+  readonly sizing: 'fill';
+}
+
+export type BlockType<P> = IntrinsicBlock<P> | FillBlock<P>;
