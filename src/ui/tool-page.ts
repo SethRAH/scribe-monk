@@ -74,6 +74,8 @@ export function mountToolPage<P>(block: BlockType<P>, form: BlockForm<P>, seeds:
       return;
     }
     const L = blockLayout(block, params, page);
+    // Nothing to draw (e.g. the box is too small for anything): no blank downloads.
+    $<HTMLButtonElement>('dlPdf').disabled = $<HTMLButtonElement>('dlSvg').disabled = block.shapes(params, layoutBox(L)).length === 0;
     $('stats').innerHTML = [...block.statsLines(params, L, page.unit), COPY.pageOrient(L.orient)].join(' · ');
     const w = $('warn');
     if (L.tooBig && block.sizing === 'intrinsic') {

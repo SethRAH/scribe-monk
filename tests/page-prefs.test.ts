@@ -130,6 +130,21 @@ describe('the plait key mirrors the shared settings on plait saves only', () => 
     expect(fake.data.get(RULING)).toBe(serializeRecord(ruling, { page: { ...PAGE_DEFAULTS }, params: ruling.defaults() }));
   });
 
+  it('once page:v1 exists it is the only source: a tool record’s own page fields are never read back, on either tab', () => {
+    const shared = '{"v":1,"unit":"in","paper":"letter","orient":"auto","fit":false}';
+    const rulingMm = serializeRecord(ruling, { page: { unit: 'mm', paper: 'a4', orient: 'landscape', fit: true }, params: ruling.defaults() });
+    const plaitMm = '{"v":1,"unit":"mm","paper":"a3","tw":20}';
+    const fake = fakeStorage({ [PAGE_STORAGE_KEY]: shared, [RULING]: rulingMm, [PLAIT]: plaitMm });
+    vi.stubGlobal('localStorage', fake.store);
+    const expected = { unit: 'in', paper: 'letter', orient: 'auto', fit: false };
+    expect(mountAndSave(ruling)).toEqual(expected);
+    expect(mountAndSave(plait)).toEqual(expected);
+    // Both records now mirror page:v1 (for rollback); page:v1 itself is unchanged.
+    expect(JSON.parse(fake.data.get(RULING)!)).toMatchObject(expected);
+    expect(JSON.parse(fake.data.get(PLAIT)!)).toMatchObject(expected);
+    expect(fake.data.get(PAGE_STORAGE_KEY)).toBe(shared);
+  });
+
   it('each tool keeps its own params', () => {
     const fake = fakeStorage();
     vi.stubGlobal('localStorage', fake.store);

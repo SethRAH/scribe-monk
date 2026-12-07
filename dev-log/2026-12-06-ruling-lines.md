@@ -42,3 +42,10 @@ adversarial review and the owner's round-2 decisions).
   the page re-mounts on `hashchange`, dropping all listeners via an AbortController.
 - **Wording placeholders** live in `src/core/ruling-copy.ts` (labels included),
   for the Scribe bot to refine.
+- **Plan bot's conditions (review of PR #8):** once `page:v1` exists it is the
+  only source for unit/paper/orientation/fit (record copies are a rollback
+  mirror, never read back); the ladder box has its own toggle (default on; off,
+  lines start at the box edge); asc/desc dashes stay ≥ 1 mm so thin grey still
+  prints; slant spacing is stored in mm, only displayed in the page unit; when
+  nothing is drawn (no line fits) both downloads are disabled. Ladder and dash
+  visuals are pending the owner.

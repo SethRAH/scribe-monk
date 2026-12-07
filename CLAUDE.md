@@ -123,8 +123,10 @@ tools under `scribe-monk:page:v1` (`{ v, unit, paper, orient, fit }`). Once that
 key exists it wins; until then it is seeded from the first tool record (tool
 order, so the plait's) that is a v1 object, else the defaults. Each tool still
 writes the page fields into its own record when *it* saves (so older code reading
-`scribe-monk:plait:v1` still finds them); a tool never writes another tool's key,
-and the page fields in a record are otherwise ignored. The page listens for the
+`scribe-monk:plait:v1` still finds them); a tool never writes another tool's key.
+Once `page:v1` exists it is the **only** source read: the page fields in a record
+are a rollback mirror and are never read back. When a block's `shapes` come out
+empty (ruling: no line fits), the page disables both downloads. The page listens for the
 `storage` event, so other browser tabs follow (both the shared key and the
 tool's own record).
 

@@ -139,3 +139,46 @@ test('two browser tabs stay in sync through the storage event', async ({ context
   await expect(a.locator('#units button[data-v="mm"]')).toHaveAttribute('aria-pressed', 'true');
   await expect(a.locator('#blockForm [data-f="tw"]')).toHaveValue('19.05');
 });
+
+test('page:v1 wins over a tool record’s own page fields, on both tabs', async ({ page }) => {
+  await page.goto('./#/ruling');
+  await page.evaluate(
+    ([pk, rk]) => {
+      localStorage.clear();
+      localStorage.setItem(pk!, '{"v":1,"unit":"in","paper":"letter","orient":"auto","fit":false}');
+      localStorage.setItem(rk!, '{"v":1,"unit":"mm","paper":"a4","orient":"landscape","fit":true,"nib":2}');
+    },
+    [PAGE, RULING],
+  );
+  await page.reload();
+  await expect(field(page, 'nib')).toHaveValue('2');
+  await expect(page.locator('#units button[data-v="in"]')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('#paper')).toHaveValue('letter');
+  await expect(page.locator('#orient')).toHaveValue('auto');
+  await tab(page, 'Plait grid').click();
+  await expect(page.locator('#units button[data-v="in"]')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('#paper')).toHaveValue('letter');
+});
+
+test('slant spacing is stored in mm whatever the display unit', async ({ page }) => {
+  await page.goto('./#/ruling');
+  await field(page, 'slant').check();
+  await field(page, 'slantSpacing').fill('0.5');
+  await expect.poll(async () => JSON.parse((await stored(page, RULING))!).slantSpacing).toBeCloseTo(12.7, 9);
+  await page.locator('#units button[data-v="mm"]').click();
+  await expect(field(page, 'slantSpacing')).toHaveValue('12.7');
+});
+
+test('when no line fits, both downloads are disabled', async ({ page }) => {
+  await page.goto('./#/ruling');
+  const pdf = page.getByRole('button', { name: 'Download PDF' });
+  const svg = page.getByRole('button', { name: 'Download SVG' });
+  await field(page, 'nib').fill('25');
+  await field(page, 'xNibs').fill('20');
+  await expect(page.locator('#stats')).toHaveText(/^No line fits/);
+  await expect(pdf).toBeDisabled();
+  await expect(svg).toBeDisabled();
+  await field(page, 'xNibs').fill('4');
+  await expect(pdf).toBeEnabled();
+  await expect(svg).toBeEnabled();
+});

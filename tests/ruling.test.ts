@@ -168,6 +168,19 @@ describe('rulingShapes', () => {
     expect(rulingShapes({ ...D, ladder: false }, box)).toHaveLength(1);
   });
 
+  it('ladder box off: no box, and the lines start at the left edge of the box', () => {
+    const shapes = rulingShapes({ ...D, ladder: false }, box) as PathShape[];
+    expect(shapes).toHaveLength(1);
+    const xs = shapes[0]!.segs.flatMap((g) => (g.op === 'M' ? [g.x] : []));
+    expect(new Set(xs)).toEqual(new Set([0]));
+  });
+
+  it('ascender and descender dashes are at least 1 mm (visible in thin grey on a laser print)', () => {
+    const dashed = (rulingShapes({ ...D, showAsc: true, showDesc: true }, box) as PathShape[]).filter((s) => s.style.dash);
+    expect(dashed).toHaveLength(2);
+    for (const s of dashed) expect(s.style.dash![0]).toBeGreaterThanOrEqual(1);
+  });
+
   it('no line fits: nothing is drawn', () => {
     expect(rulingShapes(all, { w: 100, h: lineHeight(all) - 0.1 })).toEqual([]);
   });
@@ -268,6 +281,11 @@ describe('ruling params', () => {
     ['nib', NaN],
   ] as const)('%s = %s is an error', (k, v) => {
     expect(validateRuling({ ...D, [k]: v }, 'mm')).toHaveLength(1);
+  });
+
+  it('slant spacing is stored in mm, like every other length', () => {
+    expect(RULING_DEFAULTS.slantSpacing).toBe(10);
+    expect(parseRulingParams({ slantSpacing: 12.7 }).slantSpacing).toBe(12.7);
   });
 
   it('slant angle and spacing are checked only when slant lines are on', () => {
