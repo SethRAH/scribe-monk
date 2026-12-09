@@ -612,6 +612,12 @@ describe('folio files (readFolioFile)', () => {
     expect(read.notes).toEqual(['5 settings couldn’t be used and were set back to the default. Check the margins and each block’s box.']);
     expect(readFolioFile('{"v":1,"margins":"wide"}', lookup)).toMatchObject({ ok: true, notes: ['One setting couldn’t be used and was set back to the default. Check the margins and each block’s box.'] });
     expect(readFolioFile('{"v":1,"margins":{"kind":"golden"}}', lookup)).toMatchObject({ ok: true, folio: emptyFolio() });
+    // A blocks value that is there but not a list counts too (missing or empty blocks does not).
+    const one = readFolioFile('{"v":1,"margins":"wide"}', lookup);
+    for (const blocks of ['x', 7, { 0: { type: 'ruling' } }, null])
+      expect(readFolioFile(JSON.stringify({ v: 1, blocks }), lookup)).toEqual({ ok: true, folio: emptyFolio(), notes: one.ok ? one.notes : [] });
+    expect(readFolioFile('{"v":1,"blocks":[]}', lookup)).toEqual({ ok: true, folio: emptyFolio(), notes: [] });
+    expect(readFolioFile('{"v":1}', lookup)).toEqual({ ok: true, folio: emptyFolio(), notes: [] });
   });
 
   it('a hostile file pollutes nothing: __proto__ keys are data, parsed field by field', () => {

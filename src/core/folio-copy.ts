@@ -105,6 +105,7 @@ export const FOLIO_UI = {
       'That file isn’t a folio file, or it was saved by a newer version of this site, so it wasn’t opened. Nothing changed. Choose a file made with “Save folio file”.',
     unreadable: 'That file couldn’t be read, so it wasn’t opened. Nothing changed. Try again, or choose another copy.',
   },
-  opened: (name: string) => `Opened ${name}.`,
+  /** A folio file keeps no paper, orientation or units: it is laid out on the page settings here. */
+  opened: (name: string) => `Opened ${name}. It uses the paper, orientation and units set here.`,
   filename: (paper: string, n: number, ext: string) => `folio-${paper}-${n}-${n === 1 ? 'block' : 'blocks'}.${ext}`,
 } as const;

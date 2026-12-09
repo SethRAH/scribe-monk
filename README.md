@@ -171,7 +171,9 @@ changes that tool's own settings, and the other way round.
 **Save folio file** downloads the folio as a small `.json` file. It is a
 plain file, kept wherever you save it: back it up, or open it in another
 browser or on another computer. It holds the margins and blocks, not the
-paper or units (those are shared by all the tabs).
+paper size, orientation or units (those are shared by all the tabs). So a
+folio opened on different paper is laid out on that paper: canon margins,
+and any block that fills the text block, change size with the page.
 
 **Open folio file** replaces the folio on the page with the one in the file,
 and (unless it has errors) the folio saved in this browser too, so save a

@@ -347,7 +347,7 @@ export const blockId = (i: number): string => `b${i + 1}`;
  * throws: anything not a v1 object gives an empty folio. Blocks of an
  * unknown type are dropped, at most MAX_BLOCKS are kept (each with a note),
  * each block's params go through its own `parse` then `resolve`, and ids are
- * regenerated. A margin, rect or anchor that is present but unusable falls
+ * regenerated. A margin, rect, anchor or blocks list that is present but unusable falls
  * back to its default, with one note for them all (a block's own params fall
  * back silently, as on its own tab).
  */
@@ -358,6 +358,8 @@ export function parseFolio(raw: unknown, lookup: BlockLookup): { folio: Folio; n
   let unknown = 0;
   let capped = false;
   const bad: Fallbacks = { n: 0 };
+  // A blocks value that is there but not a list is a setting reset (to no blocks), like a non-object margins.
+  if (raw.blocks !== undefined && !Array.isArray(raw.blocks)) bad.n++;
   for (const item of Array.isArray(raw.blocks) ? raw.blocks : []) {
     const block = isObject(item) && typeof item.type === 'string' ? lookup(item.type) : undefined;
     if (!isObject(item) || !block) {

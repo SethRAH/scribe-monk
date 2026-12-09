@@ -72,7 +72,7 @@ test('save a folio with two blocks, then open the file in a fresh browser: same 
   await freshFolio(fresh);
   await expect(fo(fresh, 'list')).toHaveText('No blocks yet. Add one below.');
   await open(fresh, 'my folio.json', text);
-  await expect(fo(fresh, 'status')).toHaveText('Opened my folio.json.');
+  await expect(fo(fresh, 'status')).toHaveText('Opened my folio.json. It uses the paper, orientation and units set here.');
   await expect(list(fresh)).toHaveText(before.list);
   await expect(list(fresh).nth(0)).toHaveAttribute('aria-pressed', 'true');
   await expect(field(fresh, 'nib')).toHaveValue('2.5');
@@ -117,7 +117,7 @@ test('an oversize file or a file that is not JSON shows a note and changes nothi
 
   // Hostile text in a note is shown as text, never as HTML.
   await open(page, '<img src=x onerror=alert(1)>.json', '{"v":1,"blocks":[{"type":"dragon"}]}');
-  await expect(fo(page, 'status')).toHaveText('Opened <img src=x onerror=alert(1)>.json. Skipped 1 block of a kind this version doesn’t know.');
+  await expect(fo(page, 'status')).toHaveText('Opened <img src=x onerror=alert(1)>.json. It uses the paper, orientation and units set here. Skipped 1 block of a kind this version doesn’t know.');
   await expect(page.locator('main[data-shell="folio"] img')).toHaveCount(0);
   await expect(fo(page, 'list')).toHaveText('No blocks yet. Add one below.');
 });
