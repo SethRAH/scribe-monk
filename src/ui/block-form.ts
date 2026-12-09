@@ -9,8 +9,10 @@ import type { Unit } from '../core/units.ts';
 /** What the page tells a block form. Block code never reads paper or orientation itself. */
 export interface FormContext {
   unit: Unit;
-  /** The printable area of the page that content of this size would be placed on, mm. */
+  /** The printable area of the page that content of this size would be placed on (in a folio: the block's rect), mm. */
   avail(content: Box): Box;
+  /** Where the form is: a block's own page, or a folio (where `avail` is the block's rect). For wording only. */
+  place: 'page' | 'folio';
 }
 
 export interface FormHost<P> {

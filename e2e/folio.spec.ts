@@ -71,6 +71,7 @@ test('the Folio tab: its own shell, add, select, edit, preview, download, reload
   await expect(fo(page, 'fillText')).toBeEnabled();
   await expect(fo(page, 'rectNote')).toHaveText('');
   await field(page, 'sizeBy').getByRole('button', { name: 'Area' }).click();
+  await expect(field(page, 'fillArea')).toHaveText('Fill this block’s box');
   await field(page, 'fillArea').click();
   await expect(field(page, 'areaW')).toHaveValue('5.667');
   await expect(field(page, 'areaH')).toHaveValue('3');

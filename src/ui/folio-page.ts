@@ -152,6 +152,7 @@ export function mountFolioPage(blocks: readonly Placeable[], seeds: Seeds): () =
 
   const context = (id: string): FormContext => ({
     unit: page.unit,
+    place: 'folio',
     // The block's rect is the space it has: its form's "fill" fills the rect.
     avail: (): Box => {
       const pb = placedOf(id);

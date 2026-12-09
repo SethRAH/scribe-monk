@@ -43,6 +43,7 @@ export function mountToolPage<P>(block: BlockType<P>, form: BlockForm<P>, seeds:
   // A fill block's box is the printable area: the page resolves orientation for it.
   const context = (): FormContext => ({
     unit: page.unit,
+    place: 'page',
     avail: block.sizing === 'fill' ? () => fillBox(page) : (content) => printableBox(page, content),
   });
   const formBox = $('blockForm');

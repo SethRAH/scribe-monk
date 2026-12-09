@@ -161,7 +161,8 @@ block-specific behaviour behind a `BlockType` member instead.
 **Forms.** `src/ui/block-form.ts`: `BlockForm<P>.mount(container, host)` →
 `FormView<P>` with `sync(p, ctx)`. The host gives `get()`, `set(next)` (the page
 resolves and re-renders, which calls `sync`) and `context()` → `FormContext`
-`{ unit, avail(content: Box): Box }`; `sync` also gets `valid`. The plait's form
+`{ unit, avail(content: Box): Box, place: 'page' | 'folio' }` (`place` is for wording only:
+the plait's fill button reads `PLAIT_COPY.fillArea[place]`); `sync` also gets `valid`. The plait's form
 (`ui/plait-form.ts`) clones `<template id="form-plait">` from `index.html` into
 its container and finds fields by `container.querySelector('[data-f="…"]')` —
 **no ids inside a block form**, so several can share a page (the folio). `avail`

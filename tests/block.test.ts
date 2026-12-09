@@ -64,7 +64,7 @@ describe('Fill printable area through the page context', () => {
   it.each(fixture.cases.map((c) => [c.name, c] as const))('%s: same result as main', (_name, c) => {
     const { page, params } = parseRecord(plait, c.input);
     expect(serializeRecord(plait, { page, params })).toBe(c.input);
-    const ctx: FormContext = { unit: page.unit, avail: (content) => printableBox(page, content) };
+    const ctx: FormContext = { unit: page.unit, avail: (content) => printableBox(page, content), place: 'page' };
     const filled = plait.resolve(fillPrintable(params, ctx.avail));
     expect(serializeRecord(plait, { page, params: filled })).toBe(c.filled);
   });
@@ -171,6 +171,18 @@ describe('tools', () => {
     expect(folio.length).toBeGreaterThan(0);
     expect(folio).not.toMatch(/\sid="/);
     expect(folio).not.toMatch(/data-f="/);
+  });
+});
+
+describe("the plait form's fill button, by FormContext.place", () => {
+  it("reads 'Fill printable area' on its own page (as the template does before JS) and names the block's box in a folio", async () => {
+    const { PLAIT_COPY } = await import('../src/core/plait-copy.ts');
+    expect(PLAIT_COPY.fillArea).toEqual({ page: 'Fill printable area', folio: 'Fill this block’s box' });
+    const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+    expect(/data-f="fillArea" type="button">([^<]*)</.exec(html)?.[1]).toBe(PLAIT_COPY.fillArea.page);
+    const pages = ['src/ui/tool-page.ts', 'src/ui/folio-page.ts'].map((f) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8'));
+    expect(pages[0]).toMatch(/place: 'page'/);
+    expect(pages[1]).toMatch(/place: 'folio'/);
   });
 });
 

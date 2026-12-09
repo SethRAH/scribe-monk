@@ -60,7 +60,8 @@ export const plaitForm: BlockForm<PlaitBlockParams> = {
     (['outline', 'tiles'] as const).forEach((f) => $(f).addEventListener('change', () => set({ ...get(), [f]: $(f).checked })));
 
     return {
-      sync(S, { unit, valid }) {
+      sync(S, { unit, valid, place }) {
+        $('fillArea').textContent = PLAIT_COPY.fillArea[place];
         const uU = (mm: number) => fmtU(mm, unit);
         const area = S.sizeBy === 'area';
         const ratio = S.cordMode === 'ratio';
