@@ -350,11 +350,13 @@ export function parseFolio(raw: unknown, lookup: BlockLookup): { folio: Folio; n
       capped = true;
       break;
     }
+    const rect = parseRect(item.rect);
     blocks.push({
       id: blockId(blocks.length),
       type: block.type,
-      anchor: isOneOf(ANCHORS)(item.anchor) ? item.anchor : 'text',
-      rect: parseRect(item.rect),
+      // A 'textblock' rect is always anchored to the text block (the anchor only places numeric rects).
+      anchor: rect !== 'textblock' && isOneOf(ANCHORS)(item.anchor) ? item.anchor : 'text',
+      rect,
       params: block.resolve(block.parse(item.params)),
     });
   }

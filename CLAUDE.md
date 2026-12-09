@@ -174,7 +174,8 @@ page supplies avail)" (no `.paper`, `.orient`, `printableArea`, `printableBox`).
 `scribe-monk-folio-composer.md`; UI: `ui/folio-page.ts`, below). A `Folio` is
 `{ margins, blocks: FolioBlock[] }`; each block is `{ id, type, anchor, rect, params }`
 with `rect: 'textblock' | {x, y, w, h}` (mm; 'textblock' follows margin changes) and
-`anchor: 'text' | 'page'` (what a numeric rect is relative to). The sheet is the page
+`anchor: 'text' | 'page'` (what a numeric rect is relative to; a 'textblock' rect is always
+'text', which `parseFolio` enforces). The sheet is the page
 settings' paper and orientation (auto = portrait, never scaled). Margins: canon (Van
 de Graaf: top/inner = h/9, w/9; bottom/outer = 2h/9, 2w/9; a single sheet is a recto,
 inner = left), equal or custom; the bottom margin must be at least `MARGIN + FOOTER`
@@ -199,7 +200,7 @@ from `FOLIO_UI` in `core/folio-copy.ts`. Shared page settings (unit, paper,
 orientation; no scale to fit). Margins (canon / equal / custom), the block list (add any
 `Placeable`, select, delete; new blocks fill the text block with the block's defaults),
 the selected block's anchor and rect (`x, y, w, h` in the page unit, relative to the
-anchor; checked with `isRect`, a bad rect is an error and not applied; "Fill text block"
+anchor; checked with `isRect`, a bad rect is an error and not applied, cleared once the fields show the folio's rect again; "Fill text block"
 sets `'textblock'`; changing the anchor keeps the block in place), then that block's own
 form, mounted with `avail` = its rect (so the plait's fill button fills the rect). One
 form mounted at a time. Preview: `folioPreviewSvg` (outlines + labels); downloads:

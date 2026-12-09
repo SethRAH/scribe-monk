@@ -154,5 +154,43 @@ test('anchor: switching to the page keeps the block where it is', async ({ page 
   await expect(fo(page, 'x')).toHaveValue('33.99');
   await fo(page, 'fillText').click();
   await expect(fo(page, 'anchor')).toBeDisabled();
+  await expect(fo(page, 'anchor')).toHaveValue('text');
   await expect(fo(page, 'x')).toHaveValue('0');
+
+  // Editing a text-block box makes it a numeric box measured from the text block: it stays where it was.
+  await fo(page, 'w').fill('100');
+  await expect(fo(page, 'x')).toHaveValue('0');
+  await expect(fo(page, 'y')).toHaveValue('0');
+  const saved = JSON.parse((await page.evaluate((k) => localStorage.getItem(k), FOLIO))!);
+  expect(saved.blocks[0].anchor).toBe('text');
+  expect(saved.blocks[0].rect.x).toBe(0);
+  expect(saved.blocks[0].rect.w).toBe(100);
+});
+
+test("a saved 'page' anchor on a text-block box is read as 'text', so an edit doesn't move the box", async ({ page }) => {
+  await page.goto('./');
+  await page.evaluate((k) => {
+    localStorage.clear();
+    localStorage.setItem(k, JSON.stringify({ v: 1, margins: { kind: 'canon' }, blocks: [{ type: 'ruling', anchor: 'page', rect: 'textblock', params: {} }] }));
+  }, FOLIO);
+  await page.goto('./#/folio');
+  await fo(page, 'units').getByRole('button', { name: 'mm' }).click();
+  await expect(fo(page, 'anchor')).toHaveValue('text');
+  await fo(page, 'h').fill('100');
+  await expect(fo(page, 'warn')).not.toContainText('edge');
+  const saved = JSON.parse((await page.evaluate((k) => localStorage.getItem(k), FOLIO))!);
+  expect(saved.blocks[0]).toMatchObject({ anchor: 'text', rect: { x: 0, y: 0, h: 100 } });
+});
+
+test('a rect error clears once the rect fields show the folio again (e.g. after a margin change)', async ({ page }) => {
+  await freshFolio(page);
+  await page.getByRole('button', { name: 'Add ruling lines' }).click();
+  await fo(page, 'w').fill('0');
+  await expect(fo(page, 'err')).toContainText('A box needs a width and height more than 0');
+  await fo(page, 'marginKind').getByRole('button', { name: 'Equal' }).click();
+  await expect(fo(page, 'w')).toHaveValue('6.5');
+  await expect(fo(page, 'err')).toBeHidden();
+  await expect(page.getByRole('button', { name: 'Download SVG' })).toBeEnabled();
+  const saved = JSON.parse((await page.evaluate((k) => localStorage.getItem(k), FOLIO))!);
+  expect(saved.margins).toEqual({ kind: 'equal', m: 25.4 });
 });

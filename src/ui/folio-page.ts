@@ -121,9 +121,10 @@ export function mountFolioPage(blocks: readonly Placeable[], seeds: Seeds): () =
 
   // ---------- static parts of the shell (rebuilt on every mount) ----------
   const labels: Record<string, string> = FOLIO_UI.labels;
+  // The folio's own labels only: never inside the mounted block form, which fills its own.
   roots.forEach((r) =>
     r.querySelectorAll<HTMLElement>('[data-l]').forEach((el) => {
-      el.textContent = labels[el.dataset.l ?? ''] ?? '';
+      if (!el.closest('[data-fo="blockForm"]')) el.textContent = labels[el.dataset.l ?? ''] ?? '';
     }),
   );
   $<HTMLSelectElement>('paper').replaceChildren(...(Object.keys(PAPERS) as Paper[]).map((p) => option(p, PAPER_NAMES[p])));
@@ -237,6 +238,8 @@ export function mountFolioPage(blocks: readonly Placeable[], seeds: Seeds): () =
     anchor.value = pb.fb.anchor;
     anchor.disabled = pb.fb.rect === 'textblock';
     const r = shownRect(pb);
+    // Not typing in a rect field: the fields show the folio's rect again, so an error about a rect that was never applied is stale.
+    if (!RECT_FIELDS.some((f) => $(f) === document.activeElement)) rectError = '';
     for (const f of RECT_FIELDS) show(f, fmt(r[f], page.unit));
     $('rectNote').textContent = pb.fb.rect === 'textblock' ? FOLIO_UI.fillsText : '';
     $<HTMLButtonElement>('fillText').disabled = pb.fb.rect === 'textblock';
@@ -349,19 +352,15 @@ export function mountFolioPage(blocks: readonly Placeable[], seeds: Seeds): () =
         return;
       }
       rectError = '';
-      // A rect typed while the block fills the text block keeps its anchor (text by default).
-      update(pb.fb.id, { rect: next });
+      // A 'textblock' rect is shown measured from the text block, so it becomes a numeric rect anchored there.
+      update(pb.fb.id, pb.fb.rect === 'textblock' ? { rect: next, anchor: 'text' } : { rect: next });
       commit();
     });
   on($('anchor'), 'change', () => {
     const pb = placedOf(selected);
     if (!pb) return;
     const anchor = $<HTMLSelectElement>('anchor').value as Anchor;
-    if (pb.fb.rect === 'textblock') {
-      update(pb.fb.id, { anchor });
-      commit();
-      return;
-    }
+    // (The select is disabled for a 'textblock' rect, whose anchor is always 'text'.)
     // Keep the block where it is on the page: re-measure its rect from the new origin.
     const r = anchor === 'page' ? { ...pb.rect } : { ...pb.rect, x: pb.rect.x - L.text.x, y: pb.rect.y - L.text.y };
     update(pb.fb.id, isRect(r) ? { anchor, rect: r } : { anchor });
@@ -370,7 +369,7 @@ export function mountFolioPage(blocks: readonly Placeable[], seeds: Seeds): () =
   on($('fillText'), 'click', () => {
     if (!selected) return;
     rectError = '';
-    update(selected, { rect: 'textblock' });
+    update(selected, { rect: 'textblock', anchor: 'text' }); // a 'textblock' rect is always anchored to the text block
     commit();
   });
   on($('remove'), 'click', () => {

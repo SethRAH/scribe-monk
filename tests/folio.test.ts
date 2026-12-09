@@ -297,6 +297,15 @@ describe('parseFolio', () => {
     expect(parseFolio({ v: 1, margins: { kind: 'golden' } }, lookup).folio.margins).toEqual({ kind: 'canon' });
   });
 
+  it("a 'textblock' rect is always anchored to the text block (a saved 'page' anchor is dropped)", () => {
+    const { folio: f } = parseFolio({ v: 1, blocks: [{ type: 'ruling', anchor: 'page', rect: 'textblock' }, { type: 'plait', anchor: 'page', rect: { x: 'no' } }] }, lookup);
+    expect(f.blocks.map((b) => [b.anchor, b.rect])).toEqual([
+      ['text', 'textblock'],
+      ['text', 'textblock'],
+    ]);
+    expect(parseFolio(JSON.parse(serializeFolio(f)), lookup).folio).toEqual(f);
+  });
+
   it('round trip; ids are regenerated, never read from the data', () => {
     const f = folio(
       [fb('ruling'), fb('plait', { x: -3, y: 4.5, w: 60, h: 70 }, 'page'), fb('ruling', { x: 1, y: 2, w: 3, h: 4 })],
@@ -315,7 +324,7 @@ describe('parseFolio', () => {
   it('parseFolio(serializeFolio(f)) keeps everything but ids, for every margin kind, anchor and rect kind', () => {
     const margins: Margins[] = [{ kind: 'canon' }, { kind: 'equal', m: 31.5 }, { kind: 'custom', top: 20, bottom: 45.25, inner: 18, outer: 0 }];
     const blocks = [
-      fb('ruling', 'textblock', 'page', { ...R, nib: 2.5, xNibs: 3.5, showAsc: true, slant: true, slantAngle: 7, ladder: false, lineStyle: 'bold' }),
+      fb('ruling', 'textblock', 'text', { ...R, nib: 2.5, xNibs: 3.5, showAsc: true, slant: true, slantAngle: 7, ladder: false, lineStyle: 'bold' }),
       fb('plait', { x: -4, y: 0.5, w: 90, h: 80 }, 'page', plait.resolve({ ...plait.defaults(), cols: 5, rows: 3, shade: 'none' })),
       fb('ruling', { x: 3, y: 12.25, w: 100, h: 40 }, 'text'),
       fb('plait', 'textblock', 'text'),

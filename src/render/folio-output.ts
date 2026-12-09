@@ -6,7 +6,7 @@
  * as a single block's page (render/block-output.ts).
  */
 import { pageDecorations } from '../core/decorations.ts';
-import { gray, scaleTranslate, transformShape, type PathStyle, type RGB, type Shape } from '../core/draw.ts';
+import { gray, rectSegs, scaleTranslate, transformShape, type PathStyle, type RGB, type Shape } from '../core/draw.ts';
 import { folioCaption, type Folio, type FolioLayout, type Rect } from '../core/folio.ts';
 import { FOLIO_COPY } from '../core/folio-copy.ts';
 import type { PageSettings } from '../core/page.ts';
@@ -39,17 +39,7 @@ const LABEL_SIZE = 7; // pt
 /** Line pitch of the labels, mm. */
 const LABEL_LINE = 3;
 
-const rectPath = (r: Rect, style: PathStyle): Shape => ({
-  kind: 'path',
-  segs: [
-    { op: 'M', x: r.x, y: r.y },
-    { op: 'L', x: r.x + r.w, y: r.y },
-    { op: 'L', x: r.x + r.w, y: r.y + r.h },
-    { op: 'L', x: r.x, y: r.y + r.h },
-    { op: 'Z' },
-  ],
-  style,
-});
+const rectPath = (r: Rect, style: PathStyle): Shape => ({ kind: 'path', segs: rectSegs(r.x, r.y, r.w, r.h), style });
 
 /**
  * Preview-only outlines, page mm: the text block, then each block's rect
