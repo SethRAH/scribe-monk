@@ -34,7 +34,7 @@ import {
 import { footerTop, ORIENTS, PAGE_DEFAULTS, PAPERS, type Paper, type PageSettings } from '../src/core/page.ts';
 import { MAX_SLANT_LINES, rulingLines, rulingShapes, slantLines } from '../src/core/ruling.ts';
 import { blockLayout, blockPdf, blockSvg } from '../src/render/block-output.ts';
-import { folioPdf, folioShapes, folioSvg } from '../src/render/folio-output.ts';
+import { folioOutlines, folioPdf, folioPreviewSvg, folioShapes, folioSvg } from '../src/render/folio-output.ts';
 import { normPdf, recorder } from './normalize.ts';
 
 const lookup = lookupIn([plait, ruling] as BlockType<unknown>[]);
@@ -384,6 +384,25 @@ describe('folio output', () => {
     expect(svg).not.toMatch(/clip/i);
   });
 
+  it('preview: the file page with the text block and each rect outlined and labelled, selected solid; downloads never have them', () => {
+    const f = folio([fb('ruling'), fb('plait', { x: 0, y: 0, w: 60, h: 60 })]);
+    const L = folioLayout(f, page, lookup);
+    const outlines = folioOutlines(L, 1);
+    expect(outlines.filter((s) => s.kind === 'path')).toHaveLength(3);
+    expect(outlines.filter((s) => s.kind === 'text').map((s) => s.text)).toEqual([`${ruling.tab} 1`, `${plait.tab} 2`]);
+    const dashed = outlines.filter((s) => s.kind === 'path' && s.style.dash);
+    expect(dashed).toHaveLength(2); // text block and the unselected rect
+    const preview = folioPreviewSvg(f, L, page, 1);
+    const file = folioSvg(f, L, page, 'file');
+    expect(preview).toContain('preserveAspectRatio');
+    expect(preview).toContain(`>${plait.tab} 2</text>`);
+    expect(file).not.toContain(`>${plait.tab} 2</text>`);
+    expect(folioSvg(f, L, page, 'fluid').length).toBeLessThan(preview.length);
+    const rec = recorder();
+    folioPdf(f, L, page, () => rec as never);
+    expect(JSON.stringify(rec.calls)).not.toContain(`${plait.tab} 2`);
+  });
+
   it('caption names the paper and margins', () => {
     expect(folioCaption(folio([], { kind: 'custom', top: 1, bottom: 30, inner: 1, outer: 1 }), { paper: 'a4', unit: 'mm' }, 3)).toBe(
       'Folio  ·  A4  ·  custom margins  ·  3 blocks',
@@ -514,7 +533,7 @@ describe('inFolio: a generic hook', () => {
 });
 
 describe('generic folio modules', () => {
-  it.each(['src/core/folio.ts', 'src/core/folio-copy.ts', 'src/render/folio-output.ts'])('%s never names a block', (file) => {
+  it.each(['src/core/folio.ts', 'src/core/folio-copy.ts', 'src/render/folio-output.ts', 'src/ui/folio-page.ts'])('%s never names a block', (file) => {
     const src = readFileSync(new URL(`../${file}`, import.meta.url), 'utf8');
     expect(src).not.toMatch(/plait|\bcords?\b|\btiles?\b|ruling|\bnib|ladder|baseline|ascender|descender/i);
   });

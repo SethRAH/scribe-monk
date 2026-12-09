@@ -37,3 +37,56 @@ export const FOLIO_COPY = {
   unknownDropped: (n: number) => `Skipped ${blocks(n)} of a kind this version doesn’t know.`,
   tooMany: (max: number) => `Only the first ${max} blocks were loaded.`,
 } as const;
+
+/**
+ * The Folio tab's own wording (ui/folio-page.ts): labels (filled into
+ * `data-l` elements of the folio shell in index.html), stats, errors and the
+ * download filename. Placeholders, to be refined.
+ */
+export const FOLIO_UI = {
+  tab: 'Folio',
+  labels: {
+    title: 'Folio',
+    blurb: 'One page with several blocks: set the margins, add blocks, and give each a box on the page.',
+    units: 'Units',
+    paper: 'Paper',
+    paperSize: 'Size',
+    orient: 'Orientation',
+    margins: 'Margins',
+    canon: 'Canon',
+    equal: 'Equal',
+    custom: 'Custom',
+    marginAll: 'Each margin',
+    top: 'Top',
+    bottom: 'Bottom',
+    inner: 'Inner (left)',
+    outer: 'Outer (right)',
+    blocks: 'Blocks',
+    box: 'Box',
+    anchor: 'Measured from',
+    x: 'Across',
+    y: 'Down',
+    w: 'Width',
+    h: 'Height',
+    fillText: 'Fill text block',
+    remove: 'Delete block',
+    dlPdf: 'Download PDF',
+    dlSvg: 'Download SVG',
+    hint: 'The PDF prints at true size with a 50 mm / 2 in check bar at the bottom. Print at “Actual size” / 100%, not “Fit to page”. The dashed outlines show the text block and each block’s box; they are not printed.',
+  },
+  orients: { auto: 'Auto (portrait)', portrait: 'Portrait', landscape: 'Landscape' },
+  anchors: { text: 'the text block’s top-left', page: 'the page’s top-left' },
+  marginNotes: {
+    canon: 'The Van de Graaf canon: top and inner margins are a ninth of the page, bottom and outer two ninths.',
+    equal: 'The same margin on every side.',
+    custom: 'Each margin set separately.',
+  },
+  add: (label: string) => `Add ${label.toLowerCase()}`,
+  empty: 'No blocks yet: add one below.',
+  fillsText: 'This box is the text block: it follows the margins.',
+  badRect: 'A box needs a width and height more than 0, within the size of the largest paper.',
+  blockError: (name: string, err: string) => `${name}: ${err}`,
+  stats: (pw: string, ph: string, tw: string, th: string) => `Page <b>${pw} × ${ph}</b> · text block <b>${tw} × ${th}</b>`,
+  grew: (by: string) => `bottom margin grown by ${by} to end on whole lines`,
+  filename: (paper: string, n: number, ext: string) => `folio-${paper}-${n}-${n === 1 ? 'block' : 'blocks'}.${ext}`,
+} as const;

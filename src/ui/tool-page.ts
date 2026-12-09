@@ -16,7 +16,7 @@ import { fillBox, printableBox, type OrientChoice, type Paper } from '../core/pa
 import { PAGE_STORAGE_KEY, storageKey } from '../core/record.ts';
 import { blockLayout, blockPdf, blockSvg, layoutBox } from '../render/block-output.ts';
 import type { BlockForm, FormContext } from './block-form.ts';
-import { downloadFile } from './download.ts';
+import { downloadFile, downloadPdf } from './download.ts';
 import { loadPagePrefs, loadRecord, savePagePrefs, saveRecord } from './storage.ts';
 
 const $ = <T extends HTMLElement = HTMLInputElement>(id: string): T => {
@@ -140,24 +140,9 @@ export function mountToolPage<P>(block: BlockType<P>, form: BlockForm<P>, seeds:
     $('status').textContent = t;
   };
 
-  $('dlPdf').addEventListener('click', async () => {
+  $('dlPdf').addEventListener('click', () => {
     const name = block.filename(params, page.unit, 'pdf');
-    let JsPDF: typeof import('jspdf').jsPDF;
-    try {
-      ({ jsPDF: JsPDF } = await import('jspdf'));
-    } catch {
-      if (!signal.aborted) status(COPY.pdfLibFailed);
-      return;
-    }
-    // The library loads asynchronously: the user may have switched tools meanwhile.
-    if (signal.aborted) return;
-    try {
-      const doc = blockPdf(block, params, page, (opts) => new JsPDF(opts));
-      downloadFile(name, doc.output('blob'));
-      status(COPY.saved(name));
-    } catch {
-      status(COPY.saveFailed);
-    }
+    void downloadPdf(name, (JsPDF) => blockPdf(block, params, page, (opts) => new JsPDF(opts)), signal, status);
   }, { signal });
   $('dlSvg').addEventListener('click', () => {
     const name = block.filename(params, page.unit, 'svg');

@@ -130,6 +130,8 @@ describe('generic page modules', () => {
     'src/ui/tool-page.ts',
     'src/ui/block-form.ts',
     'src/ui/storage.ts',
+    'src/ui/download.ts',
+    'src/ui/router.ts',
   ])('%s never names the plait', (file) => {
     const src = readFileSync(new URL(`../${file}`, import.meta.url), 'utf8');
     expect(src).not.toMatch(/plait|\bcords?\b|\btiles?\b/i); // ("record" is fine)
@@ -151,6 +153,24 @@ describe('tools', () => {
     const { TOOLS } = await import('../src/ui/tools.ts'); // only builds objects: no DOM on import
     expect(TOOLS.map((t) => t.type)).toEqual(['plait', 'ruling']);
     expect(TOOLS.map((t) => t.tab)).toEqual([plait.tab, 'Ruling lines']);
+  });
+
+  it('the tabs are the tools, then the folio (its own shell); the tools alone seed the page settings', async () => {
+    const { TABS, TOOLS } = await import('../src/ui/tools.ts');
+    expect(TABS.slice(0, TOOLS.length)).toEqual(TOOLS);
+    expect(TABS.map((t) => t.type)).toEqual(['plait', 'ruling', 'folio']);
+    expect(TABS.map((t) => t.shell)).toEqual(['tool', 'tool', 'folio']);
+    const main = readFileSync(new URL('../src/main.ts', import.meta.url), 'utf8');
+    expect(main).toMatch(/startRouter\(TABS, nav, TOOLS\)/);
+  });
+
+  it('index.html has a shell for each, and the folio shell uses no ids and no block-form data-f', () => {
+    const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+    const folio = html.slice(html.indexOf('<main data-shell="folio"'), html.indexOf('</main>', html.indexOf('<main data-shell="folio"')));
+    expect(html).toContain('<main data-shell="tool">');
+    expect(folio.length).toBeGreaterThan(0);
+    expect(folio).not.toMatch(/\sid="/);
+    expect(folio).not.toMatch(/data-f="/);
   });
 });
 

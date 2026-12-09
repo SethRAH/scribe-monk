@@ -296,6 +296,9 @@ export function folioCaption(folio: Folio, page: Pick<PageSettings, 'paper' | 'u
 
 export const FOLIO_VERSION = 1;
 
+/** The Folio tab's saved folio (localStorage), `serializeFolio` JSON. Namespaced like the tools' keys. */
+export const FOLIO_STORAGE_KEY = `scribe-monk:folio:v${FOLIO_VERSION}`;
+
 const isObject = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
 const isFiniteNum = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
 const isMargin = (v: unknown): v is number => isFiniteNum(v) && v >= 0;
