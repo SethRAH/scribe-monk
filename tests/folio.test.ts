@@ -14,6 +14,9 @@ import {
   DEFAULT_MARGIN,
   emptyFolio,
   folioCaption,
+  folioFileTooBig,
+  MAX_FOLIO_FILE_BYTES,
+  readFolioFile,
   folioLayout,
   folioSheet,
   folioWarnings,
@@ -31,6 +34,7 @@ import {
   type FolioBlock,
   type Margins,
 } from '../src/core/folio.ts';
+import { FOLIO_COPY } from '../src/core/folio-copy.ts';
 import { footerTop, ORIENTS, PAGE_DEFAULTS, PAPERS, type Paper, type PageSettings } from '../src/core/page.ts';
 import { MAX_SLANT_LINES, rulingLines, rulingShapes, slantLines } from '../src/core/ruling.ts';
 import { blockLayout, blockPdf, blockSvg } from '../src/render/block-output.ts';
@@ -343,7 +347,7 @@ describe('parseFolio', () => {
     const { folio: f, notes } = parseFolio({ v: 1, blocks: Array.from({ length: 40 }, () => ({ type: 'ruling' })) }, lookup);
     expect(f.blocks).toHaveLength(MAX_BLOCKS);
     expect(new Set(f.blocks.map((b) => b.id)).size).toBe(MAX_BLOCKS);
-    expect(notes).toEqual([`Only the first ${MAX_BLOCKS} blocks were loaded.`]);
+    expect(notes).toEqual([`Only the first ${MAX_BLOCKS} blocks were kept: a folio holds at most ${MAX_BLOCKS}.`]);
   });
 });
 
@@ -538,6 +542,100 @@ describe('inFolio: a generic hook', () => {
     expect(() => blockPdf(r, R, page, () => rec as never)).not.toThrow();
     for (const file of ['src/ui/tool-page.ts', 'src/ui/router.ts', 'src/render/block-output.ts', 'src/core/record.ts'])
       expect(readFileSync(new URL(`../${file}`, import.meta.url), 'utf8')).not.toMatch(/inFolio/);
+  });
+});
+
+describe('folio files (readFolioFile)', () => {
+  const two = folio([fb('ruling'), fb('plait', { x: 5, y: 7.25, w: 90, h: 45 }, 'page', plait.resolve({ ...plait.defaults(), cols: 3 }))], {
+    kind: 'custom',
+    top: 22.5,
+    bottom: 40,
+    inner: 20,
+    outer: 33.3,
+  });
+
+  it('round trip: serialize then read gives the same folio, ids b1…bn, no notes', () => {
+    const read = readFolioFile(serializeFolio(two), lookup);
+    expect(read.ok).toBe(true);
+    if (!read.ok) return;
+    expect(read.notes).toEqual([]);
+    expect(read.folio).toEqual({ ...two, blocks: two.blocks.map((b, i) => ({ ...b, id: `b${i + 1}` })) });
+    expect(serializeFolio(read.folio)).toBe(serializeFolio(two));
+  });
+
+  it('the size cap: 256 KB, checked on bytes before reading and on the text as a safety net', () => {
+    expect(MAX_FOLIO_FILE_BYTES).toBe(256 * 1024);
+    expect(folioFileTooBig(MAX_FOLIO_FILE_BYTES)).toBe(false);
+    expect(folioFileTooBig(MAX_FOLIO_FILE_BYTES + 1)).toBe(true);
+    expect(folioFileTooBig(NaN)).toBe(true);
+    const padded = serializeFolio(two).replace('{', `{"pad":"${'x'.repeat(MAX_FOLIO_FILE_BYTES)}",`);
+    expect(readFolioFile(padded, lookup)).toEqual({ ok: false, problem: 'tooBig' });
+    expect(readFolioFile(padded.slice(0, MAX_FOLIO_FILE_BYTES - 100) + '"}', lookup).ok).toBe(false);
+  });
+
+  it('not JSON, or JSON that is not a v1 folio object, is a problem (so nothing changes), not an empty folio', () => {
+    for (const t of ['', 'not json', '{', '<svg/>']) expect(readFolioFile(t, lookup)).toEqual({ ok: false, problem: 'notJson' });
+    for (const t of ['null', '42', '"x"', '[]', '{}', '{"v":2,"blocks":[]}', '{"v":"1"}'])
+      expect(readFolioFile(t, lookup)).toEqual({ ok: false, problem: 'notFolio' });
+    // A v1 object without a blocks list is another file (a tool's saved record, say), not an empty folio.
+    const rulingRecord = JSON.stringify({ v: 1, unit: 'mm', paper: 'letter', orient: 'auto', fit: false, ...R });
+    for (const t of ['{"v":1}', '{"v":1,"margins":{"kind":"canon"}}', rulingRecord, '{"v":1,"blocks":"x"}', '{"v":1,"blocks":{"0":{"type":"ruling"}}}', '{"v":1,"blocks":null}'])
+      expect(readFolioFile(t, lookup), t).toEqual({ ok: false, problem: 'notFolio' });
+    expect(readFolioFile('{"v":1,"blocks":[]}', lookup)).toEqual({ ok: true, folio: emptyFolio(), notes: [] });
+  });
+
+  it(`the block cap (${MAX_BLOCKS}), ids regenerated (never the file's), unknown blocks dropped, each with a note`, () => {
+    const blocks = [
+      { type: 'dragon', id: 'x' },
+      ...Array.from({ length: 35 }, (_, i) => ({ id: `<img ${i}>`, type: 'ruling', anchor: 'page', rect: { x: i, y: 10, w: 20, h: 3 } })),
+    ];
+    const read = readFolioFile(JSON.stringify({ v: 1, blocks }), lookup);
+    if (!read.ok) throw new Error('not ok');
+    expect(read.folio.blocks).toHaveLength(MAX_BLOCKS);
+    expect(read.folio.blocks.map((b) => b.id)).toEqual(Array.from({ length: MAX_BLOCKS }, (_, i) => `b${i + 1}`));
+    expect(read.folio.blocks.map((b) => (b.rect as { x: number }).x)).toEqual(Array.from({ length: MAX_BLOCKS }, (_, i) => i));
+    expect(read.notes).toEqual(['Skipped 1 block of a kind this version doesn’t know.', `Only the first ${MAX_BLOCKS} blocks were kept: a folio holds at most ${MAX_BLOCKS}.`]);
+  });
+
+  it('bad margins, rects and anchors fall back field by field, with one note; missing ones are defaults with none', () => {
+    const read = readFolioFile(
+      JSON.stringify({
+        v: 1,
+        margins: { kind: 'custom', top: -1, bottom: 'x', inner: 20, outer: 30 },
+        blocks: [
+          { type: 'ruling', anchor: 'sideways', rect: { x: 1, y: 2, w: 0, h: 5 } },
+          { type: 'plait', rect: 'nope' },
+          { type: 'ruling' },
+          { type: 'ruling', anchor: 'page', rect: 'textblock' },
+        ],
+      }),
+      lookup,
+    );
+    if (!read.ok) throw new Error('not ok');
+    expect(read.folio.margins).toEqual({ kind: 'custom', top: DEFAULT_MARGIN, bottom: DEFAULT_MARGIN, inner: 20, outer: 30 });
+    expect(read.folio.blocks.map((b) => [b.anchor, b.rect])).toEqual(Array.from({ length: 4 }, () => ['text', 'textblock']));
+    expect(read.notes).toEqual(['5 settings couldn’t be used and were set back to the default. Check the margins and each block’s box.']);
+    expect(readFolioFile('{"v":1,"margins":"wide","blocks":[]}', lookup)).toMatchObject({ ok: true, notes: ['One setting couldn’t be used and was set back to the default. Check the margins and each block’s box.'] });
+    expect(readFolioFile('{"v":1,"margins":{"kind":"golden"},"blocks":[]}', lookup)).toMatchObject({ ok: true, folio: emptyFolio() });
+    // Storage (parseFolio) is forgiving: a blocks value there but not a list is a setting reset, with the note; missing or empty is none.
+    const one = parseFolio({ v: 1, margins: 'wide' }, lookup).notes;
+    expect(one).toEqual([FOLIO_COPY.fieldsReset(1)]);
+    for (const blocks of ['x', 7, { 0: { type: 'ruling' } }, null])
+      expect(parseFolio({ v: 1, blocks }, lookup)).toEqual({ folio: emptyFolio(), notes: one });
+    expect(parseFolio({ v: 1, blocks: [] }, lookup)).toEqual({ folio: emptyFolio(), notes: [] });
+    expect(parseFolio({ v: 1 }, lookup)).toEqual({ folio: emptyFolio(), notes: [] });
+  });
+
+  it('a hostile file pollutes nothing: __proto__ keys are data, parsed field by field', () => {
+    const read = readFolioFile(
+      '{"v":1,"__proto__":{"polluted":1},"margins":{"kind":"equal","m":20,"__proto__":{"polluted":1}},"blocks":[{"type":"ruling","__proto__":{"polluted":1},"params":{"__proto__":{"polluted":1}}}]}',
+      lookup,
+    );
+    if (!read.ok) throw new Error('not ok');
+    expect(read.folio.margins).toEqual({ kind: 'equal', m: 20 });
+    expect(Object.keys(read.folio.blocks[0]!)).toEqual(['id', 'type', 'anchor', 'rect', 'params']);
+    expect(({} as Record<string, unknown>).polluted).toBeUndefined();
+    expect((read.folio as unknown as Record<string, unknown>).polluted).toBeUndefined();
   });
 });
 

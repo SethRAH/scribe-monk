@@ -63,7 +63,7 @@ All geometry is in **millimetres**; inches are a display unit only (`src/core/un
   - `draw.ts` — the drawing IR (below), transforms, `shapesBounds` (ink extent).
   - `folio.ts` — the folio (one page, several blocks; generic, names no block): `Folio`/`FolioBlock`
     types, margins (`canon` default, `equal`, `custom`) and the text block, `folioLayout` (places
-    blocks, snaps the text block), `folioWarnings`, `folioCaption`, `parseFolio`/`serializeFolio`.
+    blocks, snaps the text block), `folioWarnings`, `folioCaption`, `parseFolio`/`serializeFolio`, `readFolioFile` (folio files).
     `folio-copy.ts` — its wording. See Blocks, "Folio".
 - **`src/blocks/`** — block implementations (`plait.ts`, `ruling.ts`), pure like `core/`.
 - **`src/render/`** — backends that consume the IR: `svg.ts`, `pdf.ts` (written
@@ -194,7 +194,7 @@ n blocks") + check bar; no clipping. `parseFolio(raw, lookup)` never throws, dro
 unknown types (with a note), caps at `MAX_BLOCKS` (30), regenerates ids, parses each
 block's params with its own `parse`.
 
-**Folio tab** (`ui/folio-page.ts`, `#/folio`; save/open file is PR 3). Its own shell:
+**Folio tab** (`ui/folio-page.ts`, `#/folio`). Its own shell:
 `index.html` elements marked `data-shell="folio"`, fields found by `data-fo` inside them
 (no ids; never the tool page's ids, never the block forms' `data-f`), labels (`data-l`)
 from `FOLIO_UI` in `core/folio-copy.ts`. Shared page settings (unit, paper,
@@ -209,7 +209,18 @@ form mounted at a time. Preview: `folioPreviewSvg` (outlines + labels); download
 `scribe-monk:folio:v1` (`serializeFolio`, loaded through `parseFolio`) after a user edit
 when there are no errors, never on load, selection or a sync from another tab (so
 opening the tab never drops a newer version's blocks from storage); follows other
-browser tabs (`storage` event). With margin errors the last valid preview stays. Generic: names no block.
+browser tabs (`storage` event). With margin errors the last valid preview stays.
+**Folio files:** "Save folio file" downloads `serializeFolio` JSON (the same bytes as
+storage; disabled on errors). "Open folio file" (a hidden `input[type=file]`) refuses a
+file over `MAX_FOLIO_FILE_BYTES` (256 KB) *before reading* (`folioFileTooBig(file.size)`),
+then `readFolioFile(text, lookup)`: not JSON / not a v1 object → a problem and **nothing
+changes**; otherwise `parseFolio` (same path as storage: field by field, `MAX_BLOCKS`,
+ids regenerated). If the current folio has blocks, `window.confirm(FOLIO_UI.confirmReplace(n, name))`
+asks first (after validation, so a refused file never asks; cancel changes nothing; an empty
+folio never asks). An opened file is a user edit (replaces the folio, saved). Notes
+(unknown or over-cap blocks, settings reset — `parseFolio` counts present-but-unusable
+margins/rects/anchors as one note — and file problems) go to the status line as
+`textContent` only. The file carries no page settings. Generic: names no block.
 
 **Tools and routes.** `src/ui/tools.ts` lists each block with its form
 (`placeable(block, form)`) in tab order; `TOOLS` are their single-block tabs (and the
@@ -278,6 +289,7 @@ generators; don't add shape kinds without a reason.
 - `e2e/smoke.spec.ts` — Playwright: the plait page (load, edits, reload, old saves, downloads).
   `e2e/ruling.spec.ts` — tabs, the ruling page, presets, per-tool settings, shared unit/paper, two-tab sync.
   `e2e/folio.spec.ts` — the Folio tab: shells, add/select/delete, rect and anchor, margins, a form filling its rect, downloads, reload.
+  `e2e/folio-file.spec.ts` — save a folio file, open it in a fresh browser (same preview and storage); oversize / not-JSON files change nothing.
 - `tests/layout.test.ts`, `tests/settings.test.ts`, `tests/draw.test.ts` — layout
   math, settings validation, the IR/transform seam.
 

@@ -38,7 +38,9 @@ export const FOLIO_COPY = {
 
   // ---- load notes ----
   unknownDropped: (n: number) => `Skipped ${blocks(n)} of a kind this version doesn’t know.`,
-  tooMany: (max: number) => `Only the first ${max} blocks were loaded.`,
+  fieldsReset: (n: number) =>
+    `${n === 1 ? 'One setting' : `${n} settings`} couldn’t be used and ${n === 1 ? 'was' : 'were'} set back to the default. Check the margins and each block’s box.`,
+  tooMany: (max: number) => `Only the first ${max} blocks were kept: a folio holds at most ${max}.`,
 } as const;
 
 /**
@@ -75,7 +77,9 @@ export const FOLIO_UI = {
     remove: 'Delete block',
     dlPdf: 'Download PDF',
     dlSvg: 'Download SVG',
-    hint: 'The PDF prints at true size with a 50 mm / 2 in check bar at the bottom. Print at “Actual size” / 100%, not “Fit to page”. The outlines show the text block (dashed) and each block’s box; they are not printed. The folio is saved in this browser whenever it has no errors.',
+    saveFile: 'Save folio file',
+    openFile: 'Open folio file',
+    hint: 'The PDF prints at true size with a 50 mm / 2 in check bar at the bottom. Print at “Actual size” / 100%, not “Fit to page”. The outlines show the text block (dashed) and each block’s box; they are not printed. The folio is saved in this browser whenever it has no errors; “Save folio file” keeps a copy wherever you choose.',
   },
   orients: { auto: 'Auto (portrait)', portrait: 'Portrait', landscape: 'Landscape' },
   anchors: { text: 'Top-left of the text block', page: 'Top-left of the page' },
@@ -93,5 +97,18 @@ export const FOLIO_UI = {
   blockError: (name: string, err: string) => `${name}: ${err}`,
   stats: (pw: string, ph: string, tw: string, th: string) => `Page <b>${pw} × ${ph}</b> · text block <b>${tw} × ${th}</b>`,
   grew: (by: string) => `bottom margin grown by ${by} to end on whole lines`,
+  // ---- folio files (Save / Open folio file) ----
+  fileProblems: {
+    tooBig: (maxKb: number) => `That file is too big to be a folio file (over ${maxKb} KB), so it wasn’t opened. Nothing changed.`,
+    notJson: 'That file isn’t a folio file, or it’s damaged, so it wasn’t opened. Nothing changed. Choose a file made with “Save folio file”.',
+    notFolio:
+      'That file isn’t a folio file, or it was saved by a newer version of this site, so it wasn’t opened. Nothing changed. Choose a file made with “Save folio file”.',
+    unreadable: 'That file couldn’t be read, so it wasn’t opened. Nothing changed. Try again, or choose another copy.',
+  },
+  /** A folio file keeps no paper, orientation or units: it is laid out on the page settings here. */
+  /** Asked before an opened file replaces a folio that has blocks (window.confirm). */
+  confirmReplace: (n: number, name: string) =>
+    `Replace the ${n === 1 ? 'block' : `${n} blocks`} on this page with the folio in ${name}? This can’t be undone.`,
+  opened: (name: string) => `Opened ${name}. It uses the paper, orientation and units set here.`,
   filename: (paper: string, n: number, ext: string) => `folio-${paper}-${n}-${n === 1 ? 'block' : 'blocks'}.${ext}`,
 } as const;

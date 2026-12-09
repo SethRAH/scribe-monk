@@ -302,11 +302,24 @@ export const FOLIO_STORAGE_KEY = `scribe-monk:folio:v${FOLIO_VERSION}`;
 const isObject = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
 const isFiniteNum = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
 const isMargin = (v: unknown): v is number => isFiniteNum(v) && v >= 0;
-const margin = (v: unknown): number => (isMargin(v) ? v : DEFAULT_MARGIN);
+/** Counts the fields that were present but unusable (each falls back to its default). */
+interface Fallbacks {
+  n: number;
+}
 
-function parseMargins(raw: unknown): Margins {
-  if (!isObject(raw)) return { kind: 'canon' };
+function parseMargins(raw: unknown, bad: Fallbacks): Margins {
+  const margin = (v: unknown): number => {
+    if (isMargin(v)) return v;
+    bad.n++;
+    return DEFAULT_MARGIN;
+  };
+  if (raw === undefined) return { kind: 'canon' };
+  if (!isObject(raw)) {
+    bad.n++;
+    return { kind: 'canon' };
+  }
   const kind = isOneOf(MARGIN_KINDS)(raw.kind) ? raw.kind : 'canon';
+  if (kind !== raw.kind) bad.n++;
   switch (kind) {
     case 'canon':
       return { kind };
@@ -317,11 +330,13 @@ function parseMargins(raw: unknown): Margins {
   }
 }
 
-/** A usable numeric rect (`isRect`), copied field by field, or 'textblock' for anything else. */
-function parseRect(raw: unknown): FolioBlock['rect'] {
-  if (!isObject(raw)) return 'textblock';
-  const r = { x: raw.x, y: raw.y, w: raw.w, h: raw.h };
-  return isRect(r) ? { x: r.x, y: r.y, w: r.w, h: r.h } : 'textblock';
+/** A usable numeric rect (`isRect`), copied field by field, or 'textblock' for anything else (counted in `bad` unless missing or 'textblock'). */
+function parseRect(raw: unknown, bad: Fallbacks): FolioBlock['rect'] {
+  if (raw === undefined || raw === 'textblock') return 'textblock';
+  const r = isObject(raw) ? { x: raw.x, y: raw.y, w: raw.w, h: raw.h } : null;
+  if (r && isRect(r)) return { x: r.x, y: r.y, w: r.w, h: r.h };
+  bad.n++;
+  return 'textblock';
 }
 
 /** Ids for a loaded folio: never taken from the file. */
@@ -332,7 +347,9 @@ export const blockId = (i: number): string => `b${i + 1}`;
  * throws: anything not a v1 object gives an empty folio. Blocks of an
  * unknown type are dropped, at most MAX_BLOCKS are kept (each with a note),
  * each block's params go through its own `parse` then `resolve`, and ids are
- * regenerated.
+ * regenerated. A margin, rect, anchor or blocks list that is present but unusable falls
+ * back to its default, with one note for them all (a block's own params fall
+ * back silently, as on its own tab).
  */
 export function parseFolio(raw: unknown, lookup: BlockLookup): { folio: Folio; notes: string[] } {
   if (!isObject(raw) || raw.v !== FOLIO_VERSION) return { folio: emptyFolio(), notes: [] };
@@ -340,6 +357,9 @@ export function parseFolio(raw: unknown, lookup: BlockLookup): { folio: Folio; n
   const blocks: FolioBlock[] = [];
   let unknown = 0;
   let capped = false;
+  const bad: Fallbacks = { n: 0 };
+  // A blocks value that is there but not a list is a setting reset (to no blocks), like a non-object margins.
+  if (raw.blocks !== undefined && !Array.isArray(raw.blocks)) bad.n++;
   for (const item of Array.isArray(raw.blocks) ? raw.blocks : []) {
     const block = isObject(item) && typeof item.type === 'string' ? lookup(item.type) : undefined;
     if (!isObject(item) || !block) {
@@ -350,7 +370,8 @@ export function parseFolio(raw: unknown, lookup: BlockLookup): { folio: Folio; n
       capped = true;
       break;
     }
-    const rect = parseRect(item.rect);
+    const rect = parseRect(item.rect, bad);
+    if (item.anchor !== undefined && !isOneOf(ANCHORS)(item.anchor)) bad.n++;
     blocks.push({
       id: blockId(blocks.length),
       type: block.type,
@@ -360,9 +381,47 @@ export function parseFolio(raw: unknown, lookup: BlockLookup): { folio: Folio; n
       params: block.resolve(block.parse(item.params)),
     });
   }
+  const margins = parseMargins(raw.margins, bad);
   if (unknown) notes.push(FOLIO_COPY.unknownDropped(unknown));
   if (capped) notes.push(FOLIO_COPY.tooMany(MAX_BLOCKS));
-  return { folio: { margins: parseMargins(raw.margins), blocks }, notes };
+  if (bad.n) notes.push(FOLIO_COPY.fieldsReset(bad.n));
+  return { folio: { margins, blocks }, notes };
+}
+
+/** The largest folio file the Folio tab opens, bytes (checked before the file is read). */
+export const MAX_FOLIO_FILE_BYTES = 256 * 1024;
+
+/** Is a file of this many bytes too big to open? */
+export const folioFileTooBig = (bytes: number): boolean => !(bytes <= MAX_FOLIO_FILE_BYTES);
+
+/** Why a folio file could not be opened. */
+export type FolioFileProblem = 'tooBig' | 'notJson' | 'notFolio';
+
+/**
+ * A folio from a file's text: the same path as storage (`parseFolio`: field
+ * by field, unknown blocks dropped, at most MAX_BLOCKS, ids regenerated),
+ * but a file that is too big, not JSON, or not a v1 folio object with a
+ * blocks list is a problem rather than an empty folio, so a failed open
+ * changes nothing. (Storage is more forgiving: a non-list blocks value there
+ * is a setting reset, with a note.)
+ */
+export function readFolioFile(
+  text: string,
+  lookup: BlockLookup,
+): { ok: true; folio: Folio; notes: string[] } | { ok: false; problem: FolioFileProblem } {
+  // A string's length never exceeds its UTF-8 size: a safety net behind the size check before reading.
+  if (folioFileTooBig(text.length)) return { ok: false, problem: 'tooBig' };
+  let data: unknown;
+  try {
+    data = JSON.parse(text);
+  } catch {
+    return { ok: false, problem: 'notJson' };
+  }
+  // A folio file always has a blocks list (serializeFolio writes one, even empty): without it, it is some other
+  // v1 file (a tool's record, say) and must not replace the page as an empty folio.
+  if (!isObject(data) || data.v !== FOLIO_VERSION || !Array.isArray(data.blocks)) return { ok: false, problem: 'notFolio' };
+  const { folio, notes } = parseFolio(data, lookup);
+  return { ok: true, folio, notes };
 }
 
 /** The folio as saved JSON: `{ v: 1, margins, blocks: [{ type, anchor, rect, params }] }` (ids are not saved). */

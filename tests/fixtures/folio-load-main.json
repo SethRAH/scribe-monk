@@ -1,0 +1,1067 @@
+{
+ "generatedFrom": "f932b6b",
+ "cases": [
+  {
+   "folio": "{\"v\":1,\"margins\":{\"kind\":\"canon\"},\"blocks\":[]}",
+   "notes": []
+  },
+  {
+   "folio": "{\"v\":1,\"margins\":{\"kind\":\"canon\"},\"blocks\":[{\"type\":\"plait\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"tw\":2.58,\"th\":10.8,\"cols\":8,\"rows\":1,\"cord\":1.9322307463696642,\"shade\":\"165\",\"outline\":false,\"tiles\":true,\"sizeBy\":\"tile\",\"areaW\":20.64,\"areaH\":10.8,\"squareLock\":true,\"cordMode\":\"ratio\",\"cordRatio\":0.77}},{\"type\":\"plait\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"tw\":1.255,\"th\":1.255,\"cols\":8,\"rows\":18,\"cord\":0.42596112498677613,\"shade\":\"none\",\"outline\":true,\"tiles\":true,\"sizeBy\":\"area\",\"areaW\":10.04,\"areaH\":23.42,\"squareLock\":true,\"cordMode\":\"ratio\",\"cordRatio\":0.48}}]}",
+   "notes": [
+    "Skipped 1 block of a kind this version doesn’t know."
+   ]
+  },
+  {
+   "folio": "{\"v\":1,\"margins\":{\"kind\":\"canon\"},\"blocks\":[]}",
+   "notes": [
+    "Skipped 1 block of a kind this version doesn’t know."
+   ]
+  },
+  {
+   "folio": "{\"v\":1,\"margins\":{\"kind\":\"canon\"},\"blocks\":[{\"type\":\"ruling\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"nib\":5.18,\"xNibs\":4,\"ascNibs\":0.17,\"descNibs\":1.5,\"interlineNibs\":7.06,\"showAsc\":true,\"showDesc\":false,\"slant\":true,\"slantAngle\":5.88,\"slantSpacing\":21.89,\"bounds\":true,\"ladder\":false,\"lineStyle\":\"thin\"}}]}",
+   "notes": [
+    "Skipped 2 blocks of a kind this version doesn’t know."
+   ]
+  },
+  {
+   "folio": "{\"v\":1,\"margins\":{\"kind\":\"canon\"},\"blocks\":[]}",
+   "notes": []
+  },
+  {
+   "folio": "{\"v\":1,\"margins\":{\"kind\":\"canon\"},\"blocks\":[{\"type\":\"plait\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"tw\":23.614285714285717,\"th\":21.21,\"cols\":7,\"rows\":8,\"cord\":2.35,\"shade\":\"235\",\"outline\":true,\"tiles\":false,\"sizeBy\":\"area\",\"areaW\":165.3,\"areaH\":169.68,\"squareLock\":false,\"cordMode\":\"fixed\",\"cordRatio\":0.14892739865480745}},{\"type\":\"ruling\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"nib\":3.88,\"xNibs\":1.81,\"ascNibs\":1.59,\"descNibs\":1.36,\"interlineNibs\":4.71,\"showAsc\":false,\"showDesc\":false,\"slant\":true,\"slantAngle\":19.17,\"slantSpacing\":10,\"bounds\":false,\"ladder\":true,\"lineStyle\":\"bold\"}},{\"type\":\"ruling\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"nib\":3,\"xNibs\":4,\"ascNibs\":5.71,\"descNibs\":4.4,\"interlineNibs\":1.05,\"showAsc\":true,\"showDesc\":false,\"slant\":false,\"slantAngle\":7.93,\"slantSpacing\":3.47,\"bounds\":true,\"ladder\":false,\"lineStyle\":\"bold\"}},{\"type\":\"ruling\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"nib\":7.02,\"xNibs\":2.82,\"ascNibs\":4.21,\"descNibs\":5.74,\"interlineNibs\":2.72,\"showAsc\":false,\"showDesc\":false,\"slant\":false,\"slantAngle\":18.68,\"slantSpacing\":11.91,\"bounds\":false,\"ladder\":true,\"lineStyle\":\"thin\"}},{\"type\":\"ruling\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"nib\":3,\"xNibs\":4,\"ascNibs\":1.5,\"descNibs\":1.5,\"interlineNibs\":4,\"showAsc\":false,\"showDesc\":false,\"slant\":false,\"slantAngle\":0,\"slantSpacing\":10,\"bounds\":false,\"ladder\":true,\"lineStyle\":\"thin\"}},{\"type\":\"ruling\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"nib\":6.81,\"xNibs\":5.89,\"ascNibs\":1.74,\"descNibs\":1.5,\"interlineNibs\":5.7,\"showAsc\":false,\"showDesc\":false,\"slant\":true,\"slantAngle\":1.86,\"slantSpacing\":4.65,\"bounds\":false,\"ladder\":true,\"lineStyle\":\"bold\"}},{\"type\":\"ruling\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"nib\":0.58,\"xNibs\":6.48,\"ascNibs\":1.5,\"descNibs\":1.5,\"interlineNibs\":3.98,\"showAsc\":true,\"showDesc\":true,\"slant\":false,\"slantAngle\":14.21,\"slantSpacing\":10,\"bounds\":true,\"ladder\":false,\"lineStyle\":\"thin\"}},{\"type\":\"ruling\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"nib\":6.3,\"xNibs\":3.96,\"ascNibs\":5.6,\"descNibs\":1.5,\"interlineNibs\":4.73,\"showAsc\":true,\"showDesc\":false,\"slant\":false,\"slantAngle\":13.04,\"slantSpacing\":5.38,\"bounds\":true,\"ladder\":false,\"lineStyle\":\"thin\"}},{\"type\":\"plait\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"tw\":19.049999999999997,\"th\":19.049999999999997,\"cols\":8,\"rows\":5,\"cord\":6.35,\"shade\":\"205\",\"outline\":true,\"tiles\":true,\"sizeBy\":\"tile\",\"areaW\":152.39999999999998,\"areaH\":95.24999999999999,\"squareLock\":true,\"cordMode\":\"ratio\",\"cordRatio\":0.47140452079103173}},{\"type\":\"ruling\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"nib\":1.95,\"xNibs\":4,\"ascNibs\":2.53,\"descNibs\":3.42,\"interlineNibs\":1.63,\"showAsc\":true,\"showDesc\":false,\"slant\":false,\"slantAngle\":0,\"slantSpacing\":35.2,\"bounds\":false,\"ladder\":false,\"lineStyle\":\"bold\"}},{\"type\":\"ruling\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"nib\":3,\"xNibs\":4,\"ascNibs\":2.34,\"descNibs\":1.5,\"interlineNibs\":0.38,\"showAsc\":false,\"showDesc\":true,\"slant\":true,\"slantAngle\":14.82,\"slantSpacing\":36.15,\"bounds\":false,\"ladder\":true,\"lineStyle\":\"bold\"}},{\"type\":\"plait\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"tw\":19.049999999999997,\"th\":19.049999999999997,\"cols\":8,\"rows\":5,\"cord\":6.35,\"shade\":\"205\",\"outline\":true,\"tiles\":true,\"sizeBy\":\"tile\",\"areaW\":152.39999999999998,\"areaH\":95.24999999999999,\"squareLock\":true,\"cordMode\":\"ratio\",\"cordRatio\":0.47140452079103173}},{\"type\":\"plait\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"tw\":98.385,\"th\":6.4719999999999995,\"cols\":2,\"rows\":10,\"cord\":4.17,\"shade\":\"205\",\"outline\":true,\"tiles\":false,\"sizeBy\":\"area\",\"areaW\":196.77,\"areaH\":64.72,\"squareLock\":false,\"cordMode\":\"fixed\",\"cordRatio\":0.6457065400438167}},{\"type\":\"ruling\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"nib\":2.51,\"xNibs\":7.69,\"ascNibs\":1.5,\"descNibs\":4.56,\"interlineNibs\":0.12,\"showAsc\":false,\"showDesc\":true,\"slant\":true,\"slantAngle\":0,\"slantSpacing\":15.57,\"bounds\":true,\"ladder\":false,\"lineStyle\":\"bold\"}},{\"type\":\"ruling\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"nib\":6.45,\"xNibs\":2.58,\"ascNibs\":1.6,\"descNibs\":5.93,\"interlineNibs\":4,\"showAsc\":false,\"showDesc\":true,\"slant\":false,\"slantAngle\":23.91,\"slantSpacing\":10,\"bounds\":true,\"ladder\":false,\"lineStyle\":\"thin\"}},{\"type\":\"ruling\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"nib\":1.34,\"xNibs\":2.17,\"ascNibs\":0.34,\"descNibs\":3.74,\"interlineNibs\":7.63,\"showAsc\":false,\"showDesc\":false,\"slant\":true,\"slantAngle\":20.67,\"slantSpacing\":39.99,\"bounds\":false,\"ladder\":true,\"lineStyle\":\"thin\"}},{\"type\":\"ruling\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"nib\":0.71,\"xNibs\":3.31,\"ascNibs\":1.25,\"descNibs\":1.5,\"interlineNibs\":4,\"showAsc\":true,\"showDesc\":false,\"slant\":false,\"slantAngle\":28.82,\"slantSpacing\":29.11,\"bounds\":false,\"ladder\":true,\"lineStyle\":\"thin\"}},{\"type\":\"ruling\",\"anchor\":\"page\",\"rect\":{\"x\":177.1,\"y\":80.58,\"w\":185.1,\"h\":30.01},\"params\":{\"nib\":4.63,\"xNibs\":3.9,\"ascNibs\":1.5,\"descNibs\":1.5,\"interlineNibs\":0.59,\"showAsc\":true,\"showDesc\":false,\"slant\":true,\"slantAngle\":29,\"slantSpacing\":30.22,\"bounds\":true,\"ladder\":true,\"lineStyle\":\"thin\"}},{\"type\":\"plait\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"tw\":30.36,\"th\":1e-320,\"cols\":1,\"rows\":6,\"cord\":0,\"shade\":\"205\",\"outline\":true,\"tiles\":true,\"sizeBy\":\"tile\",\"areaW\":30.36,\"areaH\":6e-320,\"squareLock\":false,\"cordMode\":\"ratio\",\"cordRatio\":0.98}},{\"type\":\"plait\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"tw\":26.3,\"th\":31.43,\"cols\":7,\"rows\":9,\"cord\":6.58,\"shade\":\"235\",\"outline\":false,\"tiles\":true,\"sizeBy\":\"tile\",\"areaW\":184.1,\"areaH\":282.87,\"squareLock\":false,\"cordMode\":\"ratio\",\"cordRatio\":0.3262272840374608}},{\"type\":\"plait\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"tw\":19.049999999999997,\"th\":19.049999999999997,\"cols\":8,\"rows\":5,\"cord\":6.35,\"shade\":\"205\",\"outline\":true,\"tiles\":true,\"sizeBy\":\"tile\",\"areaW\":152.39999999999998,\"areaH\":95.24999999999999,\"squareLock\":true,\"cordMode\":\"ratio\",\"cordRatio\":0.47140452079103173}}]}",
+   "notes": [
+    "Skipped 13 blocks of a kind this version doesn’t know."
+   ]
+  },
+  {
+   "folio": "{\"v\":1,\"margins\":{\"kind\":\"canon\"},\"blocks\":[{\"type\":\"ruling\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"nib\":6.84,\"xNibs\":4.64,\"ascNibs\":5.35,\"descNibs\":2.3,\"interlineNibs\":0.47,\"showAsc\":false,\"showDesc\":false,\"slant\":false,\"slantAngle\":29.77,\"slantSpacing\":35.02,\"bounds\":true,\"ladder\":false,\"lineStyle\":\"bold\"}}]}",
+   "notes": [
+    "Skipped 1 block of a kind this version doesn’t know."
+   ]
+  },
+  {
+   "folio": "{\"v\":1,\"margins\":{\"kind\":\"canon\"},\"blocks\":[{\"type\":\"ruling\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"nib\":0.92,\"xNibs\":2.73,\"ascNibs\":2.38,\"descNibs\":1.5,\"interlineNibs\":3.79,\"showAsc\":true,\"showDesc\":true,\"slant\":true,\"slantAngle\":0.73,\"slantSpacing\":24.86,\"bounds\":true,\"ladder\":true,\"lineStyle\":\"bold\"}},{\"type\":\"plait\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"tw\":28.305,\"th\":28.305,\"cols\":2,\"rows\":4,\"cord\":0,\"shade\":\"205\",\"outline\":false,\"tiles\":true,\"sizeBy\":\"area\",\"areaW\":56.61,\"areaH\":128.33,\"squareLock\":true,\"cordMode\":\"ratio\",\"cordRatio\":0}},{\"type\":\"ruling\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"nib\":7.26,\"xNibs\":6.76,\"ascNibs\":3.14,\"descNibs\":0.55,\"interlineNibs\":4.05,\"showAsc\":false,\"showDesc\":false,\"slant\":false,\"slantAngle\":5.7,\"slantSpacing\":23.64,\"bounds\":false,\"ladder\":true,\"lineStyle\":\"thin\"}},{\"type\":\"ruling\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"nib\":6.1,\"xNibs\":7.79,\"ascNibs\":1.2,\"descNibs\":3.99,\"interlineNibs\":4,\"showAsc\":false,\"showDesc\":true,\"slant\":false,\"slantAngle\":11.93,\"slantSpacing\":8.78,\"bounds\":false,\"ladder\":true,\"lineStyle\":\"thin\"}}]}",
+   "notes": []
+  },
+  {
+   "folio": "{\"v\":1,\"margins\":{\"kind\":\"canon\"},\"blocks\":[{\"type\":\"plait\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"tw\":19.049999999999997,\"th\":19.049999999999997,\"cols\":8,\"rows\":5,\"cord\":6.35,\"shade\":\"205\",\"outline\":true,\"tiles\":true,\"sizeBy\":\"tile\",\"areaW\":152.39999999999998,\"areaH\":95.24999999999999,\"squareLock\":true,\"cordMode\":\"ratio\",\"cordRatio\":0.47140452079103173}}]}",
+   "notes": [
+    "Skipped 1 block of a kind this version doesn’t know."
+   ]
+  },
+  {
+   "folio": "{\"v\":1,\"margins\":{\"kind\":\"canon\"},\"blocks\":[{\"type\":\"ruling\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"nib\":6.65,\"xNibs\":4,\"ascNibs\":4.47,\"descNibs\":1.05,\"interlineNibs\":4,\"showAsc\":true,\"showDesc\":false,\"slant\":false,\"slantAngle\":27.65,\"slantSpacing\":12.23,\"bounds\":false,\"ladder\":false,\"lineStyle\":\"thin\"}},{\"type\":\"ruling\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"nib\":1.13,\"xNibs\":3.18,\"ascNibs\":5.4,\"descNibs\":1.51,\"interlineNibs\":4,\"showAsc\":false,\"showDesc\":false,\"slant\":false,\"slantAngle\":0,\"slantSpacing\":4.5,\"bounds\":true,\"ladder\":false,\"lineStyle\":\"thin\"}}]}",
+   "notes": []
+  },
+  {
+   "folio": "{\"v\":1,\"margins\":{\"kind\":\"canon\"},\"blocks\":[]}",
+   "notes": []
+  },
+  {
+   "folio": "{\"v\":1,\"margins\":{\"kind\":\"custom\",\"top\":25.4,\"bottom\":79.85,\"inner\":3.67,\"outer\":57.44},\"blocks\":[]}",
+   "notes": [
+    "Skipped 3 blocks of a kind this version doesn’t know."
+   ]
+  },
+  {
+   "folio": "{\"v\":1,\"margins\":{\"kind\":\"canon\"},\"blocks\":[]}",
+   "notes": []
+  },
+  {
+   "folio": "{\"v\":1,\"margins\":{\"kind\":\"canon\"},\"blocks\":[{\"type\":\"ruling\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"nib\":3,\"xNibs\":4,\"ascNibs\":1.5,\"descNibs\":1.5,\"interlineNibs\":4,\"showAsc\":false,\"showDesc\":false,\"slant\":false,\"slantAngle\":0,\"slantSpacing\":10,\"bounds\":false,\"ladder\":true,\"lineStyle\":\"thin\"}},{\"type\":\"ruling\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"nib\":3,\"xNibs\":4.4,\"ascNibs\":3.83,\"descNibs\":2.87,\"interlineNibs\":4.4,\"showAsc\":true,\"showDesc\":false,\"slant\":true,\"slantAngle\":0,\"slantSpacing\":10,\"bounds\":false,\"ladder\":false,\"lineStyle\":\"bold\"}},{\"type\":\"plait\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"tw\":15.9825,\"th\":15.9825,\"cols\":8,\"rows\":1,\"cord\":3.9554669456098988,\"shade\":\"none\",\"outline\":false,\"tiles\":true,\"sizeBy\":\"area\",\"areaW\":127.86,\"areaH\":16.56,\"squareLock\":true,\"cordMode\":\"ratio\",\"cordRatio\":0.35}}]}",
+   "notes": []
+  },
+  {
+   "folio": "{\"v\":1,\"margins\":{\"kind\":\"custom\",\"top\":34.29,\"bottom\":49.82,\"inner\":48.69,\"outer\":25.4},\"blocks\":[{\"type\":\"ruling\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"nib\":3,\"xNibs\":4,\"ascNibs\":1.5,\"descNibs\":1.5,\"interlineNibs\":4,\"showAsc\":false,\"showDesc\":false,\"slant\":false,\"slantAngle\":0,\"slantSpacing\":10,\"bounds\":false,\"ladder\":true,\"lineStyle\":\"thin\"}},{\"type\":\"ruling\",\"anchor\":\"page\",\"rect\":{\"x\":29.86,\"y\":67,\"w\":169.47,\"h\":163.84},\"params\":{\"nib\":7.39,\"xNibs\":2.21,\"ascNibs\":1.15,\"descNibs\":2.03,\"interlineNibs\":2.09,\"showAsc\":false,\"showDesc\":false,\"slant\":false,\"slantAngle\":0,\"slantSpacing\":29.93,\"bounds\":false,\"ladder\":true,\"lineStyle\":\"bold\"}},{\"type\":\"plait\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"tw\":19.049999999999997,\"th\":16.49,\"cols\":10,\"rows\":3,\"cord\":9.44,\"shade\":\"205\",\"outline\":false,\"tiles\":true,\"sizeBy\":\"tile\",\"areaW\":190.49999999999997,\"areaH\":49.47,\"squareLock\":true,\"cordMode\":\"ratio\",\"cordRatio\":0.7571510838489585}},{\"type\":\"ruling\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"nib\":4.48,\"xNibs\":4.21,\"ascNibs\":1.5,\"descNibs\":4.42,\"interlineNibs\":6.71,\"showAsc\":false,\"showDesc\":true,\"slant\":true,\"slantAngle\":19.97,\"slantSpacing\":10,\"bounds\":true,\"ladder\":true,\"lineStyle\":\"bold\"}}]}",
+   "notes": []
+  },
+  {
+   "folio": "{\"v\":1,\"margins\":{\"kind\":\"canon\"},\"blocks\":[]}",
+   "notes": []
+  },
+  {
+   "folio": "{\"v\":1,\"margins\":{\"kind\":\"canon\"},\"blocks\":[]}",
+   "notes": [
+    "Skipped 1 block of a kind this version doesn’t know."
+   ]
+  },
+  {
+   "folio": "{\"v\":1,\"margins\":{\"kind\":\"custom\",\"top\":25.4,\"bottom\":57.39,\"inner\":0.32,\"outer\":25.4},\"blocks\":[{\"type\":\"ruling\",\"anchor\":\"text\",\"rect\":{\"x\":-43.36,\"y\":209.75,\"w\":6.99,\"h\":93.61},\"params\":{\"nib\":2.06,\"xNibs\":2.17,\"ascNibs\":1.5,\"descNibs\":4.7,\"interlineNibs\":7.03,\"showAsc\":true,\"showDesc\":false,\"slant\":true,\"slantAngle\":1e-320,\"slantSpacing\":35.99,\"bounds\":false,\"ladder\":false,\"lineStyle\":\"thin\"}},{\"type\":\"plait\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"tw\":14.186000000000002,\"th\":27.56,\"cols\":10,\"rows\":3,\"cord\":2.6487613215277896,\"shade\":\"none\",\"outline\":true,\"tiles\":true,\"sizeBy\":\"area\",\"areaW\":141.86,\"areaH\":82.67999999999999,\"squareLock\":false,\"cordMode\":\"ratio\",\"cordRatio\":0.21}},{\"type\":\"ruling\",\"anchor\":\"text\",\"rect\":{\"x\":14.21,\"y\":195.74,\"w\":54.58,\"h\":103.47},\"params\":{\"nib\":7.86,\"xNibs\":4,\"ascNibs\":1.69,\"descNibs\":1.63,\"interlineNibs\":4,\"showAsc\":true,\"showDesc\":false,\"slant\":true,\"slantAngle\":27,\"slantSpacing\":10,\"bounds\":false,\"ladder\":true,\"lineStyle\":\"thin\"}}]}",
+   "notes": []
+  },
+  {
+   "folio": "{\"v\":1,\"margins\":{\"kind\":\"canon\"},\"blocks\":[]}",
+   "notes": []
+  },
+  {
+   "folio": "{\"v\":1,\"margins\":{\"kind\":\"canon\"},\"blocks\":[]}",
+   "notes": []
+  },
+  {
+   "folio": "{\"v\":1,\"margins\":{\"kind\":\"equal\",\"m\":55.33},\"blocks\":[{\"type\":\"ruling\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"nib\":2.58,\"xNibs\":6.83,\"ascNibs\":4.97,\"descNibs\":4.47,\"interlineNibs\":5.57,\"showAsc\":true,\"showDesc\":false,\"slant\":true,\"slantAngle\":24.76,\"slantSpacing\":5.54,\"bounds\":false,\"ladder\":false,\"lineStyle\":\"thin\"}},{\"type\":\"plait\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"tw\":15.31,\"th\":19.049999999999997,\"cols\":8,\"rows\":2,\"cord\":1,\"shade\":\"205\",\"outline\":true,\"tiles\":true,\"sizeBy\":\"tile\",\"areaW\":122.48,\"areaH\":38.099999999999994,\"squareLock\":true,\"cordMode\":\"fixed\",\"cordRatio\":0.08379644177495812}}]}",
+   "notes": []
+  },
+  {
+   "folio": "{\"v\":1,\"margins\":{\"kind\":\"canon\"},\"blocks\":[{\"type\":\"ruling\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"nib\":6.15,\"xNibs\":4.41,\"ascNibs\":1.5,\"descNibs\":5.37,\"interlineNibs\":0.83,\"showAsc\":false,\"showDesc\":false,\"slant\":false,\"slantAngle\":20.66,\"slantSpacing\":14.87,\"bounds\":true,\"ladder\":true,\"lineStyle\":\"bold\"}}]}",
+   "notes": []
+  },
+  {
+   "folio": "{\"v\":1,\"margins\":{\"kind\":\"canon\"},\"blocks\":[]}",
+   "notes": []
+  },
+  {
+   "folio": "{\"v\":1,\"margins\":{\"kind\":\"equal\",\"m\":32.17},\"blocks\":[]}",
+   "notes": []
+  },
+  {
+   "folio": "{\"v\":1,\"margins\":{\"kind\":\"canon\"},\"blocks\":[]}",
+   "notes": []
+  },
+  {
+   "folio": "{\"v\":1,\"margins\":{\"kind\":\"canon\"},\"blocks\":[]}",
+   "notes": []
+  },
+  {
+   "folio": "{\"v\":1,\"margins\":{\"kind\":\"canon\"},\"blocks\":[]}",
+   "notes": []
+  },
+  {
+   "folio": "{\"v\":1,\"margins\":{\"kind\":\"canon\"},\"blocks\":[]}",
+   "notes": []
+  },
+  {
+   "folio": "{\"v\":1,\"margins\":{\"kind\":\"canon\"},\"blocks\":[]}",
+   "notes": []
+  },
+  {
+   "folio": "{\"v\":1,\"margins\":{\"kind\":\"canon\"},\"blocks\":[{\"type\":\"ruling\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"nib\":3,\"xNibs\":4,\"ascNibs\":1.1,\"descNibs\":3.41,\"interlineNibs\":5.56,\"showAsc\":false,\"showDesc\":true,\"slant\":true,\"slantAngle\":26.84,\"slantSpacing\":10,\"bounds\":true,\"ladder\":true,\"lineStyle\":\"thin\"}},{\"type\":\"ruling\",\"anchor\":\"text\",\"rect\":{\"x\":183.28,\"y\":199.28,\"w\":31.28,\"h\":72.28},\"params\":{\"nib\":7.94,\"xNibs\":2.42,\"ascNibs\":1.99,\"descNibs\":1.5,\"interlineNibs\":7.33,\"showAsc\":true,\"showDesc\":false,\"slant\":true,\"slantAngle\":19.46,\"slantSpacing\":21.58,\"bounds\":true,\"ladder\":false,\"lineStyle\":\"bold\"}}]}",
+   "notes": [
+    "Skipped 2 blocks of a kind this version doesn’t know."
+   ]
+  },
+  {
+   "folio": "{\"v\":1,\"margins\":{\"kind\":\"custom\",\"top\":41.34,\"bottom\":25.4,\"inner\":24.76,\"outer\":47.51},\"blocks\":[]}",
+   "notes": []
+  },
+  {
+   "folio": "{\"v\":1,\"margins\":{\"kind\":\"canon\"},\"blocks\":[{\"type\":\"ruling\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"nib\":1.78,\"xNibs\":3.54,\"ascNibs\":1.5,\"descNibs\":5.16,\"interlineNibs\":4,\"showAsc\":false,\"showDesc\":true,\"slant\":true,\"slantAngle\":7.86,\"slantSpacing\":21.97,\"bounds\":true,\"ladder\":false,\"lineStyle\":\"bold\"}},{\"type\":\"ruling\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"nib\":2.29,\"xNibs\":3.42,\"ascNibs\":1.5,\"descNibs\":0.86,\"interlineNibs\":2.23,\"showAsc\":true,\"showDesc\":false,\"slant\":false,\"slantAngle\":0,\"slantSpacing\":6.09,\"bounds\":true,\"ladder\":true,\"lineStyle\":\"bold\"}}]}",
+   "notes": [
+    "Skipped 2 blocks of a kind this version doesn’t know."
+   ]
+  },
+  {
+   "folio": "{\"v\":1,\"margins\":{\"kind\":\"canon\"},\"blocks\":[{\"type\":\"ruling\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"nib\":7.74,\"xNibs\":2.98,\"ascNibs\":5.36,\"descNibs\":3.3,\"interlineNibs\":2.6,\"showAsc\":false,\"showDesc\":true,\"slant\":true,\"slantAngle\":8.14,\"slantSpacing\":11.77,\"bounds\":true,\"ladder\":false,\"lineStyle\":\"thin\"}},{\"type\":\"ruling\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"nib\":3,\"xNibs\":4,\"ascNibs\":1.5,\"descNibs\":1.5,\"interlineNibs\":4,\"showAsc\":false,\"showDesc\":false,\"slant\":false,\"slantAngle\":0,\"slantSpacing\":10,\"bounds\":false,\"ladder\":true,\"lineStyle\":\"thin\"}},{\"type\":\"ruling\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"nib\":3,\"xNibs\":4,\"ascNibs\":1.61,\"descNibs\":5.85,\"interlineNibs\":4,\"showAsc\":false,\"showDesc\":false,\"slant\":false,\"slantAngle\":11.28,\"slantSpacing\":37.89,\"bounds\":true,\"ladder\":false,\"lineStyle\":\"thin\"}}]}",
+   "notes": [
+    "Skipped 1 block of a kind this version doesn’t know."
+   ]
+  },
+  {
+   "folio": "{\"v\":1,\"margins\":{\"kind\":\"canon\"},\"blocks\":[{\"type\":\"ruling\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"nib\":6.37,\"xNibs\":5.61,\"ascNibs\":1.5,\"descNibs\":1.04,\"interlineNibs\":2.2,\"showAsc\":false,\"showDesc\":false,\"slant\":false,\"slantAngle\":8.22,\"slantSpacing\":25.96,\"bounds\":true,\"ladder\":false,\"lineStyle\":\"bold\"}},{\"type\":\"plait\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"tw\":18.3375,\"th\":18.3375,\"cols\":8,\"rows\":2,\"cord\":5.834956770003742,\"shade\":\"none\",\"outline\":false,\"tiles\":true,\"sizeBy\":\"area\",\"areaW\":146.7,\"areaH\":40.64,\"squareLock\":true,\"cordMode\":\"ratio\",\"cordRatio\":0.45}}]}",
+   "notes": [
+    "Skipped 1 block of a kind this version doesn’t know."
+   ]
+  },
+  {
+   "folio": "{\"v\":1,\"margins\":{\"kind\":\"equal\",\"m\":50.97},\"blocks\":[]}",
+   "notes": []
+  },
+  {
+   "folio": "{\"v\":1,\"margins\":{\"kind\":\"canon\"},\"blocks\":[]}",
+   "notes": []
+  },
+  {
+   "folio": "{\"v\":1,\"margins\":{\"kind\":\"custom\",\"top\":16.43,\"bottom\":49.66,\"inner\":38.43,\"outer\":25.4},\"blocks\":[{\"type\":\"ruling\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"nib\":2.1,\"xNibs\":4,\"ascNibs\":1.16,\"descNibs\":1.89,\"interlineNibs\":4,\"showAsc\":true,\"showDesc\":true,\"slant\":false,\"slantAngle\":5.68,\"slantSpacing\":37.12,\"bounds\":false,\"ladder\":true,\"lineStyle\":\"thin\"}},{\"type\":\"plait\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"tw\":7.25,\"th\":10.89,\"cols\":9,\"rows\":5,\"cord\":4.345143210563379,\"shade\":\"none\",\"outline\":false,\"tiles\":true,\"sizeBy\":\"tile\",\"areaW\":65.25,\"areaH\":54.45,\"squareLock\":true,\"cordMode\":\"ratio\",\"cordRatio\":0.72}}]}",
+   "notes": [
+    "Skipped 1 block of a kind this version doesn’t know."
+   ]
+  },
+  {
+   "folio": "{\"v\":1,\"margins\":{\"kind\":\"canon\"},\"blocks\":[{\"type\":\"ruling\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"nib\":3,\"xNibs\":3.29,\"ascNibs\":2.29,\"descNibs\":0.62,\"interlineNibs\":4.42,\"showAsc\":false,\"showDesc\":true,\"slant\":false,\"slantAngle\":20.89,\"slantSpacing\":10,\"bounds\":false,\"ladder\":false,\"lineStyle\":\"thin\"}},{\"type\":\"ruling\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"nib\":0.61,\"xNibs\":1.3,\"ascNibs\":0.31,\"descNibs\":1.5,\"interlineNibs\":4,\"showAsc\":true,\"showDesc\":false,\"slant\":true,\"slantAngle\":23.24,\"slantSpacing\":20.76,\"bounds\":false,\"ladder\":true,\"lineStyle\":\"bold\"}},{\"type\":\"plait\",\"anchor\":\"text\",\"rect\":{\"x\":264.81,\"y\":148.12,\"w\":30.65,\"h\":147.35},\"params\":{\"tw\":11.3,\"th\":19.049999999999997,\"cols\":8,\"rows\":5,\"cord\":0,\"shade\":\"235\",\"outline\":true,\"tiles\":true,\"sizeBy\":\"tile\",\"areaW\":90.4,\"areaH\":95.24999999999999,\"squareLock\":true,\"cordMode\":\"fixed\",\"cordRatio\":0}},{\"type\":\"ruling\",\"anchor\":\"text\",\"rect\":{\"x\":298.97,\"y\":161.01,\"w\":16.65,\"h\":16.08},\"params\":{\"nib\":3,\"xNibs\":4,\"ascNibs\":1.5,\"descNibs\":1.5,\"interlineNibs\":4,\"showAsc\":false,\"showDesc\":false,\"slant\":false,\"slantAngle\":0,\"slantSpacing\":10,\"bounds\":false,\"ladder\":true,\"lineStyle\":\"thin\"}}]}",
+   "notes": []
+  },
+  {
+   "folio": "{\"v\":1,\"margins\":{\"kind\":\"canon\"},\"blocks\":[{\"type\":\"ruling\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"nib\":5.48,\"xNibs\":7.25,\"ascNibs\":2.26,\"descNibs\":4.72,\"interlineNibs\":5.82,\"showAsc\":true,\"showDesc\":false,\"slant\":true,\"slantAngle\":10.74,\"slantSpacing\":6.2,\"bounds\":false,\"ladder\":true,\"lineStyle\":\"thin\"}},{\"type\":\"plait\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"tw\":19.049999999999997,\"th\":19.049999999999997,\"cols\":8,\"rows\":5,\"cord\":6.35,\"shade\":\"205\",\"outline\":true,\"tiles\":true,\"sizeBy\":\"tile\",\"areaW\":152.39999999999998,\"areaH\":95.24999999999999,\"squareLock\":true,\"cordMode\":\"ratio\",\"cordRatio\":0.47140452079103173}},{\"type\":\"ruling\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"nib\":0.61,\"xNibs\":4,\"ascNibs\":4,\"descNibs\":2.24,\"interlineNibs\":4,\"showAsc\":false,\"showDesc\":false,\"slant\":false,\"slantAngle\":3.59,\"slantSpacing\":10,\"bounds\":true,\"ladder\":true,\"lineStyle\":\"bold\"}}]}",
+   "notes": [
+    "Skipped 1 block of a kind this version doesn’t know."
+   ]
+  },
+  {
+   "folio": "{\"v\":1,\"margins\":{\"kind\":\"canon\"},\"blocks\":[]}",
+   "notes": [
+    "Skipped 2 blocks of a kind this version doesn’t know."
+   ]
+  },
+  {
+   "folio": "{\"v\":1,\"margins\":{\"kind\":\"canon\"},\"blocks\":[{\"type\":\"plait\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"tw\":19.049999999999997,\"th\":19.049999999999997,\"cols\":5,\"rows\":7,\"cord\":0.8082230508962237,\"shade\":\"165\",\"outline\":true,\"tiles\":false,\"sizeBy\":\"tile\",\"areaW\":95.24999999999999,\"areaH\":133.34999999999997,\"squareLock\":true,\"cordMode\":\"ratio\",\"cordRatio\":0.06}},{\"type\":\"ruling\",\"anchor\":\"page\",\"rect\":{\"x\":146.05,\"y\":249.49,\"w\":96.07,\"h\":94.64},\"params\":{\"nib\":5.94,\"xNibs\":2.74,\"ascNibs\":1.5,\"descNibs\":0.07,\"interlineNibs\":7.26,\"showAsc\":false,\"showDesc\":true,\"slant\":true,\"slantAngle\":0,\"slantSpacing\":10,\"bounds\":true,\"ladder\":true,\"lineStyle\":\"bold\"}}]}",
+   "notes": []
+  },
+  {
+   "folio": "{\"v\":1,\"margins\":{\"kind\":\"canon\"},\"blocks\":[]}",
+   "notes": [
+    "Skipped 1 block of a kind this version doesn’t know."
+   ]
+  },
+  {
+   "folio": "{\"v\":1,\"margins\":{\"kind\":\"canon\"},\"blocks\":[{\"type\":\"ruling\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"nib\":3,\"xNibs\":4,\"ascNibs\":1.5,\"descNibs\":1.5,\"interlineNibs\":7.01,\"showAsc\":false,\"showDesc\":false,\"slant\":false,\"slantAngle\":23.92,\"slantSpacing\":10,\"bounds\":false,\"ladder\":false,\"lineStyle\":\"thin\"}},{\"type\":\"ruling\",\"anchor\":\"page\",\"rect\":{\"x\":16.62,\"y\":256.24,\"w\":39.34,\"h\":124.78},\"params\":{\"nib\":3,\"xNibs\":4,\"ascNibs\":1.5,\"descNibs\":1.5,\"interlineNibs\":4,\"showAsc\":false,\"showDesc\":false,\"slant\":false,\"slantAngle\":0,\"slantSpacing\":10,\"bounds\":false,\"ladder\":true,\"lineStyle\":\"thin\"}}]}",
+   "notes": [
+    "Skipped 1 block of a kind this version doesn’t know."
+   ]
+  },
+  {
+   "folio": "{\"v\":1,\"margins\":{\"kind\":\"canon\"},\"blocks\":[{\"type\":\"ruling\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"nib\":6.13,\"xNibs\":4,\"ascNibs\":5.6,\"descNibs\":1.58,\"interlineNibs\":0,\"showAsc\":true,\"showDesc\":false,\"slant\":false,\"slantAngle\":24.11,\"slantSpacing\":10,\"bounds\":false,\"ladder\":false,\"lineStyle\":\"bold\"}},{\"type\":\"ruling\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"nib\":3,\"xNibs\":4,\"ascNibs\":3.11,\"descNibs\":0.1,\"interlineNibs\":5.96,\"showAsc\":false,\"showDesc\":false,\"slant\":false,\"slantAngle\":0,\"slantSpacing\":2.23,\"bounds\":false,\"ladder\":true,\"lineStyle\":\"thin\"}}]}",
+   "notes": [
+    "Skipped 1 block of a kind this version doesn’t know."
+   ]
+  },
+  {
+   "folio": "{\"v\":1,\"margins\":{\"kind\":\"equal\",\"m\":49.29},\"blocks\":[]}",
+   "notes": [
+    "Skipped 1 block of a kind this version doesn’t know."
+   ]
+  },
+  {
+   "folio": "{\"v\":1,\"margins\":{\"kind\":\"canon\"},\"blocks\":[{\"type\":\"plait\",\"anchor\":\"text\",\"rect\":{\"x\":35.51,\"y\":1.52,\"w\":199.07,\"h\":127.36},\"params\":{\"tw\":24.54,\"th\":23.9,\"cols\":8,\"rows\":6,\"cord\":8.14,\"shade\":\"none\",\"outline\":true,\"tiles\":true,\"sizeBy\":\"tile\",\"areaW\":196.32,\"areaH\":143.39999999999998,\"squareLock\":false,\"cordMode\":\"fixed\",\"cordRatio\":0.47542168255377476}},{\"type\":\"ruling\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"nib\":3,\"xNibs\":4,\"ascNibs\":1.5,\"descNibs\":1.5,\"interlineNibs\":4,\"showAsc\":false,\"showDesc\":false,\"slant\":false,\"slantAngle\":0,\"slantSpacing\":10,\"bounds\":false,\"ladder\":true,\"lineStyle\":\"thin\"}},{\"type\":\"ruling\",\"anchor\":\"text\",\"rect\":{\"x\":167.67,\"y\":-1,\"w\":197.53,\"h\":48.75},\"params\":{\"nib\":6.97,\"xNibs\":4,\"ascNibs\":1.5,\"descNibs\":1.5,\"interlineNibs\":5.37,\"showAsc\":false,\"showDesc\":true,\"slant\":true,\"slantAngle\":13.73,\"slantSpacing\":28.87,\"bounds\":true,\"ladder\":true,\"lineStyle\":\"thin\"}},{\"type\":\"plait\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"tw\":7.62,\"th\":19.049999999999997,\"cols\":10,\"rows\":2,\"cord\":6.35,\"shade\":\"205\",\"outline\":true,\"tiles\":true,\"sizeBy\":\"tile\",\"areaW\":76.2,\"areaH\":38.099999999999994,\"squareLock\":false,\"cordMode\":\"ratio\",\"cordRatio\":0.8975274678557507}},{\"type\":\"plait\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"tw\":31.43,\"th\":36.75,\"cols\":9,\"rows\":7,\"cord\":3.45,\"shade\":\"205\",\"outline\":false,\"tiles\":false,\"sizeBy\":\"tile\",\"areaW\":282.87,\"areaH\":257.25,\"squareLock\":true,\"cordMode\":\"fixed\",\"cordRatio\":0.14443666727644544}},{\"type\":\"ruling\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"nib\":5.75,\"xNibs\":5.56,\"ascNibs\":1.5,\"descNibs\":5.45,\"interlineNibs\":2.34,\"showAsc\":true,\"showDesc\":true,\"slant\":true,\"slantAngle\":21.59,\"slantSpacing\":15.93,\"bounds\":false,\"ladder\":true,\"lineStyle\":\"thin\"}},{\"type\":\"plait\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"tw\":19.049999999999997,\"th\":19.049999999999997,\"cols\":8,\"rows\":5,\"cord\":6.35,\"shade\":\"205\",\"outline\":true,\"tiles\":true,\"sizeBy\":\"tile\",\"areaW\":152.39999999999998,\"areaH\":95.24999999999999,\"squareLock\":true,\"cordMode\":\"ratio\",\"cordRatio\":0.47140452079103173}},{\"type\":\"ruling\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"nib\":3,\"xNibs\":2.56,\"ascNibs\":1.5,\"descNibs\":4.93,\"interlineNibs\":7.47,\"showAsc\":false,\"showDesc\":false,\"slant\":true,\"slantAngle\":24.35,\"slantSpacing\":27.3,\"bounds\":false,\"ladder\":false,\"lineStyle\":\"thin\"}},{\"type\":\"ruling\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"nib\":4.85,\"xNibs\":2.97,\"ascNibs\":0.46,\"descNibs\":0.96,\"interlineNibs\":5.17,\"showAsc\":false,\"showDesc\":true,\"slant\":true,\"slantAngle\":12.72,\"slantSpacing\":10,\"bounds\":true,\"ladder\":true,\"lineStyle\":\"thin\"}},{\"type\":\"plait\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"tw\":19.049999999999997,\"th\":19.049999999999997,\"cols\":8,\"rows\":5,\"cord\":1.72,\"shade\":\"205\",\"outline\":true,\"tiles\":true,\"sizeBy\":\"tile\",\"areaW\":152.39999999999998,\"areaH\":95.24999999999999,\"squareLock\":true,\"cordMode\":\"fixed\",\"cordRatio\":0.12768752374182277}},{\"type\":\"ruling\",\"anchor\":\"text\",\"rect\":{\"x\":123.73,\"y\":216.56,\"w\":186.5,\"h\":117.85},\"params\":{\"nib\":3,\"xNibs\":4,\"ascNibs\":1.5,\"descNibs\":1.5,\"interlineNibs\":4,\"showAsc\":false,\"showDesc\":false,\"slant\":false,\"slantAngle\":0,\"slantSpacing\":10,\"bounds\":false,\"ladder\":true,\"lineStyle\":\"thin\"}},{\"type\":\"plait\",\"anchor\":\"page\",\"rect\":{\"x\":235.75,\"y\":0,\"w\":84.26,\"h\":185.85},\"params\":{\"tw\":15.61,\"th\":32.94,\"cols\":8,\"rows\":5,\"cord\":6.35,\"shade\":\"205\",\"outline\":false,\"tiles\":true,\"sizeBy\":\"tile\",\"areaW\":124.88,\"areaH\":164.7,\"squareLock\":true,\"cordMode\":\"ratio\",\"cordRatio\":0.45015622554982343}},{\"type\":\"plait\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"tw\":19.049999999999997,\"th\":19.049999999999997,\"cols\":8,\"rows\":5,\"cord\":6.35,\"shade\":\"205\",\"outline\":true,\"tiles\":true,\"sizeBy\":\"tile\",\"areaW\":152.39999999999998,\"areaH\":95.24999999999999,\"squareLock\":true,\"cordMode\":\"ratio\",\"cordRatio\":0.47140452079103173}},{\"type\":\"ruling\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"nib\":7.58,\"xNibs\":7.44,\"ascNibs\":1.5,\"descNibs\":1.5,\"interlineNibs\":4,\"showAsc\":false,\"showDesc\":false,\"slant\":true,\"slantAngle\":28.63,\"slantSpacing\":10,\"bounds\":true,\"ladder\":true,\"lineStyle\":\"thin\"}},{\"type\":\"plait\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"tw\":11.27,\"th\":12.26375,\"cols\":6,\"rows\":8,\"cord\":7.302421414246048,\"shade\":\"165\",\"outline\":true,\"tiles\":true,\"sizeBy\":\"area\",\"areaW\":67.62,\"areaH\":98.11,\"squareLock\":false,\"cordMode\":\"ratio\",\"cordRatio\":0.88}},{\"type\":\"ruling\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"nib\":3.77,\"xNibs\":2.3,\"ascNibs\":1.5,\"descNibs\":2.18,\"interlineNibs\":4.89,\"showAsc\":true,\"showDesc\":true,\"slant\":false,\"slantAngle\":22.22,\"slantSpacing\":10,\"bounds\":false,\"ladder\":true,\"lineStyle\":\"thin\"}},{\"type\":\"ruling\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"nib\":3,\"xNibs\":1.83,\"ascNibs\":1.5,\"descNibs\":1e-320,\"interlineNibs\":1.63,\"showAsc\":true,\"showDesc\":true,\"slant\":false,\"slantAngle\":13.34,\"slantSpacing\":10,\"bounds\":false,\"ladder\":true,\"lineStyle\":\"bold\"}},{\"type\":\"ruling\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"nib\":0.63,\"xNibs\":3.31,\"ascNibs\":3.4,\"descNibs\":1.5,\"interlineNibs\":4.88,\"showAsc\":false,\"showDesc\":true,\"slant\":true,\"slantAngle\":13.71,\"slantSpacing\":8.4,\"bounds\":false,\"ladder\":true,\"lineStyle\":\"thin\"}},{\"type\":\"ruling\",\"anchor\":\"text\",\"rect\":{\"x\":119.67,\"y\":97.05,\"w\":40.3,\"h\":114.38},\"params\":{\"nib\":3,\"xNibs\":4.63,\"ascNibs\":4.07,\"descNibs\":1.5,\"interlineNibs\":4,\"showAsc\":false,\"showDesc\":true,\"slant\":false,\"slantAngle\":0,\"slantSpacing\":17.63,\"bounds\":false,\"ladder\":true,\"lineStyle\":\"thin\"}}]}",
+   "notes": [
+    "Skipped 14 blocks of a kind this version doesn’t know."
+   ]
+  },
+  {
+   "folio": "{\"v\":1,\"margins\":{\"kind\":\"canon\"},\"blocks\":[]}",
+   "notes": []
+  },
+  {
+   "folio": "{\"v\":1,\"margins\":{\"kind\":\"equal\",\"m\":5.54},\"blocks\":[{\"type\":\"ruling\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"nib\":2.25,\"xNibs\":4,\"ascNibs\":1.5,\"descNibs\":1.5,\"interlineNibs\":7.09,\"showAsc\":false,\"showDesc\":false,\"slant\":false,\"slantAngle\":14.46,\"slantSpacing\":30.49,\"bounds\":true,\"ladder\":true,\"lineStyle\":\"thin\"}}]}",
+   "notes": [
+    "Skipped 3 blocks of a kind this version doesn’t know."
+   ]
+  },
+  {
+   "folio": "{\"v\":1,\"margins\":{\"kind\":\"custom\",\"top\":46.48,\"bottom\":49.08,\"inner\":29.99,\"outer\":25.4},\"blocks\":[{\"type\":\"plait\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"tw\":41.83,\"th\":31.81,\"cols\":1,\"rows\":1,\"cord\":2.42,\"shade\":\"205\",\"outline\":false,\"tiles\":true,\"sizeBy\":\"area\",\"areaW\":41.83,\"areaH\":31.81,\"squareLock\":false,\"cordMode\":\"fixed\",\"cordRatio\":0.09557541337602445}}]}",
+   "notes": [
+    "Skipped 1 block of a kind this version doesn’t know."
+   ]
+  },
+  {
+   "folio": "{\"v\":1,\"margins\":{\"kind\":\"canon\"},\"blocks\":[{\"type\":\"ruling\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"nib\":2.94,\"xNibs\":7.71,\"ascNibs\":3.03,\"descNibs\":1.7,\"interlineNibs\":7.85,\"showAsc\":false,\"showDesc\":false,\"slant\":false,\"slantAngle\":9.99,\"slantSpacing\":16.09,\"bounds\":false,\"ladder\":true,\"lineStyle\":\"bold\"}}]}",
+   "notes": [
+    "Skipped 2 blocks of a kind this version doesn’t know."
+   ]
+  },
+  {
+   "folio": "{\"v\":1,\"margins\":{\"kind\":\"canon\"},\"blocks\":[{\"type\":\"plait\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"tw\":19.049999999999997,\"th\":8.04,\"cols\":8,\"rows\":2,\"cord\":6.35,\"shade\":\"none\",\"outline\":false,\"tiles\":true,\"sizeBy\":\"tile\",\"areaW\":152.39999999999998,\"areaH\":16.08,\"squareLock\":false,\"cordMode\":\"fixed\",\"cordRatio\":0.8572611754030359}},{\"type\":\"ruling\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"nib\":0.57,\"xNibs\":1.8,\"ascNibs\":4.42,\"descNibs\":1.5,\"interlineNibs\":4,\"showAsc\":false,\"showDesc\":false,\"slant\":true,\"slantAngle\":21.65,\"slantSpacing\":25.42,\"bounds\":false,\"ladder\":true,\"lineStyle\":\"bold\"}}]}",
+   "notes": [
+    "Skipped 1 block of a kind this version doesn’t know."
+   ]
+  },
+  {
+   "folio": "{\"v\":1,\"margins\":{\"kind\":\"custom\",\"top\":25.4,\"bottom\":25.4,\"inner\":39.46,\"outer\":8.88},\"blocks\":[]}",
+   "notes": []
+  },
+  {
+   "folio": "{\"v\":1,\"margins\":{\"kind\":\"canon\"},\"blocks\":[{\"type\":\"plait\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"tw\":19.049999999999997,\"th\":23.31,\"cols\":5,\"rows\":10,\"cord\":2.89,\"shade\":\"205\",\"outline\":false,\"tiles\":true,\"sizeBy\":\"tile\",\"areaW\":95.24999999999999,\"areaH\":233.1,\"squareLock\":false,\"cordMode\":\"fixed\",\"cordRatio\":0.19592355827878785}},{\"type\":\"plait\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"tw\":10.67,\"th\":19.049999999999997,\"cols\":1,\"rows\":5,\"cord\":1.5825678264625629,\"shade\":\"235\",\"outline\":false,\"tiles\":false,\"sizeBy\":\"tile\",\"areaW\":10.67,\"areaH\":95.24999999999999,\"squareLock\":true,\"cordMode\":\"ratio\",\"cordRatio\":0.17}},{\"type\":\"plait\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"tw\":5.69,\"th\":14.39,\"cols\":7,\"rows\":5,\"cord\":8.33,\"shade\":\"205\",\"outline\":false,\"tiles\":true,\"sizeBy\":\"tile\",\"areaW\":39.830000000000005,\"areaH\":71.95,\"squareLock\":false,\"cordMode\":\"fixed\",\"cordRatio\":0.24}}]}",
+   "notes": [
+    "Skipped 1 block of a kind this version doesn’t know."
+   ]
+  },
+  {
+   "folio": "{\"v\":1,\"margins\":{\"kind\":\"equal\",\"m\":19.49},\"blocks\":[]}",
+   "notes": []
+  },
+  {
+   "folio": "{\"v\":1,\"margins\":{\"kind\":\"canon\"},\"blocks\":[]}",
+   "notes": []
+  },
+  {
+   "folio": "{\"v\":1,\"margins\":{\"kind\":\"equal\",\"m\":14.97},\"blocks\":[]}",
+   "notes": [
+    "Skipped 1 block of a kind this version doesn’t know."
+   ]
+  },
+  {
+   "folio": "{\"v\":1,\"margins\":{\"kind\":\"canon\"},\"blocks\":[{\"type\":\"ruling\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"nib\":0.89,\"xNibs\":5.38,\"ascNibs\":1.5,\"descNibs\":4.45,\"interlineNibs\":4.79,\"showAsc\":false,\"showDesc\":true,\"slant\":true,\"slantAngle\":16.9,\"slantSpacing\":36.71,\"bounds\":false,\"ladder\":true,\"lineStyle\":\"bold\"}},{\"type\":\"plait\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"tw\":16.93,\"th\":36.59,\"cols\":3,\"rows\":4,\"cord\":2.15,\"shade\":\"205\",\"outline\":true,\"tiles\":false,\"sizeBy\":\"tile\",\"areaW\":50.79,\"areaH\":146.36,\"squareLock\":false,\"cordMode\":\"fixed\",\"cordRatio\":0.13992853927146548}},{\"type\":\"plait\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"tw\":3.45,\"th\":31.61,\"cols\":8,\"rows\":8,\"cord\":8.8,\"shade\":\"none\",\"outline\":false,\"tiles\":false,\"sizeBy\":\"tile\",\"areaW\":27.6,\"areaH\":252.88,\"squareLock\":true,\"cordMode\":\"fixed\",\"cordRatio\":0.98}}]}",
+   "notes": []
+  },
+  {
+   "folio": "{\"v\":1,\"margins\":{\"kind\":\"equal\",\"m\":36.54},\"blocks\":[]}",
+   "notes": []
+  },
+  {
+   "folio": "{\"v\":1,\"margins\":{\"kind\":\"canon\"},\"blocks\":[{\"type\":\"ruling\",\"anchor\":\"text\",\"rect\":{\"x\":83.58,\"y\":49.97,\"w\":58.51,\"h\":69.88},\"params\":{\"nib\":3,\"xNibs\":6.93,\"ascNibs\":1.5,\"descNibs\":1.5,\"interlineNibs\":3.92,\"showAsc\":true,\"showDesc\":false,\"slant\":false,\"slantAngle\":0,\"slantSpacing\":10,\"bounds\":false,\"ladder\":true,\"lineStyle\":\"thin\"}},{\"type\":\"plait\",\"anchor\":\"page\",\"rect\":{\"x\":268.17,\"y\":45.81,\"w\":188.06,\"h\":33.25},\"params\":{\"tw\":19.049999999999997,\"th\":19.049999999999997,\"cols\":8,\"rows\":5,\"cord\":6.35,\"shade\":\"205\",\"outline\":true,\"tiles\":true,\"sizeBy\":\"tile\",\"areaW\":152.39999999999998,\"areaH\":95.24999999999999,\"squareLock\":true,\"cordMode\":\"ratio\",\"cordRatio\":0.47140452079103173}}]}",
+   "notes": [
+    "Skipped 2 blocks of a kind this version doesn’t know."
+   ]
+  },
+  {
+   "folio": "{\"v\":1,\"margins\":{\"kind\":\"canon\"},\"blocks\":[]}",
+   "notes": []
+  },
+  {
+   "folio": "{\"v\":1,\"margins\":{\"kind\":\"custom\",\"top\":25.4,\"bottom\":74.41,\"inner\":25.4,\"outer\":25.4},\"blocks\":[{\"type\":\"ruling\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"nib\":3,\"xNibs\":3.83,\"ascNibs\":5.74,\"descNibs\":4.47,\"interlineNibs\":6.86,\"showAsc\":false,\"showDesc\":false,\"slant\":false,\"slantAngle\":3.08,\"slantSpacing\":10,\"bounds\":false,\"ladder\":false,\"lineStyle\":\"bold\"}},{\"type\":\"plait\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"tw\":22.1375,\"th\":25.17,\"cols\":8,\"rows\":2,\"cord\":9.308814487159342,\"shade\":\"205\",\"outline\":true,\"tiles\":false,\"sizeBy\":\"area\",\"areaW\":177.1,\"areaH\":50.34,\"squareLock\":false,\"cordMode\":\"ratio\",\"cordRatio\":0.56}},{\"type\":\"plait\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"tw\":5.93,\"th\":18.05,\"cols\":11,\"rows\":1,\"cord\":2.535189472358366,\"shade\":\"235\",\"outline\":true,\"tiles\":true,\"sizeBy\":\"tile\",\"areaW\":65.22999999999999,\"areaH\":18.05,\"squareLock\":false,\"cordMode\":\"ratio\",\"cordRatio\":0.45}},{\"type\":\"ruling\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"nib\":3,\"xNibs\":4,\"ascNibs\":5.79,\"descNibs\":1.5,\"interlineNibs\":1.04,\"showAsc\":true,\"showDesc\":false,\"slant\":true,\"slantAngle\":16.31,\"slantSpacing\":17.47,\"bounds\":false,\"ladder\":true,\"lineStyle\":\"thin\"}}]}",
+   "notes": []
+  },
+  {
+   "folio": "{\"v\":1,\"margins\":{\"kind\":\"canon\"},\"blocks\":[{\"type\":\"ruling\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"nib\":4.93,\"xNibs\":1.62,\"ascNibs\":1.5,\"descNibs\":4.14,\"interlineNibs\":4,\"showAsc\":false,\"showDesc\":false,\"slant\":true,\"slantAngle\":25.33,\"slantSpacing\":17.63,\"bounds\":false,\"ladder\":true,\"lineStyle\":\"bold\"}},{\"type\":\"plait\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"tw\":24.57,\"th\":19.16125,\"cols\":8,\"rows\":8,\"cord\":11.785557284599426,\"shade\":\"235\",\"outline\":true,\"tiles\":true,\"sizeBy\":\"area\",\"areaW\":196.56,\"areaH\":153.29,\"squareLock\":false,\"cordMode\":\"ratio\",\"cordRatio\":0.78}},{\"type\":\"plait\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"tw\":39.72,\"th\":32.35,\"cols\":7,\"rows\":10,\"cord\":20.819153974190534,\"shade\":\"205\",\"outline\":false,\"tiles\":false,\"sizeBy\":\"tile\",\"areaW\":278.03999999999996,\"areaH\":323.5,\"squareLock\":true,\"cordMode\":\"ratio\",\"cordRatio\":0.83}}]}",
+   "notes": [
+    "Skipped 1 block of a kind this version doesn’t know."
+   ]
+  },
+  {
+   "folio": "{\"v\":1,\"margins\":{\"kind\":\"canon\"},\"blocks\":[]}",
+   "notes": []
+  },
+  {
+   "folio": "{\"v\":1,\"margins\":{\"kind\":\"equal\",\"m\":25.4},\"blocks\":[]}",
+   "notes": []
+  },
+  {
+   "folio": "{\"v\":1,\"margins\":{\"kind\":\"equal\",\"m\":16.78},\"blocks\":[]}",
+   "notes": []
+  },
+  {
+   "folio": "{\"v\":1,\"margins\":{\"kind\":\"canon\"},\"blocks\":[]}",
+   "notes": [
+    "Skipped 2 blocks of a kind this version doesn’t know."
+   ]
+  },
+  {
+   "folio": "{\"v\":1,\"margins\":{\"kind\":\"canon\"},\"blocks\":[]}",
+   "notes": []
+  },
+  {
+   "folio": "{\"v\":1,\"margins\":{\"kind\":\"canon\"},\"blocks\":[{\"type\":\"ruling\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"nib\":3,\"xNibs\":4,\"ascNibs\":1.5,\"descNibs\":1.5,\"interlineNibs\":4,\"showAsc\":false,\"showDesc\":false,\"slant\":false,\"slantAngle\":0,\"slantSpacing\":10,\"bounds\":false,\"ladder\":true,\"lineStyle\":\"thin\"}},{\"type\":\"plait\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"tw\":19.049999999999997,\"th\":19.049999999999997,\"cols\":8,\"rows\":5,\"cord\":6.35,\"shade\":\"205\",\"outline\":true,\"tiles\":true,\"sizeBy\":\"tile\",\"areaW\":152.39999999999998,\"areaH\":95.24999999999999,\"squareLock\":true,\"cordMode\":\"ratio\",\"cordRatio\":0.47140452079103173}},{\"type\":\"ruling\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"nib\":6.8,\"xNibs\":3.09,\"ascNibs\":1.5,\"descNibs\":5.8,\"interlineNibs\":4.09,\"showAsc\":false,\"showDesc\":false,\"slant\":false,\"slantAngle\":27.36,\"slantSpacing\":2.06,\"bounds\":false,\"ladder\":true,\"lineStyle\":\"thin\"}}]}",
+   "notes": [
+    "Skipped 1 block of a kind this version doesn’t know."
+   ]
+  },
+  {
+   "folio": "{\"v\":1,\"margins\":{\"kind\":\"equal\",\"m\":25.4},\"blocks\":[{\"type\":\"plait\",\"anchor\":\"text\",\"rect\":{\"x\":150,\"y\":248.66,\"w\":43.57,\"h\":70.11},\"params\":{\"tw\":12.19,\"th\":12.19,\"cols\":3,\"rows\":4,\"cord\":8.016257446277534,\"shade\":\"235\",\"outline\":true,\"tiles\":true,\"sizeBy\":\"area\",\"areaW\":36.57,\"areaH\":50.56,\"squareLock\":true,\"cordMode\":\"ratio\",\"cordRatio\":0.93}}]}",
+   "notes": [
+    "Skipped 2 blocks of a kind this version doesn’t know."
+   ]
+  },
+  {
+   "folio": "{\"v\":1,\"margins\":{\"kind\":\"equal\",\"m\":50.81},\"blocks\":[{\"type\":\"ruling\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"nib\":2.1,\"xNibs\":4,\"ascNibs\":2.48,\"descNibs\":5.75,\"interlineNibs\":7.45,\"showAsc\":false,\"showDesc\":true,\"slant\":true,\"slantAngle\":7.28,\"slantSpacing\":31.46,\"bounds\":false,\"ladder\":true,\"lineStyle\":\"thin\"}}]}",
+   "notes": []
+  },
+  {
+   "folio": "{\"v\":1,\"margins\":{\"kind\":\"canon\"},\"blocks\":[{\"type\":\"ruling\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"nib\":3,\"xNibs\":5.86,\"ascNibs\":1.5,\"descNibs\":0.26,\"interlineNibs\":0.74,\"showAsc\":false,\"showDesc\":true,\"slant\":false,\"slantAngle\":2.88,\"slantSpacing\":35.95,\"bounds\":false,\"ladder\":false,\"lineStyle\":\"bold\"}}]}",
+   "notes": []
+  },
+  {
+   "folio": "{\"v\":1,\"margins\":{\"kind\":\"canon\"},\"blocks\":[{\"type\":\"ruling\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"nib\":1.04,\"xNibs\":4,\"ascNibs\":1.5,\"descNibs\":2.14,\"interlineNibs\":0.63,\"showAsc\":false,\"showDesc\":true,\"slant\":false,\"slantAngle\":12.53,\"slantSpacing\":3.55,\"bounds\":false,\"ladder\":false,\"lineStyle\":\"thin\"}},{\"type\":\"plait\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"tw\":15.563333333333333,\"th\":57.89666666666667,\"cols\":6,\"rows\":3,\"cord\":8.85,\"shade\":\"165\",\"outline\":false,\"tiles\":true,\"sizeBy\":\"area\",\"areaW\":93.38,\"areaH\":173.69,\"squareLock\":false,\"cordMode\":\"fixed\",\"cordRatio\":0.5888310588336847}}]}",
+   "notes": [
+    "Skipped 2 blocks of a kind this version doesn’t know."
+   ]
+  },
+  {
+   "folio": "{\"v\":1,\"margins\":{\"kind\":\"canon\"},\"blocks\":[]}",
+   "notes": []
+  },
+  {
+   "folio": "{\"v\":1,\"margins\":{\"kind\":\"canon\"},\"blocks\":[]}",
+   "notes": []
+  },
+  {
+   "folio": "{\"v\":1,\"margins\":{\"kind\":\"canon\"},\"blocks\":[{\"type\":\"ruling\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"nib\":3,\"xNibs\":4,\"ascNibs\":1.5,\"descNibs\":1.5,\"interlineNibs\":4,\"showAsc\":false,\"showDesc\":false,\"slant\":false,\"slantAngle\":0,\"slantSpacing\":10,\"bounds\":false,\"ladder\":true,\"lineStyle\":\"thin\"}},{\"type\":\"plait\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"tw\":24.735,\"th\":24.735,\"cols\":8,\"rows\":6,\"cord\":1.92,\"shade\":\"205\",\"outline\":true,\"tiles\":true,\"sizeBy\":\"area\",\"areaW\":197.88,\"areaH\":154.41,\"squareLock\":true,\"cordMode\":\"fixed\",\"cordRatio\":0.10977521891070718}}]}",
+   "notes": [
+    "Skipped 1 block of a kind this version doesn’t know."
+   ]
+  },
+  {
+   "folio": "{\"v\":1,\"margins\":{\"kind\":\"canon\"},\"blocks\":[{\"type\":\"ruling\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"nib\":3.74,\"xNibs\":4,\"ascNibs\":4,\"descNibs\":2.28,\"interlineNibs\":4,\"showAsc\":false,\"showDesc\":false,\"slant\":true,\"slantAngle\":1e-320,\"slantSpacing\":11.78,\"bounds\":true,\"ladder\":true,\"lineStyle\":\"bold\"}},{\"type\":\"ruling\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"nib\":4.36,\"xNibs\":7.16,\"ascNibs\":4.62,\"descNibs\":1.5,\"interlineNibs\":7.52,\"showAsc\":false,\"showDesc\":false,\"slant\":false,\"slantAngle\":21.35,\"slantSpacing\":29.19,\"bounds\":false,\"ladder\":false,\"lineStyle\":\"thin\"}}]}",
+   "notes": [
+    "Skipped 1 block of a kind this version doesn’t know."
+   ]
+  },
+  {
+   "folio": "{\"v\":1,\"margins\":{\"kind\":\"canon\"},\"blocks\":[]}",
+   "notes": []
+  },
+  {
+   "folio": "{\"v\":1,\"margins\":{\"kind\":\"canon\"},\"blocks\":[{\"type\":\"ruling\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"nib\":3,\"xNibs\":4,\"ascNibs\":1.5,\"descNibs\":1.5,\"interlineNibs\":4,\"showAsc\":false,\"showDesc\":false,\"slant\":false,\"slantAngle\":0,\"slantSpacing\":10,\"bounds\":false,\"ladder\":true,\"lineStyle\":\"thin\"}},{\"type\":\"ruling\",\"anchor\":\"text\",\"rect\":{\"x\":77.37,\"y\":-48.35,\"w\":89.21,\"h\":182.44},\"params\":{\"nib\":7.63,\"xNibs\":4,\"ascNibs\":1.5,\"descNibs\":5.49,\"interlineNibs\":4,\"showAsc\":true,\"showDesc\":false,\"slant\":true,\"slantAngle\":28.09,\"slantSpacing\":28.57,\"bounds\":true,\"ladder\":true,\"lineStyle\":\"thin\"}}]}",
+   "notes": [
+    "Skipped 1 block of a kind this version doesn’t know."
+   ]
+  },
+  {
+   "folio": "{\"v\":1,\"margins\":{\"kind\":\"canon\"},\"blocks\":[{\"type\":\"plait\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"tw\":7.35,\"th\":1e+308,\"cols\":6,\"rows\":1,\"cord\":4.42,\"shade\":\"205\",\"outline\":true,\"tiles\":false,\"sizeBy\":\"tile\",\"areaW\":44.099999999999994,\"areaH\":1e+308,\"squareLock\":true,\"cordMode\":\"fixed\",\"cordRatio\":0.6013605442176871}},{\"type\":\"plait\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"tw\":57.955,\"th\":57.955,\"cols\":2,\"rows\":2,\"cord\":3.72,\"shade\":\"none\",\"outline\":false,\"tiles\":true,\"sizeBy\":\"area\",\"areaW\":115.91,\"areaH\":126.45,\"squareLock\":true,\"cordMode\":\"fixed\",\"cordRatio\":0.09077516093569}}]}",
+   "notes": [
+    "Skipped 2 blocks of a kind this version doesn’t know."
+   ]
+  },
+  {
+   "folio": "{\"v\":1,\"margins\":{\"kind\":\"canon\"},\"blocks\":[{\"type\":\"ruling\",\"anchor\":\"text\",\"rect\":{\"x\":-11.91,\"y\":33.66,\"w\":139.4,\"h\":13.05},\"params\":{\"nib\":3,\"xNibs\":4,\"ascNibs\":1.5,\"descNibs\":1.5,\"interlineNibs\":4,\"showAsc\":false,\"showDesc\":false,\"slant\":false,\"slantAngle\":0,\"slantSpacing\":10,\"bounds\":false,\"ladder\":true,\"lineStyle\":\"thin\"}},{\"type\":\"plait\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"tw\":24.94,\"th\":35.08,\"cols\":6,\"rows\":5,\"cord\":8.740423729680233,\"shade\":\"205\",\"outline\":true,\"tiles\":false,\"sizeBy\":\"tile\",\"areaW\":149.64000000000001,\"areaH\":175.39999999999998,\"squareLock\":false,\"cordMode\":\"ratio\",\"cordRatio\":0.43}}]}",
+   "notes": [
+    "Skipped 1 block of a kind this version doesn’t know."
+   ]
+  },
+  {
+   "folio": "{\"v\":1,\"margins\":{\"kind\":\"canon\"},\"blocks\":[{\"type\":\"plait\",\"anchor\":\"page\",\"rect\":{\"x\":270.73,\"y\":181.04,\"w\":49.67,\"h\":68.6},\"params\":{\"tw\":19.33,\"th\":16.34,\"cols\":8,\"rows\":6,\"cord\":6.35,\"shade\":\"235\",\"outline\":true,\"tiles\":false,\"sizeBy\":\"tile\",\"areaW\":154.64,\"areaH\":98.03999999999999,\"squareLock\":true,\"cordMode\":\"fixed\",\"cordRatio\":0.508860066190951}}]}",
+   "notes": [
+    "Skipped 2 blocks of a kind this version doesn’t know."
+   ]
+  },
+  {
+   "folio": "{\"v\":1,\"margins\":{\"kind\":\"canon\"},\"blocks\":[{\"type\":\"plait\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"tw\":12.176,\"th\":12.176,\"cols\":10,\"rows\":3,\"cord\":6.35,\"shade\":\"205\",\"outline\":true,\"tiles\":true,\"sizeBy\":\"area\",\"areaW\":121.76,\"areaH\":41.95,\"squareLock\":true,\"cordMode\":\"fixed\",\"cordRatio\":0.7375374606659948}},{\"type\":\"plait\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"tw\":2.5814285714285714,\"th\":26.232,\"cols\":7,\"rows\":5,\"cord\":0,\"shade\":\"205\",\"outline\":true,\"tiles\":false,\"sizeBy\":\"area\",\"areaW\":18.07,\"areaH\":131.16,\"squareLock\":false,\"cordMode\":\"fixed\",\"cordRatio\":0}},{\"type\":\"plait\",\"anchor\":\"text\",\"rect\":{\"x\":240.07,\"y\":158.51,\"w\":154.28,\"h\":38.86},\"params\":{\"tw\":20.796666666666667,\"th\":23.77,\"cols\":9,\"rows\":5,\"cord\":3.5999062892678,\"shade\":\"235\",\"outline\":true,\"tiles\":false,\"sizeBy\":\"area\",\"areaW\":187.17,\"areaH\":118.85,\"squareLock\":false,\"cordMode\":\"ratio\",\"cordRatio\":0.23}},{\"type\":\"ruling\",\"anchor\":\"text\",\"rect\":{\"x\":202.96,\"y\":43.19,\"w\":10.33,\"h\":142.31},\"params\":{\"nib\":3,\"xNibs\":4,\"ascNibs\":1.5,\"descNibs\":1.5,\"interlineNibs\":4,\"showAsc\":false,\"showDesc\":false,\"slant\":false,\"slantAngle\":0,\"slantSpacing\":10,\"bounds\":false,\"ladder\":true,\"lineStyle\":\"thin\"}}]}",
+   "notes": []
+  },
+  {
+   "folio": "{\"v\":1,\"margins\":{\"kind\":\"canon\"},\"blocks\":[]}",
+   "notes": []
+  },
+  {
+   "folio": "{\"v\":1,\"margins\":{\"kind\":\"canon\"},\"blocks\":[{\"type\":\"plait\",\"anchor\":\"text\",\"rect\":{\"x\":297.82,\"y\":238.81,\"w\":99.22,\"h\":130.42},\"params\":{\"tw\":38.04,\"th\":5.4,\"cols\":8,\"rows\":5,\"cord\":0.053463998044983294,\"shade\":\"235\",\"outline\":false,\"tiles\":false,\"sizeBy\":\"tile\",\"areaW\":304.32,\"areaH\":27,\"squareLock\":true,\"cordMode\":\"ratio\",\"cordRatio\":0.01}}]}",
+   "notes": []
+  },
+  {
+   "folio": "{\"v\":1,\"margins\":{\"kind\":\"canon\"},\"blocks\":[]}",
+   "notes": []
+  },
+  {
+   "folio": "{\"v\":1,\"margins\":{\"kind\":\"custom\",\"top\":54.2,\"bottom\":61.31,\"inner\":27.98,\"outer\":35.28},\"blocks\":[{\"type\":\"ruling\",\"anchor\":\"text\",\"rect\":{\"x\":95.22,\"y\":250.19,\"w\":17.52,\"h\":126.94},\"params\":{\"nib\":1.02,\"xNibs\":7.23,\"ascNibs\":1.15,\"descNibs\":0.72,\"interlineNibs\":1.52,\"showAsc\":true,\"showDesc\":false,\"slant\":false,\"slantAngle\":0,\"slantSpacing\":10,\"bounds\":true,\"ladder\":true,\"lineStyle\":\"thin\"}},{\"type\":\"ruling\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"nib\":2.31,\"xNibs\":2.79,\"ascNibs\":5,\"descNibs\":5.98,\"interlineNibs\":3.94,\"showAsc\":false,\"showDesc\":true,\"slant\":true,\"slantAngle\":11.09,\"slantSpacing\":10,\"bounds\":true,\"ladder\":true,\"lineStyle\":\"thin\"}},{\"type\":\"ruling\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"nib\":6.7,\"xNibs\":7.78,\"ascNibs\":5.22,\"descNibs\":2.61,\"interlineNibs\":2.75,\"showAsc\":false,\"showDesc\":true,\"slant\":true,\"slantAngle\":13.8,\"slantSpacing\":22.99,\"bounds\":false,\"ladder\":true,\"lineStyle\":\"bold\"}},{\"type\":\"ruling\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"nib\":4.45,\"xNibs\":3.89,\"ascNibs\":0.48,\"descNibs\":1.5,\"interlineNibs\":4,\"showAsc\":false,\"showDesc\":true,\"slant\":true,\"slantAngle\":17.81,\"slantSpacing\":33.58,\"bounds\":false,\"ladder\":false,\"lineStyle\":\"bold\"}}]}",
+   "notes": []
+  },
+  {
+   "folio": "{\"v\":1,\"margins\":{\"kind\":\"equal\",\"m\":30.44},\"blocks\":[]}",
+   "notes": [
+    "Skipped 1 block of a kind this version doesn’t know."
+   ]
+  },
+  {
+   "folio": "{\"v\":1,\"margins\":{\"kind\":\"canon\"},\"blocks\":[]}",
+   "notes": []
+  },
+  {
+   "folio": "{\"v\":1,\"margins\":{\"kind\":\"equal\",\"m\":57.33},\"blocks\":[{\"type\":\"ruling\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"nib\":3,\"xNibs\":2.28,\"ascNibs\":2.96,\"descNibs\":1.5,\"interlineNibs\":4,\"showAsc\":false,\"showDesc\":false,\"slant\":false,\"slantAngle\":5.73,\"slantSpacing\":36.6,\"bounds\":true,\"ladder\":false,\"lineStyle\":\"bold\"}}]}",
+   "notes": []
+  },
+  {
+   "folio": "{\"v\":1,\"margins\":{\"kind\":\"canon\"},\"blocks\":[]}",
+   "notes": []
+  },
+  {
+   "folio": "{\"v\":1,\"margins\":{\"kind\":\"canon\"},\"blocks\":[]}",
+   "notes": []
+  },
+  {
+   "folio": "{\"v\":1,\"margins\":{\"kind\":\"equal\",\"m\":24.76},\"blocks\":[{\"type\":\"plait\",\"anchor\":\"page\",\"rect\":{\"x\":276.51,\"y\":108.58,\"w\":38.85,\"h\":16.18},\"params\":{\"tw\":14.27,\"th\":19.049999999999997,\"cols\":5,\"rows\":8,\"cord\":4.796834310141613,\"shade\":\"205\",\"outline\":false,\"tiles\":false,\"sizeBy\":\"tile\",\"areaW\":71.35,\"areaH\":152.39999999999998,\"squareLock\":false,\"cordMode\":\"ratio\",\"cordRatio\":0.42}},{\"type\":\"plait\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"tw\":30.81,\"th\":17.19,\"cols\":4,\"rows\":9,\"cord\":4.053123974660617,\"shade\":\"205\",\"outline\":true,\"tiles\":true,\"sizeBy\":\"tile\",\"areaW\":123.24,\"areaH\":154.71,\"squareLock\":false,\"cordMode\":\"ratio\",\"cordRatio\":0.27}},{\"type\":\"ruling\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"nib\":1.4,\"xNibs\":7.8,\"ascNibs\":1.17,\"descNibs\":4,\"interlineNibs\":7.35,\"showAsc\":false,\"showDesc\":false,\"slant\":false,\"slantAngle\":5.82,\"slantSpacing\":10,\"bounds\":false,\"ladder\":false,\"lineStyle\":\"thin\"}}]}",
+   "notes": []
+  },
+  {
+   "folio": "{\"v\":1,\"margins\":{\"kind\":\"equal\",\"m\":31.43},\"blocks\":[{\"type\":\"ruling\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"nib\":5.46,\"xNibs\":7.63,\"ascNibs\":0.71,\"descNibs\":2.44,\"interlineNibs\":5.39,\"showAsc\":false,\"showDesc\":false,\"slant\":false,\"slantAngle\":17.86,\"slantSpacing\":10,\"bounds\":false,\"ladder\":false,\"lineStyle\":\"thin\"}},{\"type\":\"plait\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"tw\":39.91,\"th\":19.049999999999997,\"cols\":1,\"rows\":5,\"cord\":7.01,\"shade\":\"none\",\"outline\":true,\"tiles\":true,\"sizeBy\":\"tile\",\"areaW\":39.91,\"areaH\":95.24999999999999,\"squareLock\":true,\"cordMode\":\"ratio\",\"cordRatio\":0.40774965757708337}}]}",
+   "notes": [
+    "Skipped 1 block of a kind this version doesn’t know."
+   ]
+  },
+  {
+   "folio": "{\"v\":1,\"margins\":{\"kind\":\"canon\"},\"blocks\":[]}",
+   "notes": [
+    "Skipped 1 block of a kind this version doesn’t know."
+   ]
+  },
+  {
+   "folio": "{\"v\":1,\"margins\":{\"kind\":\"canon\"},\"blocks\":[{\"type\":\"ruling\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"nib\":5.77,\"xNibs\":6.93,\"ascNibs\":0.47,\"descNibs\":5.65,\"interlineNibs\":0,\"showAsc\":false,\"showDesc\":true,\"slant\":true,\"slantAngle\":19.37,\"slantSpacing\":20.71,\"bounds\":false,\"ladder\":true,\"lineStyle\":\"bold\"}},{\"type\":\"ruling\",\"anchor\":\"page\",\"rect\":{\"x\":163.57,\"y\":0,\"w\":57.67,\"h\":33.64},\"params\":{\"nib\":6.85,\"xNibs\":1.32,\"ascNibs\":1.5,\"descNibs\":0.55,\"interlineNibs\":4,\"showAsc\":true,\"showDesc\":false,\"slant\":true,\"slantAngle\":22.95,\"slantSpacing\":19.18,\"bounds\":false,\"ladder\":true,\"lineStyle\":\"bold\"}},{\"type\":\"plait\",\"anchor\":\"text\",\"rect\":{\"x\":69.71,\"y\":253.37,\"w\":152.77,\"h\":1.24},\"params\":{\"tw\":19.049999999999997,\"th\":19.049999999999997,\"cols\":11,\"rows\":1,\"cord\":2.63,\"shade\":\"235\",\"outline\":false,\"tiles\":false,\"sizeBy\":\"tile\",\"areaW\":209.54999999999995,\"areaH\":19.049999999999997,\"squareLock\":true,\"cordMode\":\"ratio\",\"cordRatio\":0.19524313223313597}},{\"type\":\"plait\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"tw\":15.88,\"th\":1e-320,\"cols\":8,\"rows\":2,\"cord\":1.77,\"shade\":\"205\",\"outline\":true,\"tiles\":false,\"sizeBy\":\"tile\",\"areaW\":127.04,\"areaH\":2e-320,\"squareLock\":false,\"cordMode\":\"fixed\",\"cordRatio\":0.92}},{\"type\":\"plait\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"tw\":5.964444444444444,\"th\":5.964444444444444,\"cols\":9,\"rows\":5,\"cord\":0.5060998935212515,\"shade\":\"165\",\"outline\":false,\"tiles\":true,\"sizeBy\":\"area\",\"areaW\":53.68,\"areaH\":34.04,\"squareLock\":true,\"cordMode\":\"ratio\",\"cordRatio\":0.12}},{\"type\":\"ruling\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"nib\":6.47,\"xNibs\":5.59,\"ascNibs\":0.97,\"descNibs\":1.5,\"interlineNibs\":4,\"showAsc\":false,\"showDesc\":true,\"slant\":false,\"slantAngle\":22.62,\"slantSpacing\":22.01,\"bounds\":true,\"ladder\":true,\"lineStyle\":\"thin\"}},{\"type\":\"ruling\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"nib\":2.46,\"xNibs\":3.89,\"ascNibs\":0.75,\"descNibs\":2.13,\"interlineNibs\":4,\"showAsc\":false,\"showDesc\":false,\"slant\":true,\"slantAngle\":29.73,\"slantSpacing\":35.72,\"bounds\":true,\"ladder\":true,\"lineStyle\":\"thin\"}},{\"type\":\"plait\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"tw\":22.81,\"th\":8.65,\"cols\":2,\"rows\":4,\"cord\":2.91166986392125,\"shade\":\"235\",\"outline\":false,\"tiles\":false,\"sizeBy\":\"tile\",\"areaW\":45.62,\"areaH\":34.6,\"squareLock\":true,\"cordMode\":\"ratio\",\"cordRatio\":0.36}},{\"type\":\"plait\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"tw\":0.9718181818181818,\"th\":0.9718181818181818,\"cols\":11,\"rows\":10,\"cord\":0.0621289608614169,\"shade\":\"none\",\"outline\":false,\"tiles\":true,\"sizeBy\":\"area\",\"areaW\":10.69,\"areaH\":10.64,\"squareLock\":true,\"cordMode\":\"ratio\",\"cordRatio\":0.09041158182694041}},{\"type\":\"ruling\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"nib\":3,\"xNibs\":2.27,\"ascNibs\":4.39,\"descNibs\":2.21,\"interlineNibs\":4,\"showAsc\":false,\"showDesc\":true,\"slant\":false,\"slantAngle\":5.43,\"slantSpacing\":12.33,\"bounds\":false,\"ladder\":true,\"lineStyle\":\"thin\"}},{\"type\":\"plait\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"tw\":21.65,\"th\":20.32,\"cols\":4,\"rows\":4,\"cord\":3.23,\"shade\":\"none\",\"outline\":true,\"tiles\":true,\"sizeBy\":\"tile\",\"areaW\":86.6,\"areaH\":81.28,\"squareLock\":true,\"cordMode\":\"ratio\",\"cordRatio\":0.21800318659895082}},{\"type\":\"ruling\",\"anchor\":\"text\",\"rect\":{\"x\":117.81,\"y\":100.01,\"w\":145.85,\"h\":8.87},\"params\":{\"nib\":4.94,\"xNibs\":5.86,\"ascNibs\":3.9,\"descNibs\":4.84,\"interlineNibs\":4,\"showAsc\":true,\"showDesc\":true,\"slant\":false,\"slantAngle\":2.63,\"slantSpacing\":10,\"bounds\":true,\"ladder\":false,\"lineStyle\":\"thin\"}},{\"type\":\"ruling\",\"anchor\":\"page\",\"rect\":{\"x\":-33.08,\"y\":71.92,\"w\":79.71,\"h\":199.71},\"params\":{\"nib\":5.86,\"xNibs\":1.09,\"ascNibs\":1.5,\"descNibs\":1.47,\"interlineNibs\":4,\"showAsc\":false,\"showDesc\":false,\"slant\":true,\"slantAngle\":23.14,\"slantSpacing\":38.53,\"bounds\":false,\"ladder\":true,\"lineStyle\":\"thin\"}},{\"type\":\"ruling\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"nib\":7.29,\"xNibs\":2.51,\"ascNibs\":1.5,\"descNibs\":1.27,\"interlineNibs\":4.55,\"showAsc\":false,\"showDesc\":false,\"slant\":true,\"slantAngle\":3.89,\"slantSpacing\":30.92,\"bounds\":true,\"ladder\":true,\"lineStyle\":\"thin\"}},{\"type\":\"plait\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"tw\":17.91,\"th\":17.91,\"cols\":8,\"rows\":200,\"cord\":5.065712980420426,\"shade\":\"none\",\"outline\":true,\"tiles\":true,\"sizeBy\":\"area\",\"areaW\":143.28,\"areaH\":1e+308,\"squareLock\":true,\"cordMode\":\"ratio\",\"cordRatio\":0.4}},{\"type\":\"plait\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"tw\":1e-320,\"th\":1e+308,\"cols\":2,\"rows\":5,\"cord\":3.86,\"shade\":\"205\",\"outline\":true,\"tiles\":false,\"sizeBy\":\"tile\",\"areaW\":2e-320,\"areaH\":12.08,\"squareLock\":true,\"cordMode\":\"fixed\",\"cordRatio\":0.53}},{\"type\":\"ruling\",\"anchor\":\"text\",\"rect\":{\"x\":22.94,\"y\":275.42,\"w\":12.89,\"h\":129.63},\"params\":{\"nib\":3.19,\"xNibs\":2.9,\"ascNibs\":1.5,\"descNibs\":3.48,\"interlineNibs\":6.31,\"showAsc\":false,\"showDesc\":true,\"slant\":true,\"slantAngle\":9.72,\"slantSpacing\":36.1,\"bounds\":false,\"ladder\":false,\"lineStyle\":\"bold\"}},{\"type\":\"ruling\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"nib\":3,\"xNibs\":4,\"ascNibs\":3.55,\"descNibs\":1.77,\"interlineNibs\":6.16,\"showAsc\":true,\"showDesc\":false,\"slant\":false,\"slantAngle\":19.56,\"slantSpacing\":39.88,\"bounds\":false,\"ladder\":true,\"lineStyle\":\"bold\"}},{\"type\":\"ruling\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"nib\":3,\"xNibs\":4,\"ascNibs\":1.5,\"descNibs\":1.5,\"interlineNibs\":4,\"showAsc\":false,\"showDesc\":false,\"slant\":false,\"slantAngle\":0,\"slantSpacing\":10,\"bounds\":false,\"ladder\":true,\"lineStyle\":\"thin\"}},{\"type\":\"ruling\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"nib\":4.2,\"xNibs\":1.24,\"ascNibs\":0.75,\"descNibs\":2.67,\"interlineNibs\":0.41,\"showAsc\":false,\"showDesc\":false,\"slant\":true,\"slantAngle\":1.82,\"slantSpacing\":9.67,\"bounds\":true,\"ladder\":true,\"lineStyle\":\"thin\"}},{\"type\":\"ruling\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"nib\":3,\"xNibs\":2.28,\"ascNibs\":4.06,\"descNibs\":1.62,\"interlineNibs\":2.96,\"showAsc\":true,\"showDesc\":false,\"slant\":false,\"slantAngle\":4.26,\"slantSpacing\":28.43,\"bounds\":false,\"ladder\":true,\"lineStyle\":\"bold\"}},{\"type\":\"ruling\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"nib\":3,\"xNibs\":3.6,\"ascNibs\":3.38,\"descNibs\":4.99,\"interlineNibs\":1.71,\"showAsc\":true,\"showDesc\":true,\"slant\":false,\"slantAngle\":2.73,\"slantSpacing\":23.22,\"bounds\":true,\"ladder\":true,\"lineStyle\":\"bold\"}},{\"type\":\"plait\",\"anchor\":\"page\",\"rect\":{\"x\":-38.57,\"y\":202.13,\"w\":75.16,\"h\":161.12},\"params\":{\"tw\":19.049999999999997,\"th\":19.049999999999997,\"cols\":7,\"rows\":3,\"cord\":12.527457288891469,\"shade\":\"none\",\"outline\":true,\"tiles\":false,\"sizeBy\":\"tile\",\"areaW\":133.34999999999997,\"areaH\":57.14999999999999,\"squareLock\":false,\"cordMode\":\"ratio\",\"cordRatio\":0.93}},{\"type\":\"ruling\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"nib\":5.59,\"xNibs\":6.19,\"ascNibs\":0.24,\"descNibs\":2.94,\"interlineNibs\":7.2,\"showAsc\":true,\"showDesc\":false,\"slant\":true,\"slantAngle\":12.05,\"slantSpacing\":10,\"bounds\":false,\"ladder\":true,\"lineStyle\":\"bold\"}}]}",
+   "notes": [
+    "Skipped 7 blocks of a kind this version doesn’t know."
+   ]
+  },
+  {
+   "folio": "{\"v\":1,\"margins\":{\"kind\":\"equal\",\"m\":5.02},\"blocks\":[{\"type\":\"ruling\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"nib\":6.56,\"xNibs\":2.95,\"ascNibs\":1.5,\"descNibs\":1.54,\"interlineNibs\":3.52,\"showAsc\":true,\"showDesc\":true,\"slant\":false,\"slantAngle\":9.88,\"slantSpacing\":6.27,\"bounds\":false,\"ladder\":false,\"lineStyle\":\"thin\"}}]}",
+   "notes": []
+  },
+  {
+   "folio": "{\"v\":1,\"margins\":{\"kind\":\"canon\"},\"blocks\":[{\"type\":\"plait\",\"anchor\":\"page\",\"rect\":{\"x\":100.8,\"y\":266.06,\"w\":1e-320,\"h\":77.36},\"params\":{\"tw\":7.83,\"th\":19.049999999999997,\"cols\":8,\"rows\":6,\"cord\":1.34,\"shade\":\"235\",\"outline\":true,\"tiles\":false,\"sizeBy\":\"tile\",\"areaW\":62.64,\"areaH\":114.29999999999998,\"squareLock\":true,\"cordMode\":\"ratio\",\"cordRatio\":0.18502875386760154}},{\"type\":\"ruling\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"nib\":2.89,\"xNibs\":5.78,\"ascNibs\":2.78,\"descNibs\":4.69,\"interlineNibs\":0.63,\"showAsc\":true,\"showDesc\":true,\"slant\":false,\"slantAngle\":0,\"slantSpacing\":10,\"bounds\":true,\"ladder\":true,\"lineStyle\":\"thin\"}}]}",
+   "notes": [
+    "Skipped 2 blocks of a kind this version doesn’t know."
+   ]
+  },
+  {
+   "folio": "{\"v\":1,\"margins\":{\"kind\":\"equal\",\"m\":43.42},\"blocks\":[{\"type\":\"plait\",\"anchor\":\"text\",\"rect\":{\"x\":8.88,\"y\":88.66,\"w\":65.56,\"h\":147.34},\"params\":{\"tw\":19.049999999999997,\"th\":19.049999999999997,\"cols\":8,\"rows\":5,\"cord\":6.35,\"shade\":\"205\",\"outline\":true,\"tiles\":true,\"sizeBy\":\"tile\",\"areaW\":152.39999999999998,\"areaH\":95.24999999999999,\"squareLock\":true,\"cordMode\":\"ratio\",\"cordRatio\":0.47140452079103173}},{\"type\":\"ruling\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"nib\":7.38,\"xNibs\":2.28,\"ascNibs\":2.76,\"descNibs\":3.61,\"interlineNibs\":0.61,\"showAsc\":true,\"showDesc\":true,\"slant\":false,\"slantAngle\":24.51,\"slantSpacing\":22.52,\"bounds\":true,\"ladder\":false,\"lineStyle\":\"bold\"}},{\"type\":\"plait\",\"anchor\":\"page\",\"rect\":{\"x\":5.83,\"y\":156.41,\"w\":124.33,\"h\":90.04},\"params\":{\"tw\":5.99,\"th\":34.13333333333333,\"cols\":1,\"rows\":3,\"cord\":9.59,\"shade\":\"165\",\"outline\":true,\"tiles\":true,\"sizeBy\":\"area\",\"areaW\":5.99,\"areaH\":102.4,\"squareLock\":false,\"cordMode\":\"fixed\",\"cordRatio\":0.26}}]}",
+   "notes": [
+    "Skipped 1 block of a kind this version doesn’t know."
+   ]
+  },
+  {
+   "folio": "{\"v\":1,\"margins\":{\"kind\":\"canon\"},\"blocks\":[]}",
+   "notes": []
+  },
+  {
+   "folio": "{\"v\":1,\"margins\":{\"kind\":\"canon\"},\"blocks\":[{\"type\":\"ruling\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"nib\":3,\"xNibs\":4,\"ascNibs\":1.5,\"descNibs\":1.5,\"interlineNibs\":4,\"showAsc\":false,\"showDesc\":false,\"slant\":false,\"slantAngle\":0,\"slantSpacing\":10,\"bounds\":false,\"ladder\":true,\"lineStyle\":\"thin\"}}]}",
+   "notes": [
+    "Skipped 2 blocks of a kind this version doesn’t know."
+   ]
+  },
+  {
+   "folio": "{\"v\":1,\"margins\":{\"kind\":\"equal\",\"m\":15.53},\"blocks\":[{\"type\":\"ruling\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"nib\":3,\"xNibs\":4.76,\"ascNibs\":1.5,\"descNibs\":4.28,\"interlineNibs\":5.23,\"showAsc\":true,\"showDesc\":true,\"slant\":true,\"slantAngle\":4.4,\"slantSpacing\":23.82,\"bounds\":false,\"ladder\":true,\"lineStyle\":\"thin\"}},{\"type\":\"ruling\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"nib\":3,\"xNibs\":4.04,\"ascNibs\":1.72,\"descNibs\":1.5,\"interlineNibs\":2.62,\"showAsc\":true,\"showDesc\":false,\"slant\":true,\"slantAngle\":27.47,\"slantSpacing\":9.32,\"bounds\":true,\"ladder\":true,\"lineStyle\":\"bold\"}},{\"type\":\"ruling\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"nib\":3,\"xNibs\":4,\"ascNibs\":1.5,\"descNibs\":1.5,\"interlineNibs\":4,\"showAsc\":false,\"showDesc\":false,\"slant\":false,\"slantAngle\":0,\"slantSpacing\":10,\"bounds\":false,\"ladder\":true,\"lineStyle\":\"thin\"}},{\"type\":\"plait\",\"anchor\":\"text\",\"rect\":{\"x\":-43.17,\"y\":115.84,\"w\":110.32,\"h\":32.19},\"params\":{\"tw\":39.49,\"th\":4.33,\"cols\":6,\"rows\":5,\"cord\":1.7216813045977173,\"shade\":\"235\",\"outline\":true,\"tiles\":true,\"sizeBy\":\"tile\",\"areaW\":236.94,\"areaH\":21.65,\"squareLock\":true,\"cordMode\":\"ratio\",\"cordRatio\":0.4}},{\"type\":\"plait\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"tw\":33.86,\"th\":19.049999999999997,\"cols\":8,\"rows\":1,\"cord\":9.297527805536662,\"shade\":\"none\",\"outline\":false,\"tiles\":true,\"sizeBy\":\"tile\",\"areaW\":270.88,\"areaH\":19.049999999999997,\"squareLock\":false,\"cordMode\":\"ratio\",\"cordRatio\":0.56}},{\"type\":\"ruling\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"nib\":3.61,\"xNibs\":3.57,\"ascNibs\":1.5,\"descNibs\":1.19,\"interlineNibs\":4.79,\"showAsc\":false,\"showDesc\":true,\"slant\":true,\"slantAngle\":17.05,\"slantSpacing\":29.34,\"bounds\":false,\"ladder\":true,\"lineStyle\":\"thin\"}},{\"type\":\"plait\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"tw\":19.049999999999997,\"th\":19.049999999999997,\"cols\":8,\"rows\":5,\"cord\":6.35,\"shade\":\"205\",\"outline\":true,\"tiles\":true,\"sizeBy\":\"tile\",\"areaW\":152.39999999999998,\"areaH\":95.24999999999999,\"squareLock\":true,\"cordMode\":\"ratio\",\"cordRatio\":0.47140452079103173}},{\"type\":\"ruling\",\"anchor\":\"page\",\"rect\":{\"x\":255.73,\"y\":-35.13,\"w\":55.84,\"h\":87.33},\"params\":{\"nib\":3.15,\"xNibs\":5.49,\"ascNibs\":4.26,\"descNibs\":0.36,\"interlineNibs\":1.56,\"showAsc\":false,\"showDesc\":true,\"slant\":true,\"slantAngle\":8.3,\"slantSpacing\":29.5,\"bounds\":true,\"ladder\":false,\"lineStyle\":\"thin\"}},{\"type\":\"ruling\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"nib\":3,\"xNibs\":4.14,\"ascNibs\":3.15,\"descNibs\":1.5,\"interlineNibs\":2.79,\"showAsc\":false,\"showDesc\":false,\"slant\":false,\"slantAngle\":14.12,\"slantSpacing\":16.77,\"bounds\":false,\"ladder\":false,\"lineStyle\":\"thin\"}},{\"type\":\"plait\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"tw\":4.814,\"th\":4.814,\"cols\":10,\"rows\":19,\"cord\":1.9402868654402625,\"shade\":\"205\",\"outline\":true,\"tiles\":false,\"sizeBy\":\"area\",\"areaW\":48.14,\"areaH\":92.84,\"squareLock\":true,\"cordMode\":\"ratio\",\"cordRatio\":0.57}},{\"type\":\"plait\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"tw\":20.26,\"th\":8.601428571428572,\"cols\":3,\"rows\":7,\"cord\":4.354589924361866,\"shade\":\"none\",\"outline\":false,\"tiles\":true,\"sizeBy\":\"area\",\"areaW\":60.78,\"areaH\":60.21,\"squareLock\":false,\"cordMode\":\"ratio\",\"cordRatio\":0.55}},{\"type\":\"plait\",\"anchor\":\"text\",\"rect\":{\"x\":76.29,\"y\":259,\"w\":39.62,\"h\":21.68},\"params\":{\"tw\":31.12,\"th\":18.76,\"cols\":5,\"rows\":2,\"cord\":6.35,\"shade\":\"205\",\"outline\":false,\"tiles\":true,\"sizeBy\":\"tile\",\"areaW\":155.6,\"areaH\":37.52,\"squareLock\":false,\"cordMode\":\"fixed\",\"cordRatio\":0.39523258705361186}},{\"type\":\"plait\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"tw\":14.120909090909093,\"th\":9.04,\"cols\":11,\"rows\":5,\"cord\":4.948770108207082,\"shade\":\"165\",\"outline\":false,\"tiles\":true,\"sizeBy\":\"area\",\"areaW\":155.33,\"areaH\":45.199999999999996,\"squareLock\":false,\"cordMode\":\"ratio\",\"cordRatio\":0.65}},{\"type\":\"plait\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"tw\":32.1,\"th\":19.049999999999997,\"cols\":8,\"rows\":11,\"cord\":6.35,\"shade\":\"235\",\"outline\":true,\"tiles\":false,\"sizeBy\":\"tile\",\"areaW\":256.8,\"areaH\":209.54999999999995,\"squareLock\":true,\"cordMode\":\"ratio\",\"cordRatio\":0.38761268343081945}},{\"type\":\"plait\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"tw\":19.049999999999997,\"th\":37.7,\"cols\":6,\"rows\":4,\"cord\":7.311120317882015,\"shade\":\"none\",\"outline\":true,\"tiles\":false,\"sizeBy\":\"tile\",\"areaW\":114.29999999999998,\"areaH\":150.8,\"squareLock\":true,\"cordMode\":\"ratio\",\"cordRatio\":0.43}},{\"type\":\"plait\",\"anchor\":\"text\",\"rect\":{\"x\":272.55,\"y\":264.86,\"w\":43.71,\"h\":179.31},\"params\":{\"tw\":19.049999999999997,\"th\":19.049999999999997,\"cols\":8,\"rows\":5,\"cord\":6.35,\"shade\":\"205\",\"outline\":true,\"tiles\":true,\"sizeBy\":\"tile\",\"areaW\":152.39999999999998,\"areaH\":95.24999999999999,\"squareLock\":true,\"cordMode\":\"ratio\",\"cordRatio\":0.47140452079103173}},{\"type\":\"ruling\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"nib\":3.55,\"xNibs\":7.89,\"ascNibs\":2.58,\"descNibs\":5.3,\"interlineNibs\":4,\"showAsc\":true,\"showDesc\":false,\"slant\":false,\"slantAngle\":0,\"slantSpacing\":2.55,\"bounds\":true,\"ladder\":false,\"lineStyle\":\"thin\"}},{\"type\":\"plait\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"tw\":22.4,\"th\":19.049999999999997,\"cols\":2,\"rows\":8,\"cord\":7,\"shade\":\"235\",\"outline\":true,\"tiles\":false,\"sizeBy\":\"tile\",\"areaW\":44.8,\"areaH\":152.39999999999998,\"squareLock\":true,\"cordMode\":\"fixed\",\"cordRatio\":0.48236784953726636}},{\"type\":\"plait\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"tw\":19.049999999999997,\"th\":19.049999999999997,\"cols\":8,\"rows\":5,\"cord\":6.35,\"shade\":\"205\",\"outline\":true,\"tiles\":true,\"sizeBy\":\"tile\",\"areaW\":152.39999999999998,\"areaH\":95.24999999999999,\"squareLock\":true,\"cordMode\":\"ratio\",\"cordRatio\":0.47140452079103173}},{\"type\":\"plait\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"tw\":19.049999999999997,\"th\":19.049999999999997,\"cols\":8,\"rows\":5,\"cord\":6.35,\"shade\":\"205\",\"outline\":true,\"tiles\":true,\"sizeBy\":\"tile\",\"areaW\":152.39999999999998,\"areaH\":95.24999999999999,\"squareLock\":true,\"cordMode\":\"ratio\",\"cordRatio\":0.47140452079103173}},{\"type\":\"plait\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"tw\":19.049999999999997,\"th\":19.049999999999997,\"cols\":8,\"rows\":5,\"cord\":6.35,\"shade\":\"205\",\"outline\":true,\"tiles\":true,\"sizeBy\":\"tile\",\"areaW\":152.39999999999998,\"areaH\":95.24999999999999,\"squareLock\":true,\"cordMode\":\"ratio\",\"cordRatio\":0.47140452079103173}},{\"type\":\"ruling\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"nib\":7.63,\"xNibs\":3.3,\"ascNibs\":3.6,\"descNibs\":1.94,\"interlineNibs\":4.93,\"showAsc\":false,\"showDesc\":false,\"slant\":false,\"slantAngle\":0.28,\"slantSpacing\":10,\"bounds\":true,\"ladder\":true,\"lineStyle\":\"thin\"}}]}",
+   "notes": [
+    "Skipped 10 blocks of a kind this version doesn’t know."
+   ]
+  },
+  {
+   "folio": "{\"v\":1,\"margins\":{\"kind\":\"custom\",\"top\":5.08,\"bottom\":77.78,\"inner\":31.27,\"outer\":25.4},\"blocks\":[]}",
+   "notes": []
+  },
+  {
+   "folio": "{\"v\":1,\"margins\":{\"kind\":\"canon\"},\"blocks\":[{\"type\":\"plait\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"tw\":23.12,\"th\":18.23,\"cols\":7,\"rows\":10,\"cord\":8.58913518908897,\"shade\":\"205\",\"outline\":true,\"tiles\":false,\"sizeBy\":\"tile\",\"areaW\":161.84,\"areaH\":182.3,\"squareLock\":false,\"cordMode\":\"ratio\",\"cordRatio\":0.6}},{\"type\":\"plait\",\"anchor\":\"page\",\"rect\":{\"x\":182.18,\"y\":95.28,\"w\":181.83,\"h\":52.25},\"params\":{\"tw\":19.64875,\"th\":19.64875,\"cols\":8,\"rows\":5,\"cord\":6.807944539751196,\"shade\":\"205\",\"outline\":false,\"tiles\":true,\"sizeBy\":\"area\",\"areaW\":157.19,\"areaH\":102.75,\"squareLock\":true,\"cordMode\":\"ratio\",\"cordRatio\":0.49}},{\"type\":\"plait\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"tw\":30.983999999999998,\"th\":30.983999999999998,\"cols\":5,\"rows\":4,\"cord\":1.72,\"shade\":\"165\",\"outline\":false,\"tiles\":false,\"sizeBy\":\"area\",\"areaW\":154.92,\"areaH\":126.46,\"squareLock\":true,\"cordMode\":\"fixed\",\"cordRatio\":0.07850656233158157}},{\"type\":\"ruling\",\"anchor\":\"text\",\"rect\":{\"x\":276.29,\"y\":211.37,\"w\":107.32,\"h\":103.91},\"params\":{\"nib\":4.16,\"xNibs\":4,\"ascNibs\":1.81,\"descNibs\":2.34,\"interlineNibs\":3.07,\"showAsc\":true,\"showDesc\":false,\"slant\":true,\"slantAngle\":29.59,\"slantSpacing\":5.44,\"bounds\":false,\"ladder\":true,\"lineStyle\":\"thin\"}}]}",
+   "notes": []
+  },
+  {
+   "folio": "{\"v\":1,\"margins\":{\"kind\":\"canon\"},\"blocks\":[]}",
+   "notes": []
+  },
+  {
+   "folio": "{\"v\":1,\"margins\":{\"kind\":\"canon\"},\"blocks\":[]}",
+   "notes": []
+  },
+  {
+   "folio": "{\"v\":1,\"margins\":{\"kind\":\"canon\"},\"blocks\":[{\"type\":\"ruling\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"nib\":5.53,\"xNibs\":6.49,\"ascNibs\":3.84,\"descNibs\":1.48,\"interlineNibs\":4,\"showAsc\":false,\"showDesc\":true,\"slant\":true,\"slantAngle\":17.34,\"slantSpacing\":10,\"bounds\":false,\"ladder\":true,\"lineStyle\":\"thin\"}}]}",
+   "notes": [
+    "Skipped 1 block of a kind this version doesn’t know."
+   ]
+  },
+  {
+   "folio": "{\"v\":1,\"margins\":{\"kind\":\"canon\"},\"blocks\":[]}",
+   "notes": []
+  },
+  {
+   "folio": "{\"v\":1,\"margins\":{\"kind\":\"custom\",\"top\":0,\"bottom\":30.8,\"inner\":36.14,\"outer\":25.4},\"blocks\":[]}",
+   "notes": []
+  },
+  {
+   "folio": "{\"v\":1,\"margins\":{\"kind\":\"canon\"},\"blocks\":[]}",
+   "notes": []
+  },
+  {
+   "folio": "{\"v\":1,\"margins\":{\"kind\":\"custom\",\"top\":25.4,\"bottom\":1e-320,\"inner\":15.55,\"outer\":25.4},\"blocks\":[{\"type\":\"ruling\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"nib\":3,\"xNibs\":4,\"ascNibs\":1.5,\"descNibs\":1.5,\"interlineNibs\":4,\"showAsc\":false,\"showDesc\":false,\"slant\":false,\"slantAngle\":0,\"slantSpacing\":10,\"bounds\":false,\"ladder\":true,\"lineStyle\":\"thin\"}},{\"type\":\"ruling\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"nib\":4.28,\"xNibs\":7.83,\"ascNibs\":0.57,\"descNibs\":4.19,\"interlineNibs\":4,\"showAsc\":false,\"showDesc\":false,\"slant\":false,\"slantAngle\":0,\"slantSpacing\":27.57,\"bounds\":true,\"ladder\":true,\"lineStyle\":\"bold\"}},{\"type\":\"plait\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"tw\":5.57,\"th\":39.46,\"cols\":2,\"rows\":9,\"cord\":6.74,\"shade\":\"205\",\"outline\":true,\"tiles\":true,\"sizeBy\":\"tile\",\"areaW\":11.14,\"areaH\":355.14,\"squareLock\":false,\"cordMode\":\"fixed\",\"cordRatio\":0.8}},{\"type\":\"ruling\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"nib\":6.9,\"xNibs\":7.75,\"ascNibs\":4.14,\"descNibs\":3.39,\"interlineNibs\":0.29,\"showAsc\":true,\"showDesc\":true,\"slant\":false,\"slantAngle\":25.74,\"slantSpacing\":17.84,\"bounds\":false,\"ladder\":true,\"lineStyle\":\"thin\"}},{\"type\":\"plait\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"tw\":20.15,\"th\":16.538,\"cols\":1,\"rows\":5,\"cord\":6.35,\"shade\":\"235\",\"outline\":false,\"tiles\":true,\"sizeBy\":\"area\",\"areaW\":20.15,\"areaH\":82.69,\"squareLock\":false,\"cordMode\":\"fixed\",\"cordRatio\":0.49672880776230677}},{\"type\":\"ruling\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"nib\":2.27,\"xNibs\":4,\"ascNibs\":1.5,\"descNibs\":0.93,\"interlineNibs\":3.98,\"showAsc\":false,\"showDesc\":true,\"slant\":false,\"slantAngle\":4.11,\"slantSpacing\":10,\"bounds\":false,\"ladder\":true,\"lineStyle\":\"bold\"}},{\"type\":\"ruling\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"nib\":3.37,\"xNibs\":5.27,\"ascNibs\":1.5,\"descNibs\":4.37,\"interlineNibs\":0.06,\"showAsc\":false,\"showDesc\":false,\"slant\":false,\"slantAngle\":28.48,\"slantSpacing\":10.4,\"bounds\":true,\"ladder\":true,\"lineStyle\":\"bold\"}},{\"type\":\"plait\",\"anchor\":\"page\",\"rect\":{\"x\":1e-320,\"y\":290.99,\"w\":51.33,\"h\":79.74},\"params\":{\"tw\":19.049999999999997,\"th\":26.83,\"cols\":4,\"rows\":3,\"cord\":0.7,\"shade\":\"165\",\"outline\":true,\"tiles\":true,\"sizeBy\":\"tile\",\"areaW\":76.19999999999999,\"areaH\":80.49,\"squareLock\":true,\"cordMode\":\"fixed\",\"cordRatio\":0.04506576672322119}},{\"type\":\"plait\",\"anchor\":\"page\",\"rect\":{\"x\":-47.03,\"y\":-27.74,\"w\":199.88,\"h\":161.14},\"params\":{\"tw\":36.58,\"th\":35.03,\"cols\":10,\"rows\":5,\"cord\":0.73,\"shade\":\"165\",\"outline\":true,\"tiles\":true,\"sizeBy\":\"tile\",\"areaW\":365.79999999999995,\"areaH\":175.15,\"squareLock\":false,\"cordMode\":\"fixed\",\"cordRatio\":0.028853560262881568}},{\"type\":\"ruling\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"nib\":7.09,\"xNibs\":4.63,\"ascNibs\":0.54,\"descNibs\":1.31,\"interlineNibs\":4,\"showAsc\":true,\"showDesc\":false,\"slant\":false,\"slantAngle\":18.61,\"slantSpacing\":21.47,\"bounds\":false,\"ladder\":true,\"lineStyle\":\"thin\"}},{\"type\":\"plait\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"tw\":19.049999999999997,\"th\":2.4,\"cols\":8,\"rows\":6,\"cord\":0.023811773333434885,\"shade\":\"235\",\"outline\":true,\"tiles\":true,\"sizeBy\":\"tile\",\"areaW\":152.39999999999998,\"areaH\":14.399999999999999,\"squareLock\":false,\"cordMode\":\"ratio\",\"cordRatio\":0.01}},{\"type\":\"ruling\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"nib\":4.17,\"xNibs\":6.06,\"ascNibs\":2.8,\"descNibs\":4.06,\"interlineNibs\":4.6,\"showAsc\":false,\"showDesc\":true,\"slant\":true,\"slantAngle\":16.62,\"slantSpacing\":10,\"bounds\":false,\"ladder\":true,\"lineStyle\":\"thin\"}},{\"type\":\"plait\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"tw\":19.049999999999997,\"th\":19.049999999999997,\"cols\":8,\"rows\":5,\"cord\":6.35,\"shade\":\"205\",\"outline\":true,\"tiles\":true,\"sizeBy\":\"tile\",\"areaW\":152.39999999999998,\"areaH\":95.24999999999999,\"squareLock\":true,\"cordMode\":\"ratio\",\"cordRatio\":0.47140452079103173}},{\"type\":\"ruling\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"nib\":2.46,\"xNibs\":2.88,\"ascNibs\":5.77,\"descNibs\":1.82,\"interlineNibs\":2.52,\"showAsc\":true,\"showDesc\":true,\"slant\":false,\"slantAngle\":0,\"slantSpacing\":8.28,\"bounds\":false,\"ladder\":false,\"lineStyle\":\"bold\"}},{\"type\":\"ruling\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"nib\":5.45,\"xNibs\":5.26,\"ascNibs\":4.05,\"descNibs\":0.29,\"interlineNibs\":6.21,\"showAsc\":false,\"showDesc\":false,\"slant\":false,\"slantAngle\":10.72,\"slantSpacing\":18.21,\"bounds\":false,\"ladder\":false,\"lineStyle\":\"thin\"}},{\"type\":\"ruling\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"nib\":5.09,\"xNibs\":5.03,\"ascNibs\":1.53,\"descNibs\":3.79,\"interlineNibs\":1.53,\"showAsc\":false,\"showDesc\":true,\"slant\":false,\"slantAngle\":0,\"slantSpacing\":22.32,\"bounds\":false,\"ladder\":true,\"lineStyle\":\"thin\"}},{\"type\":\"plait\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"tw\":13.39,\"th\":13.39,\"cols\":7,\"rows\":5,\"cord\":10,\"shade\":\"none\",\"outline\":true,\"tiles\":true,\"sizeBy\":\"area\",\"areaW\":93.73,\"areaH\":74.03,\"squareLock\":true,\"cordMode\":\"fixed\",\"cordRatio\":0.26}},{\"type\":\"ruling\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"nib\":0.65,\"xNibs\":5.56,\"ascNibs\":1.67,\"descNibs\":0.06,\"interlineNibs\":1.93,\"showAsc\":false,\"showDesc\":false,\"slant\":true,\"slantAngle\":16.74,\"slantSpacing\":4.93,\"bounds\":true,\"ladder\":false,\"lineStyle\":\"thin\"}},{\"type\":\"plait\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"tw\":4.97,\"th\":9.96,\"cols\":9,\"rows\":5,\"cord\":0.889417536632283,\"shade\":\"none\",\"outline\":false,\"tiles\":true,\"sizeBy\":\"tile\",\"areaW\":44.73,\"areaH\":49.800000000000004,\"squareLock\":true,\"cordMode\":\"ratio\",\"cordRatio\":0.2}},{\"type\":\"ruling\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"nib\":7.15,\"xNibs\":4,\"ascNibs\":5.39,\"descNibs\":2.88,\"interlineNibs\":6.95,\"showAsc\":false,\"showDesc\":false,\"slant\":false,\"slantAngle\":14.69,\"slantSpacing\":38.36,\"bounds\":true,\"ladder\":false,\"lineStyle\":\"bold\"}},{\"type\":\"ruling\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"nib\":3,\"xNibs\":4,\"ascNibs\":1.5,\"descNibs\":1.5,\"interlineNibs\":4,\"showAsc\":false,\"showDesc\":false,\"slant\":false,\"slantAngle\":0,\"slantSpacing\":10,\"bounds\":false,\"ladder\":true,\"lineStyle\":\"thin\"}}]}",
+   "notes": [
+    "Skipped 13 blocks of a kind this version doesn’t know."
+   ]
+  },
+  {
+   "folio": "{\"v\":1,\"margins\":{\"kind\":\"equal\",\"m\":43.49},\"blocks\":[]}",
+   "notes": [
+    "Skipped 2 blocks of a kind this version doesn’t know."
+   ]
+  },
+  {
+   "folio": "{\"v\":1,\"margins\":{\"kind\":\"canon\"},\"blocks\":[]}",
+   "notes": [
+    "Skipped 2 blocks of a kind this version doesn’t know."
+   ]
+  },
+  {
+   "folio": "{\"v\":1,\"margins\":{\"kind\":\"canon\"},\"blocks\":[]}",
+   "notes": []
+  },
+  {
+   "folio": "{\"v\":1,\"margins\":{\"kind\":\"canon\"},\"blocks\":[{\"type\":\"plait\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"tw\":27.837142857142858,\"th\":27.837142857142858,\"cols\":7,\"rows\":3,\"cord\":1.33,\"shade\":\"205\",\"outline\":false,\"tiles\":true,\"sizeBy\":\"area\",\"areaW\":194.86,\"areaH\":90.94,\"squareLock\":true,\"cordMode\":\"fixed\",\"cordRatio\":0.06756814259311052}},{\"type\":\"ruling\",\"anchor\":\"text\",\"rect\":{\"x\":291.88,\"y\":180.18,\"w\":6.5,\"h\":163.25},\"params\":{\"nib\":3,\"xNibs\":4,\"ascNibs\":1.5,\"descNibs\":1.5,\"interlineNibs\":4,\"showAsc\":false,\"showDesc\":false,\"slant\":false,\"slantAngle\":0,\"slantSpacing\":10,\"bounds\":false,\"ladder\":true,\"lineStyle\":\"thin\"}}]}",
+   "notes": []
+  },
+  {
+   "folio": "{\"v\":1,\"margins\":{\"kind\":\"canon\"},\"blocks\":[]}",
+   "notes": []
+  },
+  {
+   "folio": "{\"v\":1,\"margins\":{\"kind\":\"canon\"},\"blocks\":[]}",
+   "notes": []
+  },
+  {
+   "folio": "{\"v\":1,\"margins\":{\"kind\":\"canon\"},\"blocks\":[]}",
+   "notes": []
+  },
+  {
+   "folio": "{\"v\":1,\"margins\":{\"kind\":\"canon\"},\"blocks\":[{\"type\":\"ruling\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"nib\":1.08,\"xNibs\":4.25,\"ascNibs\":1e-320,\"descNibs\":0.72,\"interlineNibs\":1.89,\"showAsc\":false,\"showDesc\":false,\"slant\":false,\"slantAngle\":0,\"slantSpacing\":10.12,\"bounds\":false,\"ladder\":true,\"lineStyle\":\"thin\"}},{\"type\":\"ruling\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"nib\":5.28,\"xNibs\":4,\"ascNibs\":4.06,\"descNibs\":0.65,\"interlineNibs\":2.86,\"showAsc\":false,\"showDesc\":true,\"slant\":false,\"slantAngle\":0,\"slantSpacing\":7.78,\"bounds\":true,\"ladder\":true,\"lineStyle\":\"thin\"}}]}",
+   "notes": [
+    "Skipped 1 block of a kind this version doesn’t know."
+   ]
+  },
+  {
+   "folio": "{\"v\":1,\"margins\":{\"kind\":\"equal\",\"m\":2.13},\"blocks\":[{\"type\":\"ruling\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"nib\":0.41,\"xNibs\":4,\"ascNibs\":1.5,\"descNibs\":3.7,\"interlineNibs\":3.28,\"showAsc\":true,\"showDesc\":false,\"slant\":false,\"slantAngle\":0,\"slantSpacing\":38.29,\"bounds\":false,\"ladder\":true,\"lineStyle\":\"bold\"}}]}",
+   "notes": [
+    "Skipped 1 block of a kind this version doesn’t know."
+   ]
+  },
+  {
+   "folio": "{\"v\":1,\"margins\":{\"kind\":\"equal\",\"m\":21.76},\"blocks\":[]}",
+   "notes": []
+  },
+  {
+   "folio": "{\"v\":1,\"margins\":{\"kind\":\"canon\"},\"blocks\":[{\"type\":\"plait\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"tw\":19.049999999999997,\"th\":6.75,\"cols\":2,\"rows\":2,\"cord\":0.5726164730605793,\"shade\":\"165\",\"outline\":true,\"tiles\":false,\"sizeBy\":\"tile\",\"areaW\":38.099999999999994,\"areaH\":13.5,\"squareLock\":false,\"cordMode\":\"ratio\",\"cordRatio\":0.09}}]}",
+   "notes": []
+  },
+  {
+   "folio": "{\"v\":1,\"margins\":{\"kind\":\"canon\"},\"blocks\":[]}",
+   "notes": []
+  },
+  {
+   "folio": "{\"v\":1,\"margins\":{\"kind\":\"canon\"},\"blocks\":[]}",
+   "notes": []
+  },
+  {
+   "folio": "{\"v\":1,\"margins\":{\"kind\":\"canon\"},\"blocks\":[{\"type\":\"plait\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"tw\":28.59,\"th\":28.59,\"cols\":3,\"rows\":1,\"cord\":3.6389129173422106,\"shade\":\"205\",\"outline\":true,\"tiles\":true,\"sizeBy\":\"area\",\"areaW\":85.77,\"areaH\":43.61,\"squareLock\":true,\"cordMode\":\"ratio\",\"cordRatio\":0.18}}]}",
+   "notes": [
+    "Skipped 1 block of a kind this version doesn’t know."
+   ]
+  },
+  {
+   "folio": "{\"v\":1,\"margins\":{\"kind\":\"equal\",\"m\":1.78},\"blocks\":[{\"type\":\"ruling\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"nib\":5.28,\"xNibs\":5.73,\"ascNibs\":1.5,\"descNibs\":1.11,\"interlineNibs\":4,\"showAsc\":true,\"showDesc\":false,\"slant\":false,\"slantAngle\":1e-320,\"slantSpacing\":38.28,\"bounds\":false,\"ladder\":true,\"lineStyle\":\"thin\"}}]}",
+   "notes": [
+    "Skipped 1 block of a kind this version doesn’t know."
+   ]
+  },
+  {
+   "folio": "{\"v\":1,\"margins\":{\"kind\":\"equal\",\"m\":25.4},\"blocks\":[{\"type\":\"plait\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"tw\":19.049999999999997,\"th\":26.35,\"cols\":11,\"rows\":5,\"cord\":0,\"shade\":\"205\",\"outline\":true,\"tiles\":false,\"sizeBy\":\"tile\",\"areaW\":209.54999999999995,\"areaH\":131.75,\"squareLock\":true,\"cordMode\":\"fixed\",\"cordRatio\":0}}]}",
+   "notes": [
+    "Skipped 2 blocks of a kind this version doesn’t know."
+   ]
+  },
+  {
+   "folio": "{\"v\":1,\"margins\":{\"kind\":\"canon\"},\"blocks\":[{\"type\":\"ruling\",\"anchor\":\"page\",\"rect\":{\"x\":107.14,\"y\":53.45,\"w\":171.05,\"h\":7.09},\"params\":{\"nib\":7.9,\"xNibs\":6.38,\"ascNibs\":4.49,\"descNibs\":4.49,\"interlineNibs\":6.87,\"showAsc\":false,\"showDesc\":false,\"slant\":true,\"slantAngle\":16.18,\"slantSpacing\":36.02,\"bounds\":false,\"ladder\":false,\"lineStyle\":\"thin\"}}]}",
+   "notes": [
+    "Skipped 1 block of a kind this version doesn’t know."
+   ]
+  },
+  {
+   "folio": "{\"v\":1,\"margins\":{\"kind\":\"custom\",\"top\":25.4,\"bottom\":50.06,\"inner\":25.9,\"outer\":18.27},\"blocks\":[]}",
+   "notes": [
+    "Skipped 1 block of a kind this version doesn’t know."
+   ]
+  },
+  {
+   "folio": "{\"v\":1,\"margins\":{\"kind\":\"custom\",\"top\":25.4,\"bottom\":68.73,\"inner\":19.94,\"outer\":28.63},\"blocks\":[]}",
+   "notes": [
+    "Skipped 1 block of a kind this version doesn’t know."
+   ]
+  },
+  {
+   "folio": "{\"v\":1,\"margins\":{\"kind\":\"canon\"},\"blocks\":[{\"type\":\"ruling\",\"anchor\":\"text\",\"rect\":{\"x\":0,\"y\":-18.04,\"w\":3.56,\"h\":141.93},\"params\":{\"nib\":0.8,\"xNibs\":2.4,\"ascNibs\":3.71,\"descNibs\":1.5,\"interlineNibs\":4,\"showAsc\":false,\"showDesc\":false,\"slant\":false,\"slantAngle\":12.33,\"slantSpacing\":18.98,\"bounds\":true,\"ladder\":true,\"lineStyle\":\"bold\"}},{\"type\":\"ruling\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"nib\":3.42,\"xNibs\":7.2,\"ascNibs\":5.52,\"descNibs\":1.55,\"interlineNibs\":7.78,\"showAsc\":true,\"showDesc\":false,\"slant\":true,\"slantAngle\":17.48,\"slantSpacing\":10,\"bounds\":false,\"ladder\":true,\"lineStyle\":\"thin\"}},{\"type\":\"ruling\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"nib\":6.91,\"xNibs\":6.93,\"ascNibs\":4.24,\"descNibs\":1.38,\"interlineNibs\":3.97,\"showAsc\":false,\"showDesc\":true,\"slant\":false,\"slantAngle\":20.9,\"slantSpacing\":16.34,\"bounds\":false,\"ladder\":false,\"lineStyle\":\"thin\"}},{\"type\":\"ruling\",\"anchor\":\"text\",\"rect\":{\"x\":-7.66,\"y\":158.62,\"w\":47.22,\"h\":84.72},\"params\":{\"nib\":2.69,\"xNibs\":2.2,\"ascNibs\":2.66,\"descNibs\":1.75,\"interlineNibs\":4,\"showAsc\":false,\"showDesc\":true,\"slant\":false,\"slantAngle\":17.3,\"slantSpacing\":5.69,\"bounds\":true,\"ladder\":true,\"lineStyle\":\"thin\"}},{\"type\":\"ruling\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"nib\":6.57,\"xNibs\":2.83,\"ascNibs\":1.47,\"descNibs\":1.5,\"interlineNibs\":4,\"showAsc\":true,\"showDesc\":false,\"slant\":false,\"slantAngle\":3.99,\"slantSpacing\":10.69,\"bounds\":true,\"ladder\":true,\"lineStyle\":\"thin\"}},{\"type\":\"ruling\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"nib\":1.03,\"xNibs\":6.4,\"ascNibs\":4.06,\"descNibs\":1.5,\"interlineNibs\":1.85,\"showAsc\":false,\"showDesc\":true,\"slant\":false,\"slantAngle\":0,\"slantSpacing\":3.77,\"bounds\":false,\"ladder\":true,\"lineStyle\":\"thin\"}},{\"type\":\"ruling\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"nib\":3,\"xNibs\":4,\"ascNibs\":1.5,\"descNibs\":1.5,\"interlineNibs\":4,\"showAsc\":false,\"showDesc\":false,\"slant\":false,\"slantAngle\":0,\"slantSpacing\":10,\"bounds\":false,\"ladder\":true,\"lineStyle\":\"thin\"}},{\"type\":\"ruling\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"nib\":2.79,\"xNibs\":4,\"ascNibs\":2.9,\"descNibs\":5.11,\"interlineNibs\":4,\"showAsc\":false,\"showDesc\":false,\"slant\":false,\"slantAngle\":27.9,\"slantSpacing\":16.26,\"bounds\":true,\"ladder\":true,\"lineStyle\":\"thin\"}},{\"type\":\"plait\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"tw\":18.4,\"th\":18.4,\"cols\":11,\"rows\":5,\"cord\":4.82,\"shade\":\"none\",\"outline\":false,\"tiles\":true,\"sizeBy\":\"area\",\"areaW\":202.39999999999998,\"areaH\":103.28,\"squareLock\":true,\"cordMode\":\"fixed\",\"cordRatio\":0.3704624657955608}},{\"type\":\"plait\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"tw\":29.72,\"th\":6.1,\"cols\":9,\"rows\":8,\"cord\":2.9279628371194883,\"shade\":\"235\",\"outline\":false,\"tiles\":false,\"sizeBy\":\"tile\",\"areaW\":267.48,\"areaH\":48.8,\"squareLock\":false,\"cordMode\":\"ratio\",\"cordRatio\":0.49}},{\"type\":\"ruling\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"nib\":4.19,\"xNibs\":5.25,\"ascNibs\":1.5,\"descNibs\":2.67,\"interlineNibs\":0.43,\"showAsc\":true,\"showDesc\":false,\"slant\":true,\"slantAngle\":0,\"slantSpacing\":38.42,\"bounds\":false,\"ladder\":false,\"lineStyle\":\"thin\"}},{\"type\":\"ruling\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"nib\":3,\"xNibs\":4.89,\"ascNibs\":4.95,\"descNibs\":1.5,\"interlineNibs\":3.67,\"showAsc\":false,\"showDesc\":false,\"slant\":false,\"slantAngle\":0,\"slantSpacing\":14.03,\"bounds\":false,\"ladder\":true,\"lineStyle\":\"bold\"}},{\"type\":\"ruling\",\"anchor\":\"page\",\"rect\":{\"x\":275.78,\"y\":153.7,\"w\":76.49,\"h\":46.33},\"params\":{\"nib\":3.86,\"xNibs\":4,\"ascNibs\":3.62,\"descNibs\":1.33,\"interlineNibs\":4,\"showAsc\":false,\"showDesc\":true,\"slant\":false,\"slantAngle\":20.52,\"slantSpacing\":33.69,\"bounds\":true,\"ladder\":false,\"lineStyle\":\"thin\"}},{\"type\":\"plait\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"tw\":19.049999999999997,\"th\":19.049999999999997,\"cols\":4,\"rows\":11,\"cord\":6.02,\"shade\":\"205\",\"outline\":true,\"tiles\":true,\"sizeBy\":\"tile\",\"areaW\":76.19999999999999,\"areaH\":209.54999999999995,\"squareLock\":true,\"cordMode\":\"fixed\",\"cordRatio\":0.44690633309637967}},{\"type\":\"ruling\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"nib\":1.36,\"xNibs\":2.66,\"ascNibs\":1.32,\"descNibs\":1.52,\"interlineNibs\":4,\"showAsc\":false,\"showDesc\":true,\"slant\":true,\"slantAngle\":0,\"slantSpacing\":25.67,\"bounds\":true,\"ladder\":false,\"lineStyle\":\"bold\"}},{\"type\":\"ruling\",\"anchor\":\"page\",\"rect\":{\"x\":40.8,\"y\":242.97,\"w\":55.74,\"h\":197.58},\"params\":{\"nib\":3,\"xNibs\":4,\"ascNibs\":1.5,\"descNibs\":1.5,\"interlineNibs\":4,\"showAsc\":false,\"showDesc\":false,\"slant\":false,\"slantAngle\":0,\"slantSpacing\":10,\"bounds\":false,\"ladder\":true,\"lineStyle\":\"thin\"}},{\"type\":\"ruling\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"nib\":0.93,\"xNibs\":3.26,\"ascNibs\":1.5,\"descNibs\":0.16,\"interlineNibs\":7.37,\"showAsc\":false,\"showDesc\":true,\"slant\":true,\"slantAngle\":29.97,\"slantSpacing\":7.81,\"bounds\":false,\"ladder\":true,\"lineStyle\":\"thin\"}},{\"type\":\"plait\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"tw\":19.049999999999997,\"th\":19.049999999999997,\"cols\":8,\"rows\":5,\"cord\":6.35,\"shade\":\"205\",\"outline\":true,\"tiles\":true,\"sizeBy\":\"tile\",\"areaW\":152.39999999999998,\"areaH\":95.24999999999999,\"squareLock\":true,\"cordMode\":\"ratio\",\"cordRatio\":0.47140452079103173}},{\"type\":\"ruling\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"nib\":7.96,\"xNibs\":2.1,\"ascNibs\":1.5,\"descNibs\":1.5,\"interlineNibs\":4.41,\"showAsc\":false,\"showDesc\":true,\"slant\":true,\"slantAngle\":17.58,\"slantSpacing\":31.96,\"bounds\":false,\"ladder\":false,\"lineStyle\":\"bold\"}},{\"type\":\"plait\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"tw\":7.2575,\"th\":7.2575,\"cols\":4,\"rows\":5,\"cord\":0.5131827464461368,\"shade\":\"205\",\"outline\":false,\"tiles\":false,\"sizeBy\":\"area\",\"areaW\":29.03,\"areaH\":40.91,\"squareLock\":true,\"cordMode\":\"ratio\",\"cordRatio\":0.1}},{\"type\":\"plait\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"tw\":19.049999999999997,\"th\":19.049999999999997,\"cols\":8,\"rows\":5,\"cord\":6.35,\"shade\":\"205\",\"outline\":true,\"tiles\":true,\"sizeBy\":\"tile\",\"areaW\":152.39999999999998,\"areaH\":95.24999999999999,\"squareLock\":true,\"cordMode\":\"ratio\",\"cordRatio\":0.47140452079103173}},{\"type\":\"ruling\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"nib\":3.52,\"xNibs\":4,\"ascNibs\":3.13,\"descNibs\":1.53,\"interlineNibs\":5.82,\"showAsc\":false,\"showDesc\":true,\"slant\":false,\"slantAngle\":13.44,\"slantSpacing\":37.31,\"bounds\":false,\"ladder\":true,\"lineStyle\":\"thin\"}},{\"type\":\"plait\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"tw\":197.87,\"th\":197.87,\"cols\":1,\"rows\":1,\"cord\":8.31,\"shade\":\"205\",\"outline\":true,\"tiles\":true,\"sizeBy\":\"area\",\"areaW\":197.87,\"areaH\":44.72,\"squareLock\":true,\"cordMode\":\"fixed\",\"cordRatio\":0.05939311013958872}}]}",
+   "notes": [
+    "Skipped 11 blocks of a kind this version doesn’t know."
+   ]
+  },
+  {
+   "folio": "{\"v\":1,\"margins\":{\"kind\":\"canon\"},\"blocks\":[]}",
+   "notes": []
+  },
+  {
+   "folio": "{\"v\":1,\"margins\":{\"kind\":\"canon\"},\"blocks\":[]}",
+   "notes": []
+  },
+  {
+   "folio": "{\"v\":1,\"margins\":{\"kind\":\"canon\"},\"blocks\":[{\"type\":\"ruling\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"nib\":2.65,\"xNibs\":4,\"ascNibs\":2,\"descNibs\":1.5,\"interlineNibs\":0,\"showAsc\":false,\"showDesc\":false,\"slant\":false,\"slantAngle\":3.55,\"slantSpacing\":6.42,\"bounds\":true,\"ladder\":true,\"lineStyle\":\"thin\"}},{\"type\":\"ruling\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"nib\":3,\"xNibs\":4,\"ascNibs\":1.5,\"descNibs\":1.5,\"interlineNibs\":4,\"showAsc\":false,\"showDesc\":false,\"slant\":false,\"slantAngle\":0,\"slantSpacing\":10,\"bounds\":false,\"ladder\":true,\"lineStyle\":\"thin\"}},{\"type\":\"ruling\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"nib\":2.66,\"xNibs\":2.8,\"ascNibs\":3.88,\"descNibs\":4.85,\"interlineNibs\":1.11,\"showAsc\":true,\"showDesc\":false,\"slant\":true,\"slantAngle\":12.81,\"slantSpacing\":12.92,\"bounds\":false,\"ladder\":true,\"lineStyle\":\"bold\"}},{\"type\":\"plait\",\"anchor\":\"text\",\"rect\":{\"x\":-5.9,\"y\":71.7,\"w\":34.07,\"h\":153.71},\"params\":{\"tw\":10.03,\"th\":19.049999999999997,\"cols\":10,\"rows\":5,\"cord\":0.58,\"shade\":\"205\",\"outline\":false,\"tiles\":true,\"sizeBy\":\"tile\",\"areaW\":100.3,\"areaH\":95.24999999999999,\"squareLock\":true,\"cordMode\":\"fixed\",\"cordRatio\":0.06535194877642064}},{\"type\":\"ruling\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"nib\":6.06,\"xNibs\":2.56,\"ascNibs\":2.59,\"descNibs\":4.84,\"interlineNibs\":4,\"showAsc\":false,\"showDesc\":true,\"slant\":false,\"slantAngle\":3.07,\"slantSpacing\":13.32,\"bounds\":true,\"ladder\":false,\"lineStyle\":\"thin\"}},{\"type\":\"ruling\",\"anchor\":\"text\",\"rect\":{\"x\":195.15,\"y\":-30.44,\"w\":106.58,\"h\":38.06},\"params\":{\"nib\":2.95,\"xNibs\":2.35,\"ascNibs\":1.66,\"descNibs\":1.82,\"interlineNibs\":0.22,\"showAsc\":false,\"showDesc\":false,\"slant\":false,\"slantAngle\":4.3,\"slantSpacing\":10.49,\"bounds\":false,\"ladder\":true,\"lineStyle\":\"thin\"}},{\"type\":\"ruling\",\"anchor\":\"text\",\"rect\":{\"x\":7.42,\"y\":104.66,\"w\":179.68,\"h\":111.3},\"params\":{\"nib\":3.58,\"xNibs\":3.16,\"ascNibs\":1.5,\"descNibs\":5.05,\"interlineNibs\":0.35,\"showAsc\":false,\"showDesc\":true,\"slant\":false,\"slantAngle\":21.54,\"slantSpacing\":24.8,\"bounds\":true,\"ladder\":true,\"lineStyle\":\"thin\"}},{\"type\":\"ruling\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"nib\":5.88,\"xNibs\":2.03,\"ascNibs\":4.38,\"descNibs\":1.5,\"interlineNibs\":6.65,\"showAsc\":false,\"showDesc\":false,\"slant\":true,\"slantAngle\":22.1,\"slantSpacing\":10,\"bounds\":true,\"ladder\":true,\"lineStyle\":\"thin\"}},{\"type\":\"ruling\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"nib\":1.23,\"xNibs\":2.24,\"ascNibs\":1.1,\"descNibs\":1.49,\"interlineNibs\":4,\"showAsc\":true,\"showDesc\":true,\"slant\":true,\"slantAngle\":27.31,\"slantSpacing\":32.75,\"bounds\":true,\"ladder\":true,\"lineStyle\":\"thin\"}},{\"type\":\"plait\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"tw\":19.049999999999997,\"th\":19.049999999999997,\"cols\":8,\"rows\":3,\"cord\":4.53,\"shade\":\"205\",\"outline\":true,\"tiles\":false,\"sizeBy\":\"area\",\"areaW\":152.39999999999998,\"areaH\":71.75,\"squareLock\":true,\"cordMode\":\"ratio\",\"cordRatio\":0.33629330380840533}},{\"type\":\"ruling\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"nib\":3.58,\"xNibs\":3.58,\"ascNibs\":1.5,\"descNibs\":4.52,\"interlineNibs\":7.04,\"showAsc\":false,\"showDesc\":true,\"slant\":false,\"slantAngle\":13.21,\"slantSpacing\":10,\"bounds\":false,\"ladder\":false,\"lineStyle\":\"bold\"}},{\"type\":\"plait\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"tw\":37.128,\"th\":15.05,\"cols\":5,\"rows\":5,\"cord\":3.068488154871407,\"shade\":\"none\",\"outline\":false,\"tiles\":true,\"sizeBy\":\"area\",\"areaW\":185.64,\"areaH\":75.25,\"squareLock\":false,\"cordMode\":\"ratio\",\"cordRatio\":0.22}},{\"type\":\"ruling\",\"anchor\":\"text\",\"rect\":{\"x\":3.94,\"y\":-48.77,\"w\":47.67,\"h\":87.61},\"params\":{\"nib\":0.62,\"xNibs\":4,\"ascNibs\":4.25,\"descNibs\":4.98,\"interlineNibs\":3.92,\"showAsc\":false,\"showDesc\":false,\"slant\":false,\"slantAngle\":16.2,\"slantSpacing\":21.09,\"bounds\":true,\"ladder\":true,\"lineStyle\":\"bold\"}},{\"type\":\"ruling\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"nib\":4.37,\"xNibs\":4,\"ascNibs\":1.5,\"descNibs\":1.5,\"interlineNibs\":4.96,\"showAsc\":false,\"showDesc\":false,\"slant\":true,\"slantAngle\":12.37,\"slantSpacing\":29.15,\"bounds\":true,\"ladder\":false,\"lineStyle\":\"thin\"}},{\"type\":\"plait\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"tw\":21.31,\"th\":11.79,\"cols\":1,\"rows\":1,\"cord\":8.665730594679978,\"shade\":\"205\",\"outline\":true,\"tiles\":true,\"sizeBy\":\"tile\",\"areaW\":21.31,\"areaH\":11.79,\"squareLock\":true,\"cordMode\":\"ratio\",\"cordRatio\":0.84}}]}",
+   "notes": [
+    "Skipped 18 blocks of a kind this version doesn’t know."
+   ]
+  },
+  {
+   "folio": "{\"v\":1,\"margins\":{\"kind\":\"canon\"},\"blocks\":[]}",
+   "notes": []
+  },
+  {
+   "folio": "{\"v\":1,\"margins\":{\"kind\":\"canon\"},\"blocks\":[]}",
+   "notes": []
+  },
+  {
+   "folio": "{\"v\":1,\"margins\":{\"kind\":\"canon\"},\"blocks\":[]}",
+   "notes": []
+  },
+  {
+   "folio": "{\"v\":1,\"margins\":{\"kind\":\"custom\",\"top\":1.69,\"bottom\":45.78,\"inner\":25.4,\"outer\":28.31},\"blocks\":[]}",
+   "notes": []
+  },
+  {
+   "folio": "{\"v\":1,\"margins\":{\"kind\":\"canon\"},\"blocks\":[{\"type\":\"ruling\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"nib\":3.26,\"xNibs\":4.99,\"ascNibs\":1.5,\"descNibs\":0.55,\"interlineNibs\":0,\"showAsc\":true,\"showDesc\":false,\"slant\":true,\"slantAngle\":0,\"slantSpacing\":36.32,\"bounds\":true,\"ladder\":true,\"lineStyle\":\"bold\"}}]}",
+   "notes": []
+  },
+  {
+   "folio": "{\"v\":1,\"margins\":{\"kind\":\"canon\"},\"blocks\":[{\"type\":\"ruling\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"nib\":3,\"xNibs\":4,\"ascNibs\":0.31,\"descNibs\":1e-320,\"interlineNibs\":5.74,\"showAsc\":false,\"showDesc\":false,\"slant\":true,\"slantAngle\":3.74,\"slantSpacing\":18.56,\"bounds\":true,\"ladder\":true,\"lineStyle\":\"thin\"}},{\"type\":\"ruling\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"nib\":0.25,\"xNibs\":3.57,\"ascNibs\":3.93,\"descNibs\":0.77,\"interlineNibs\":0.9,\"showAsc\":false,\"showDesc\":true,\"slant\":false,\"slantAngle\":13.56,\"slantSpacing\":10.18,\"bounds\":false,\"ladder\":true,\"lineStyle\":\"thin\"}},{\"type\":\"ruling\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"nib\":2.47,\"xNibs\":6.53,\"ascNibs\":1.5,\"descNibs\":3.33,\"interlineNibs\":5.18,\"showAsc\":false,\"showDesc\":false,\"slant\":true,\"slantAngle\":19.98,\"slantSpacing\":39.29,\"bounds\":false,\"ladder\":false,\"lineStyle\":\"bold\"}}]}",
+   "notes": []
+  },
+  {
+   "folio": "{\"v\":1,\"margins\":{\"kind\":\"canon\"},\"blocks\":[{\"type\":\"ruling\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"nib\":3,\"xNibs\":4,\"ascNibs\":1.5,\"descNibs\":1.5,\"interlineNibs\":4,\"showAsc\":false,\"showDesc\":false,\"slant\":false,\"slantAngle\":0,\"slantSpacing\":10,\"bounds\":false,\"ladder\":true,\"lineStyle\":\"thin\"}}]}",
+   "notes": [
+    "Skipped 1 block of a kind this version doesn’t know."
+   ]
+  },
+  {
+   "folio": "{\"v\":1,\"margins\":{\"kind\":\"equal\",\"m\":29.7},\"blocks\":[{\"type\":\"ruling\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"nib\":2.93,\"xNibs\":6.32,\"ascNibs\":2.15,\"descNibs\":0.03,\"interlineNibs\":4.34,\"showAsc\":true,\"showDesc\":false,\"slant\":true,\"slantAngle\":3.11,\"slantSpacing\":23.84,\"bounds\":true,\"ladder\":false,\"lineStyle\":\"thin\"}}]}",
+   "notes": [
+    "Skipped 2 blocks of a kind this version doesn’t know."
+   ]
+  },
+  {
+   "folio": "{\"v\":1,\"margins\":{\"kind\":\"custom\",\"top\":54.4,\"bottom\":66.62,\"inner\":25.4,\"outer\":47.52},\"blocks\":[{\"type\":\"ruling\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"nib\":4.64,\"xNibs\":3.22,\"ascNibs\":0.77,\"descNibs\":1.5,\"interlineNibs\":5.98,\"showAsc\":false,\"showDesc\":true,\"slant\":true,\"slantAngle\":0,\"slantSpacing\":16.33,\"bounds\":true,\"ladder\":true,\"lineStyle\":\"bold\"}},{\"type\":\"ruling\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"nib\":3,\"xNibs\":7.74,\"ascNibs\":4.68,\"descNibs\":2.05,\"interlineNibs\":0.25,\"showAsc\":true,\"showDesc\":false,\"slant\":false,\"slantAngle\":0,\"slantSpacing\":37.89,\"bounds\":false,\"ladder\":true,\"lineStyle\":\"bold\"}},{\"type\":\"plait\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"tw\":20.59,\"th\":10.19,\"cols\":2,\"rows\":3,\"cord\":0.3653106466655759,\"shade\":\"165\",\"outline\":true,\"tiles\":false,\"sizeBy\":\"tile\",\"areaW\":41.18,\"areaH\":30.57,\"squareLock\":true,\"cordMode\":\"ratio\",\"cordRatio\":0.04}}]}",
+   "notes": [
+    "Skipped 1 block of a kind this version doesn’t know."
+   ]
+  },
+  {
+   "folio": "{\"v\":1,\"margins\":{\"kind\":\"canon\"},\"blocks\":[{\"type\":\"plait\",\"anchor\":\"text\",\"rect\":{\"x\":72.52,\"y\":0,\"w\":52.83,\"h\":88.82},\"params\":{\"tw\":19.049999999999997,\"th\":39.05,\"cols\":7,\"rows\":3,\"cord\":6.334891431731617,\"shade\":\"205\",\"outline\":true,\"tiles\":false,\"sizeBy\":\"tile\",\"areaW\":133.34999999999997,\"areaH\":117.14999999999999,\"squareLock\":true,\"cordMode\":\"ratio\",\"cordRatio\":0.37}},{\"type\":\"plait\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"tw\":4.048571428571429,\"th\":31.16,\"cols\":7,\"rows\":8,\"cord\":0.24088951784642765,\"shade\":\"165\",\"outline\":false,\"tiles\":false,\"sizeBy\":\"area\",\"areaW\":28.34,\"areaH\":249.28,\"squareLock\":false,\"cordMode\":\"ratio\",\"cordRatio\":0.06}}]}",
+   "notes": [
+    "Skipped 1 block of a kind this version doesn’t know."
+   ]
+  },
+  {
+   "folio": "{\"v\":1,\"margins\":{\"kind\":\"canon\"},\"blocks\":[{\"type\":\"plait\",\"anchor\":\"text\",\"rect\":{\"x\":0,\"y\":203.39,\"w\":149.82,\"h\":126.46},\"params\":{\"tw\":19.049999999999997,\"th\":19.049999999999997,\"cols\":5,\"rows\":8,\"cord\":9.85,\"shade\":\"205\",\"outline\":false,\"tiles\":false,\"sizeBy\":\"area\",\"areaW\":95.24999999999999,\"areaH\":168.47,\"squareLock\":true,\"cordMode\":\"fixed\",\"cordRatio\":0.7312337842191594}}]}",
+   "notes": []
+  },
+  {
+   "folio": "{\"v\":1,\"margins\":{\"kind\":\"canon\"},\"blocks\":[]}",
+   "notes": []
+  },
+  {
+   "folio": "{\"v\":1,\"margins\":{\"kind\":\"custom\",\"top\":49.21,\"bottom\":67.33,\"inner\":58.34,\"outer\":19.74},\"blocks\":[{\"type\":\"ruling\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"nib\":3,\"xNibs\":4,\"ascNibs\":1.5,\"descNibs\":1.5,\"interlineNibs\":4,\"showAsc\":false,\"showDesc\":false,\"slant\":false,\"slantAngle\":0,\"slantSpacing\":10,\"bounds\":false,\"ladder\":true,\"lineStyle\":\"thin\"}}]}",
+   "notes": [
+    "Skipped 2 blocks of a kind this version doesn’t know."
+   ]
+  },
+  {
+   "folio": "{\"v\":1,\"margins\":{\"kind\":\"canon\"},\"blocks\":[{\"type\":\"ruling\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"nib\":5.39,\"xNibs\":2.88,\"ascNibs\":5.56,\"descNibs\":5.83,\"interlineNibs\":5.9,\"showAsc\":false,\"showDesc\":false,\"slant\":false,\"slantAngle\":28.2,\"slantSpacing\":36.34,\"bounds\":true,\"ladder\":false,\"lineStyle\":\"thin\"}}]}",
+   "notes": [
+    "Skipped 2 blocks of a kind this version doesn’t know."
+   ]
+  },
+  {
+   "folio": "{\"v\":1,\"margins\":{\"kind\":\"custom\",\"top\":25.4,\"bottom\":38.44,\"inner\":49.43,\"outer\":22.5},\"blocks\":[]}",
+   "notes": []
+  },
+  {
+   "folio": "{\"v\":1,\"margins\":{\"kind\":\"canon\"},\"blocks\":[]}",
+   "notes": []
+  },
+  {
+   "folio": "{\"v\":1,\"margins\":{\"kind\":\"custom\",\"top\":43.93,\"bottom\":27.19,\"inner\":30.51,\"outer\":51},\"blocks\":[]}",
+   "notes": [
+    "Skipped 1 block of a kind this version doesn’t know."
+   ]
+  },
+  {
+   "folio": "{\"v\":1,\"margins\":{\"kind\":\"canon\"},\"blocks\":[]}",
+   "notes": []
+  },
+  {
+   "folio": "{\"v\":1,\"margins\":{\"kind\":\"custom\",\"top\":37.41,\"bottom\":67.52,\"inner\":25.4,\"outer\":1.01},\"blocks\":[{\"type\":\"plait\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"tw\":19.049999999999997,\"th\":19.049999999999997,\"cols\":8,\"rows\":5,\"cord\":6.35,\"shade\":\"205\",\"outline\":true,\"tiles\":true,\"sizeBy\":\"tile\",\"areaW\":152.39999999999998,\"areaH\":95.24999999999999,\"squareLock\":true,\"cordMode\":\"ratio\",\"cordRatio\":0.47140452079103173}}]}",
+   "notes": [
+    "Skipped 1 block of a kind this version doesn’t know."
+   ]
+  },
+  {
+   "folio": "{\"v\":1,\"margins\":{\"kind\":\"canon\"},\"blocks\":[{\"type\":\"plait\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"tw\":24.7,\"th\":9.36,\"cols\":4,\"rows\":6,\"cord\":1.38,\"shade\":\"205\",\"outline\":true,\"tiles\":true,\"sizeBy\":\"tile\",\"areaW\":98.8,\"areaH\":56.16,\"squareLock\":false,\"cordMode\":\"fixed\",\"cordRatio\":0.15766689733637762}}]}",
+   "notes": [
+    "Skipped 1 block of a kind this version doesn’t know."
+   ]
+  },
+  {
+   "folio": "{\"v\":1,\"margins\":{\"kind\":\"canon\"},\"blocks\":[]}",
+   "notes": []
+  },
+  {
+   "folio": "{\"v\":1,\"margins\":{\"kind\":\"canon\"},\"blocks\":[{\"type\":\"plait\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"tw\":90.815,\"th\":90.815,\"cols\":2,\"rows\":1,\"cord\":38.749298279264266,\"shade\":\"205\",\"outline\":true,\"tiles\":true,\"sizeBy\":\"area\",\"areaW\":181.63,\"areaH\":20.68,\"squareLock\":true,\"cordMode\":\"ratio\",\"cordRatio\":0.6034221566809003}},{\"type\":\"plait\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"tw\":15.04,\"th\":15.04,\"cols\":6,\"rows\":9,\"cord\":2.6587214972614186,\"shade\":\"235\",\"outline\":true,\"tiles\":true,\"sizeBy\":\"area\",\"areaW\":90.24,\"areaH\":141.51,\"squareLock\":true,\"cordMode\":\"ratio\",\"cordRatio\":0.25}}]}",
+   "notes": []
+  },
+  {
+   "folio": "{\"v\":1,\"margins\":{\"kind\":\"canon\"},\"blocks\":[{\"type\":\"ruling\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"nib\":2.59,\"xNibs\":4.5,\"ascNibs\":2.39,\"descNibs\":1.5,\"interlineNibs\":3.93,\"showAsc\":true,\"showDesc\":true,\"slant\":true,\"slantAngle\":0,\"slantSpacing\":16.47,\"bounds\":true,\"ladder\":true,\"lineStyle\":\"thin\"}}]}",
+   "notes": [
+    "Skipped 2 blocks of a kind this version doesn’t know."
+   ]
+  },
+  {
+   "folio": "{\"v\":1,\"margins\":{\"kind\":\"custom\",\"top\":54.84,\"bottom\":33.54,\"inner\":18.64,\"outer\":0},\"blocks\":[{\"type\":\"ruling\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"nib\":3.41,\"xNibs\":4,\"ascNibs\":4.3,\"descNibs\":1.42,\"interlineNibs\":7.36,\"showAsc\":false,\"showDesc\":true,\"slant\":false,\"slantAngle\":21.51,\"slantSpacing\":26.74,\"bounds\":false,\"ladder\":false,\"lineStyle\":\"thin\"}},{\"type\":\"ruling\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"nib\":4.9,\"xNibs\":2.63,\"ascNibs\":1e-320,\"descNibs\":5.11,\"interlineNibs\":4,\"showAsc\":false,\"showDesc\":true,\"slant\":false,\"slantAngle\":14.59,\"slantSpacing\":25.83,\"bounds\":true,\"ladder\":true,\"lineStyle\":\"bold\"}},{\"type\":\"plait\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"tw\":24.88,\"th\":13.716,\"cols\":8,\"rows\":10,\"cord\":0.6005823976462168,\"shade\":\"205\",\"outline\":false,\"tiles\":false,\"sizeBy\":\"area\",\"areaW\":199.04,\"areaH\":137.16,\"squareLock\":false,\"cordMode\":\"ratio\",\"cordRatio\":0.05}}]}",
+   "notes": []
+  },
+  {
+   "folio": "{\"v\":1,\"margins\":{\"kind\":\"canon\"},\"blocks\":[]}",
+   "notes": []
+  },
+  {
+   "folio": "{\"v\":1,\"margins\":{\"kind\":\"canon\"},\"blocks\":[]}",
+   "notes": [
+    "Skipped 2 blocks of a kind this version doesn’t know."
+   ]
+  },
+  {
+   "folio": "{\"v\":1,\"margins\":{\"kind\":\"canon\"},\"blocks\":[{\"type\":\"ruling\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"nib\":3,\"xNibs\":1.36,\"ascNibs\":4.68,\"descNibs\":5.6,\"interlineNibs\":7.27,\"showAsc\":false,\"showDesc\":false,\"slant\":false,\"slantAngle\":10.87,\"slantSpacing\":10,\"bounds\":false,\"ladder\":true,\"lineStyle\":\"thin\"}}]}",
+   "notes": []
+  },
+  {
+   "folio": "{\"v\":1,\"margins\":{\"kind\":\"canon\"},\"blocks\":[]}",
+   "notes": []
+  },
+  {
+   "folio": "{\"v\":1,\"margins\":{\"kind\":\"canon\"},\"blocks\":[{\"type\":\"ruling\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"nib\":3,\"xNibs\":4,\"ascNibs\":1.5,\"descNibs\":1.5,\"interlineNibs\":4,\"showAsc\":false,\"showDesc\":false,\"slant\":false,\"slantAngle\":0,\"slantSpacing\":10,\"bounds\":false,\"ladder\":true,\"lineStyle\":\"thin\"}}]}",
+   "notes": []
+  },
+  {
+   "folio": "{\"v\":1,\"margins\":{\"kind\":\"canon\"},\"blocks\":[{\"type\":\"plait\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"tw\":2.17,\"th\":16.515,\"cols\":8,\"rows\":2,\"cord\":8.79,\"shade\":\"205\",\"outline\":false,\"tiles\":true,\"sizeBy\":\"area\",\"areaW\":17.36,\"areaH\":33.03,\"squareLock\":false,\"cordMode\":\"fixed\",\"cordRatio\":0.29}}]}",
+   "notes": [
+    "Skipped 1 block of a kind this version doesn’t know."
+   ]
+  },
+  {
+   "folio": "{\"v\":1,\"margins\":{\"kind\":\"canon\"},\"blocks\":[{\"type\":\"plait\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"tw\":13.856363636363636,\"th\":13.856363636363636,\"cols\":11,\"rows\":9,\"cord\":3.52725432834939,\"shade\":\"165\",\"outline\":true,\"tiles\":true,\"sizeBy\":\"area\",\"areaW\":152.42,\"areaH\":135.85,\"squareLock\":true,\"cordMode\":\"ratio\",\"cordRatio\":0.36}},{\"type\":\"ruling\",\"anchor\":\"text\",\"rect\":{\"x\":116.67,\"y\":142.27,\"w\":84.66,\"h\":142.98},\"params\":{\"nib\":3,\"xNibs\":4,\"ascNibs\":1.5,\"descNibs\":1.5,\"interlineNibs\":4,\"showAsc\":false,\"showDesc\":false,\"slant\":false,\"slantAngle\":0,\"slantSpacing\":10,\"bounds\":false,\"ladder\":true,\"lineStyle\":\"thin\"}},{\"type\":\"ruling\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"nib\":3,\"xNibs\":3.01,\"ascNibs\":4.55,\"descNibs\":5.72,\"interlineNibs\":2.1,\"showAsc\":true,\"showDesc\":false,\"slant\":false,\"slantAngle\":5.4,\"slantSpacing\":3.02,\"bounds\":false,\"ladder\":false,\"lineStyle\":\"thin\"}}]}",
+   "notes": []
+  },
+  {
+   "folio": "{\"v\":1,\"margins\":{\"kind\":\"equal\",\"m\":25.4},\"blocks\":[{\"type\":\"plait\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"tw\":19.049999999999997,\"th\":19.049999999999997,\"cols\":8,\"rows\":5,\"cord\":6.35,\"shade\":\"205\",\"outline\":true,\"tiles\":true,\"sizeBy\":\"tile\",\"areaW\":152.39999999999998,\"areaH\":95.24999999999999,\"squareLock\":true,\"cordMode\":\"ratio\",\"cordRatio\":0.47140452079103173}}]}",
+   "notes": [
+    "Skipped 2 blocks of a kind this version doesn’t know."
+   ]
+  },
+  {
+   "folio": "{\"v\":1,\"margins\":{\"kind\":\"canon\"},\"blocks\":[]}",
+   "notes": [
+    "Skipped 1 block of a kind this version doesn’t know."
+   ]
+  },
+  {
+   "folio": "{\"v\":1,\"margins\":{\"kind\":\"canon\"},\"blocks\":[{\"type\":\"ruling\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"nib\":3,\"xNibs\":4,\"ascNibs\":1.5,\"descNibs\":1.5,\"interlineNibs\":4,\"showAsc\":false,\"showDesc\":false,\"slant\":false,\"slantAngle\":0,\"slantSpacing\":10,\"bounds\":false,\"ladder\":true,\"lineStyle\":\"thin\"}},{\"type\":\"ruling\",\"anchor\":\"page\",\"rect\":{\"x\":100.33,\"y\":274.92,\"w\":182.82,\"h\":107.56},\"params\":{\"nib\":3,\"xNibs\":4,\"ascNibs\":1.5,\"descNibs\":1.5,\"interlineNibs\":4,\"showAsc\":false,\"showDesc\":false,\"slant\":false,\"slantAngle\":0,\"slantSpacing\":10,\"bounds\":false,\"ladder\":true,\"lineStyle\":\"thin\"}}]}",
+   "notes": [
+    "Skipped 2 blocks of a kind this version doesn’t know."
+   ]
+  },
+  {
+   "folio": "{\"v\":1,\"margins\":{\"kind\":\"custom\",\"top\":25.4,\"bottom\":25.4,\"inner\":24.65,\"outer\":25.4},\"blocks\":[{\"type\":\"plait\",\"anchor\":\"page\",\"rect\":{\"x\":-30.87,\"y\":81.38,\"w\":124.89,\"h\":1e-320},\"params\":{\"tw\":16.3025,\"th\":16.3025,\"cols\":8,\"rows\":3,\"cord\":3.8041107390969175,\"shade\":\"205\",\"outline\":true,\"tiles\":true,\"sizeBy\":\"area\",\"areaW\":130.42,\"areaH\":60.95,\"squareLock\":true,\"cordMode\":\"ratio\",\"cordRatio\":0.33}}]}",
+   "notes": []
+  },
+  {
+   "folio": "{\"v\":1,\"margins\":{\"kind\":\"custom\",\"top\":13.8,\"bottom\":0,\"inner\":25.4,\"outer\":44.25},\"blocks\":[{\"type\":\"ruling\",\"anchor\":\"page\",\"rect\":{\"x\":289.65,\"y\":107.33,\"w\":141.48,\"h\":63.09},\"params\":{\"nib\":3.5,\"xNibs\":7.26,\"ascNibs\":1.04,\"descNibs\":4.11,\"interlineNibs\":4,\"showAsc\":false,\"showDesc\":false,\"slant\":false,\"slantAngle\":6.75,\"slantSpacing\":34.14,\"bounds\":false,\"ladder\":true,\"lineStyle\":\"thin\"}},{\"type\":\"ruling\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"nib\":3,\"xNibs\":4,\"ascNibs\":1.5,\"descNibs\":1.5,\"interlineNibs\":4,\"showAsc\":false,\"showDesc\":false,\"slant\":false,\"slantAngle\":0,\"slantSpacing\":10,\"bounds\":false,\"ladder\":true,\"lineStyle\":\"thin\"}}]}",
+   "notes": []
+  },
+  {
+   "folio": "{\"v\":1,\"margins\":{\"kind\":\"custom\",\"top\":22.91,\"bottom\":59.94,\"inner\":3.33,\"outer\":58.52},\"blocks\":[{\"type\":\"plait\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"tw\":19.049999999999997,\"th\":19.049999999999997,\"cols\":1,\"rows\":6,\"cord\":5.32,\"shade\":\"205\",\"outline\":true,\"tiles\":true,\"sizeBy\":\"area\",\"areaW\":19.049999999999997,\"areaH\":121.89999999999999,\"squareLock\":true,\"cordMode\":\"fixed\",\"cordRatio\":0.3949404804107542}},{\"type\":\"ruling\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"nib\":3,\"xNibs\":7.26,\"ascNibs\":3.32,\"descNibs\":0.96,\"interlineNibs\":4.8,\"showAsc\":true,\"showDesc\":true,\"slant\":true,\"slantAngle\":0,\"slantSpacing\":10,\"bounds\":true,\"ladder\":true,\"lineStyle\":\"thin\"}}]}",
+   "notes": [
+    "Skipped 2 blocks of a kind this version doesn’t know."
+   ]
+  },
+  {
+   "folio": "{\"v\":1,\"margins\":{\"kind\":\"canon\"},\"blocks\":[{\"type\":\"plait\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"tw\":10.71,\"th\":19.049999999999997,\"cols\":8,\"rows\":8,\"cord\":4.574518318522462,\"shade\":\"none\",\"outline\":true,\"tiles\":false,\"sizeBy\":\"tile\",\"areaW\":85.68,\"areaH\":152.39999999999998,\"squareLock\":false,\"cordMode\":\"ratio\",\"cordRatio\":0.49}}]}",
+   "notes": [
+    "Skipped 1 block of a kind this version doesn’t know."
+   ]
+  },
+  {
+   "folio": "{\"v\":1,\"margins\":{\"kind\":\"canon\"},\"blocks\":[]}",
+   "notes": []
+  },
+  {
+   "folio": "{\"v\":1,\"margins\":{\"kind\":\"canon\"},\"blocks\":[{\"type\":\"ruling\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"nib\":5.75,\"xNibs\":7.17,\"ascNibs\":2.66,\"descNibs\":0.23,\"interlineNibs\":2.73,\"showAsc\":true,\"showDesc\":false,\"slant\":true,\"slantAngle\":13.55,\"slantSpacing\":12.8,\"bounds\":true,\"ladder\":true,\"lineStyle\":\"bold\"}},{\"type\":\"ruling\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"nib\":6.29,\"xNibs\":3.59,\"ascNibs\":0.88,\"descNibs\":5.62,\"interlineNibs\":7.96,\"showAsc\":false,\"showDesc\":false,\"slant\":true,\"slantAngle\":6.15,\"slantSpacing\":29.17,\"bounds\":false,\"ladder\":true,\"lineStyle\":\"bold\"}}]}",
+   "notes": []
+  },
+  {
+   "folio": "{\"v\":1,\"margins\":{\"kind\":\"canon\"},\"blocks\":[]}",
+   "notes": []
+  },
+  {
+   "folio": "{\"v\":1,\"margins\":{\"kind\":\"equal\",\"m\":25.4},\"blocks\":[{\"type\":\"ruling\",\"anchor\":\"text\",\"rect\":{\"x\":1e-320,\"y\":263.8,\"w\":42.67,\"h\":164.2},\"params\":{\"nib\":2.96,\"xNibs\":4,\"ascNibs\":0.54,\"descNibs\":5.41,\"interlineNibs\":0.15,\"showAsc\":true,\"showDesc\":true,\"slant\":false,\"slantAngle\":13.87,\"slantSpacing\":5.23,\"bounds\":false,\"ladder\":true,\"lineStyle\":\"thin\"}}]}",
+   "notes": []
+  },
+  {
+   "folio": "{\"v\":1,\"margins\":{\"kind\":\"canon\"},\"blocks\":[]}",
+   "notes": []
+  },
+  {
+   "folio": "{\"v\":1,\"margins\":{\"kind\":\"canon\"},\"blocks\":[{\"type\":\"plait\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"tw\":7.4,\"th\":4.964444444444444,\"cols\":5,\"rows\":9,\"cord\":3.06,\"shade\":\"235\",\"outline\":true,\"tiles\":false,\"sizeBy\":\"area\",\"areaW\":37,\"areaH\":44.68,\"squareLock\":false,\"cordMode\":\"fixed\",\"cordRatio\":0.7422409562502595}}]}",
+   "notes": []
+  },
+  {
+   "folio": "{\"v\":1,\"margins\":{\"kind\":\"equal\",\"m\":34.1},\"blocks\":[{\"type\":\"plait\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"tw\":128.49,\"th\":24.145,\"cols\":1,\"rows\":8,\"cord\":0.2372966994117737,\"shade\":\"235\",\"outline\":false,\"tiles\":false,\"sizeBy\":\"area\",\"areaW\":128.49,\"areaH\":193.16,\"squareLock\":false,\"cordMode\":\"ratio\",\"cordRatio\":0.01}},{\"type\":\"plait\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"tw\":14.7,\"th\":5.25,\"cols\":9,\"rows\":10,\"cord\":6.35,\"shade\":\"205\",\"outline\":true,\"tiles\":true,\"sizeBy\":\"tile\",\"areaW\":132.29999999999998,\"areaH\":52.5,\"squareLock\":true,\"cordMode\":\"fixed\",\"cordRatio\":0.14}}]}",
+   "notes": []
+  },
+  {
+   "folio": "{\"v\":1,\"margins\":{\"kind\":\"canon\"},\"blocks\":[{\"type\":\"plait\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"tw\":4.72,\"th\":13,\"cols\":1,\"rows\":5,\"cord\":1.4197189005580981,\"shade\":\"235\",\"outline\":false,\"tiles\":true,\"sizeBy\":\"tile\",\"areaW\":4.72,\"areaH\":65,\"squareLock\":false,\"cordMode\":\"ratio\",\"cordRatio\":0.32}},{\"type\":\"ruling\",\"anchor\":\"page\",\"rect\":{\"x\":212.36,\"y\":70.01,\"w\":58.41,\"h\":153.52},\"params\":{\"nib\":3,\"xNibs\":4,\"ascNibs\":1.5,\"descNibs\":1.5,\"interlineNibs\":4,\"showAsc\":false,\"showDesc\":false,\"slant\":false,\"slantAngle\":0,\"slantSpacing\":10,\"bounds\":false,\"ladder\":true,\"lineStyle\":\"thin\"}}]}",
+   "notes": [
+    "Skipped 1 block of a kind this version doesn’t know."
+   ]
+  },
+  {
+   "folio": "{\"v\":1,\"margins\":{\"kind\":\"canon\"},\"blocks\":[]}",
+   "notes": []
+  },
+  {
+   "folio": "{\"v\":1,\"margins\":{\"kind\":\"canon\"},\"blocks\":[]}",
+   "notes": []
+  },
+  {
+   "folio": "{\"v\":1,\"margins\":{\"kind\":\"custom\",\"top\":8.28,\"bottom\":25.4,\"inner\":25.4,\"outer\":55.12},\"blocks\":[]}",
+   "notes": [
+    "Skipped 1 block of a kind this version doesn’t know."
+   ]
+  },
+  {
+   "folio": "{\"v\":1,\"margins\":{\"kind\":\"custom\",\"top\":39.97,\"bottom\":25.4,\"inner\":25.4,\"outer\":50.35},\"blocks\":[]}",
+   "notes": []
+  },
+  {
+   "folio": "{\"v\":1,\"margins\":{\"kind\":\"equal\",\"m\":25.4},\"blocks\":[]}",
+   "notes": []
+  },
+  {
+   "folio": "{\"v\":1,\"margins\":{\"kind\":\"canon\"},\"blocks\":[{\"type\":\"ruling\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"nib\":1.17,\"xNibs\":4,\"ascNibs\":0.44,\"descNibs\":0.56,\"interlineNibs\":5.3,\"showAsc\":false,\"showDesc\":true,\"slant\":false,\"slantAngle\":12.93,\"slantSpacing\":9.29,\"bounds\":false,\"ladder\":true,\"lineStyle\":\"thin\"}},{\"type\":\"ruling\",\"anchor\":\"text\",\"rect\":{\"x\":53.68,\"y\":-32.2,\"w\":39.26,\"h\":188.78},\"params\":{\"nib\":0.54,\"xNibs\":7.55,\"ascNibs\":1.45,\"descNibs\":1.81,\"interlineNibs\":7.5,\"showAsc\":true,\"showDesc\":false,\"slant\":false,\"slantAngle\":14.4,\"slantSpacing\":25.13,\"bounds\":false,\"ladder\":true,\"lineStyle\":\"thin\"}},{\"type\":\"ruling\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"nib\":3,\"xNibs\":7.32,\"ascNibs\":1.44,\"descNibs\":1.5,\"interlineNibs\":1.29,\"showAsc\":true,\"showDesc\":false,\"slant\":true,\"slantAngle\":19.09,\"slantSpacing\":24.02,\"bounds\":true,\"ladder\":true,\"lineStyle\":\"bold\"}},{\"type\":\"ruling\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"nib\":0.35,\"xNibs\":7.62,\"ascNibs\":1.09,\"descNibs\":2.68,\"interlineNibs\":4.97,\"showAsc\":true,\"showDesc\":true,\"slant\":true,\"slantAngle\":0,\"slantSpacing\":15.35,\"bounds\":true,\"ladder\":false,\"lineStyle\":\"thin\"}},{\"type\":\"plait\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"tw\":11.26875,\"th\":21.42833333333333,\"cols\":8,\"rows\":6,\"cord\":6.006122472168401,\"shade\":\"165\",\"outline\":true,\"tiles\":true,\"sizeBy\":\"area\",\"areaW\":90.15,\"areaH\":128.57,\"squareLock\":false,\"cordMode\":\"ratio\",\"cordRatio\":0.602195446293425}},{\"type\":\"ruling\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"nib\":3,\"xNibs\":7.26,\"ascNibs\":1.5,\"descNibs\":1.5,\"interlineNibs\":6.89,\"showAsc\":false,\"showDesc\":false,\"slant\":true,\"slantAngle\":28.14,\"slantSpacing\":5.66,\"bounds\":false,\"ladder\":false,\"lineStyle\":\"bold\"}},{\"type\":\"ruling\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"nib\":5.12,\"xNibs\":4,\"ascNibs\":1.5,\"descNibs\":0.88,\"interlineNibs\":7.52,\"showAsc\":false,\"showDesc\":false,\"slant\":false,\"slantAngle\":0,\"slantSpacing\":22.34,\"bounds\":true,\"ladder\":true,\"lineStyle\":\"bold\"}},{\"type\":\"ruling\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"nib\":3,\"xNibs\":4,\"ascNibs\":1.5,\"descNibs\":0.67,\"interlineNibs\":2.55,\"showAsc\":true,\"showDesc\":false,\"slant\":false,\"slantAngle\":3.99,\"slantSpacing\":17.63,\"bounds\":true,\"ladder\":true,\"lineStyle\":\"thin\"}},{\"type\":\"ruling\",\"anchor\":\"page\",\"rect\":{\"x\":210.12,\"y\":0,\"w\":49.94,\"h\":135.97},\"params\":{\"nib\":3,\"xNibs\":4,\"ascNibs\":1.5,\"descNibs\":1.5,\"interlineNibs\":4,\"showAsc\":false,\"showDesc\":false,\"slant\":false,\"slantAngle\":0,\"slantSpacing\":10,\"bounds\":false,\"ladder\":true,\"lineStyle\":\"thin\"}},{\"type\":\"plait\",\"anchor\":\"text\",\"rect\":{\"x\":277.1,\"y\":18.52,\"w\":173.9,\"h\":60.68},\"params\":{\"tw\":4.778888888888889,\"th\":18.98,\"cols\":9,\"rows\":1,\"cord\":0,\"shade\":\"165\",\"outline\":true,\"tiles\":true,\"sizeBy\":\"area\",\"areaW\":43.01,\"areaH\":18.98,\"squareLock\":false,\"cordMode\":\"ratio\",\"cordRatio\":0}},{\"type\":\"ruling\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"nib\":3,\"xNibs\":4,\"ascNibs\":1.5,\"descNibs\":1.5,\"interlineNibs\":4,\"showAsc\":false,\"showDesc\":false,\"slant\":false,\"slantAngle\":0,\"slantSpacing\":10,\"bounds\":false,\"ladder\":true,\"lineStyle\":\"thin\"}},{\"type\":\"plait\",\"anchor\":\"text\",\"rect\":{\"x\":296.89,\"y\":20.34,\"w\":108.59,\"h\":1e-320},\"params\":{\"tw\":15.74909090909091,\"th\":15.74909090909091,\"cols\":11,\"rows\":10,\"cord\":9.83,\"shade\":\"none\",\"outline\":true,\"tiles\":true,\"sizeBy\":\"area\",\"areaW\":173.24,\"areaH\":162.68,\"squareLock\":true,\"cordMode\":\"fixed\",\"cordRatio\":0.8826997950785198}},{\"type\":\"ruling\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"nib\":4.99,\"xNibs\":3.89,\"ascNibs\":2.89,\"descNibs\":3.01,\"interlineNibs\":4.15,\"showAsc\":false,\"showDesc\":false,\"slant\":true,\"slantAngle\":20.75,\"slantSpacing\":10,\"bounds\":true,\"ladder\":false,\"lineStyle\":\"bold\"}},{\"type\":\"plait\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"tw\":19.049999999999997,\"th\":19.049999999999997,\"cols\":8,\"rows\":5,\"cord\":6.35,\"shade\":\"205\",\"outline\":true,\"tiles\":true,\"sizeBy\":\"tile\",\"areaW\":152.39999999999998,\"areaH\":95.24999999999999,\"squareLock\":true,\"cordMode\":\"ratio\",\"cordRatio\":0.47140452079103173}},{\"type\":\"ruling\",\"anchor\":\"page\",\"rect\":{\"x\":47.57,\"y\":294.61,\"w\":62.68,\"h\":136.94},\"params\":{\"nib\":3,\"xNibs\":4,\"ascNibs\":1.5,\"descNibs\":1.5,\"interlineNibs\":4,\"showAsc\":false,\"showDesc\":false,\"slant\":false,\"slantAngle\":0,\"slantSpacing\":10,\"bounds\":false,\"ladder\":true,\"lineStyle\":\"thin\"}},{\"type\":\"ruling\",\"anchor\":\"page\",\"rect\":{\"x\":261.95,\"y\":257.36,\"w\":25.11,\"h\":45.8},\"params\":{\"nib\":3,\"xNibs\":1.86,\"ascNibs\":4.92,\"descNibs\":3.09,\"interlineNibs\":0.47,\"showAsc\":false,\"showDesc\":false,\"slant\":false,\"slantAngle\":10.18,\"slantSpacing\":7.33,\"bounds\":true,\"ladder\":true,\"lineStyle\":\"bold\"}},{\"type\":\"plait\",\"anchor\":\"text\",\"rect\":{\"x\":178.33,\"y\":-34.34,\"w\":114.13,\"h\":67.54},\"params\":{\"tw\":19.049999999999997,\"th\":19.049999999999997,\"cols\":8,\"rows\":5,\"cord\":6.35,\"shade\":\"205\",\"outline\":true,\"tiles\":true,\"sizeBy\":\"tile\",\"areaW\":152.39999999999998,\"areaH\":95.24999999999999,\"squareLock\":true,\"cordMode\":\"ratio\",\"cordRatio\":0.47140452079103173}},{\"type\":\"ruling\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"nib\":3,\"xNibs\":1.69,\"ascNibs\":3.04,\"descNibs\":3.54,\"interlineNibs\":2.03,\"showAsc\":true,\"showDesc\":false,\"slant\":true,\"slantAngle\":24.41,\"slantSpacing\":10,\"bounds\":false,\"ladder\":false,\"lineStyle\":\"bold\"}},{\"type\":\"plait\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"tw\":27.0725,\"th\":118.29,\"cols\":4,\"rows\":1,\"cord\":6.18,\"shade\":\"235\",\"outline\":false,\"tiles\":false,\"sizeBy\":\"area\",\"areaW\":108.29,\"areaH\":118.29,\"squareLock\":false,\"cordMode\":\"fixed\",\"cordRatio\":0.23417810396527863}},{\"type\":\"ruling\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"nib\":5.47,\"xNibs\":2.98,\"ascNibs\":1.53,\"descNibs\":5.03,\"interlineNibs\":1.13,\"showAsc\":true,\"showDesc\":false,\"slant\":false,\"slantAngle\":8.68,\"slantSpacing\":10,\"bounds\":true,\"ladder\":true,\"lineStyle\":\"thin\"}}]}",
+   "notes": [
+    "Skipped 11 blocks of a kind this version doesn’t know."
+   ]
+  },
+  {
+   "folio": "{\"v\":1,\"margins\":{\"kind\":\"canon\"},\"blocks\":[{\"type\":\"plait\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"tw\":7.167,\"th\":7.167,\"cols\":10,\"rows\":13,\"cord\":0.7,\"shade\":\"165\",\"outline\":true,\"tiles\":true,\"sizeBy\":\"area\",\"areaW\":71.67,\"areaH\":96.77,\"squareLock\":true,\"cordMode\":\"fixed\",\"cordRatio\":0.13812606301955718}},{\"type\":\"ruling\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"nib\":3,\"xNibs\":4,\"ascNibs\":1.5,\"descNibs\":1.5,\"interlineNibs\":4,\"showAsc\":false,\"showDesc\":false,\"slant\":false,\"slantAngle\":0,\"slantSpacing\":10,\"bounds\":false,\"ladder\":true,\"lineStyle\":\"thin\"}}]}",
+   "notes": [
+    "Skipped 1 block of a kind this version doesn’t know."
+   ]
+  },
+  {
+   "folio": "{\"v\":1,\"margins\":{\"kind\":\"canon\"},\"blocks\":[]}",
+   "notes": []
+  },
+  {
+   "folio": "{\"v\":1,\"margins\":{\"kind\":\"canon\"},\"blocks\":[]}",
+   "notes": []
+  },
+  {
+   "folio": "{\"v\":1,\"margins\":{\"kind\":\"equal\",\"m\":14.82},\"blocks\":[]}",
+   "notes": []
+  },
+  {
+   "folio": "{\"v\":1,\"margins\":{\"kind\":\"canon\"},\"blocks\":[{\"type\":\"ruling\",\"anchor\":\"text\",\"rect\":{\"x\":219.69,\"y\":229.44,\"w\":168.79,\"h\":69.26},\"params\":{\"nib\":6.15,\"xNibs\":4,\"ascNibs\":1.87,\"descNibs\":1.59,\"interlineNibs\":3.31,\"showAsc\":true,\"showDesc\":false,\"slant\":false,\"slantAngle\":13.48,\"slantSpacing\":8.58,\"bounds\":false,\"ladder\":false,\"lineStyle\":\"bold\"}},{\"type\":\"plait\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"tw\":19.049999999999997,\"th\":19.049999999999997,\"cols\":8,\"rows\":5,\"cord\":6.35,\"shade\":\"205\",\"outline\":true,\"tiles\":true,\"sizeBy\":\"tile\",\"areaW\":152.39999999999998,\"areaH\":95.24999999999999,\"squareLock\":true,\"cordMode\":\"ratio\",\"cordRatio\":0.47140452079103173}},{\"type\":\"ruling\",\"anchor\":\"text\",\"rect\":{\"x\":198.9,\"y\":200.95,\"w\":116.41,\"h\":49.82},\"params\":{\"nib\":5.38,\"xNibs\":6.65,\"ascNibs\":3.8,\"descNibs\":5.32,\"interlineNibs\":0.8,\"showAsc\":true,\"showDesc\":false,\"slant\":false,\"slantAngle\":17.77,\"slantSpacing\":23.79,\"bounds\":false,\"ladder\":true,\"lineStyle\":\"thin\"}}]}",
+   "notes": [
+    "Skipped 1 block of a kind this version doesn’t know."
+   ]
+  },
+  {
+   "folio": "{\"v\":1,\"margins\":{\"kind\":\"canon\"},\"blocks\":[{\"type\":\"ruling\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"nib\":3.62,\"xNibs\":1.55,\"ascNibs\":2.26,\"descNibs\":4.49,\"interlineNibs\":3.42,\"showAsc\":false,\"showDesc\":true,\"slant\":true,\"slantAngle\":0,\"slantSpacing\":7.71,\"bounds\":false,\"ladder\":false,\"lineStyle\":\"thin\"}},{\"type\":\"ruling\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"nib\":3,\"xNibs\":4,\"ascNibs\":1.5,\"descNibs\":1.5,\"interlineNibs\":4,\"showAsc\":false,\"showDesc\":false,\"slant\":false,\"slantAngle\":0,\"slantSpacing\":10,\"bounds\":false,\"ladder\":true,\"lineStyle\":\"thin\"}}]}",
+   "notes": [
+    "Skipped 1 block of a kind this version doesn’t know."
+   ]
+  },
+  {
+   "folio": "{\"v\":1,\"margins\":{\"kind\":\"canon\"},\"blocks\":[{\"type\":\"ruling\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"nib\":7.48,\"xNibs\":4.91,\"ascNibs\":0.4,\"descNibs\":0.9,\"interlineNibs\":4.42,\"showAsc\":false,\"showDesc\":false,\"slant\":true,\"slantAngle\":26.15,\"slantSpacing\":7.66,\"bounds\":false,\"ladder\":true,\"lineStyle\":\"thin\"}}]}",
+   "notes": [
+    "Skipped 2 blocks of a kind this version doesn’t know."
+   ]
+  },
+  {
+   "folio": "{\"v\":1,\"margins\":{\"kind\":\"canon\"},\"blocks\":[{\"type\":\"ruling\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"nib\":2.27,\"xNibs\":7.31,\"ascNibs\":4.78,\"descNibs\":1.43,\"interlineNibs\":4,\"showAsc\":true,\"showDesc\":true,\"slant\":false,\"slantAngle\":0,\"slantSpacing\":36.26,\"bounds\":false,\"ladder\":false,\"lineStyle\":\"thin\"}},{\"type\":\"plait\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"tw\":19.049999999999997,\"th\":37.58,\"cols\":11,\"rows\":1,\"cord\":15.122484405510551,\"shade\":\"205\",\"outline\":true,\"tiles\":true,\"sizeBy\":\"tile\",\"areaW\":209.54999999999995,\"areaH\":37.58,\"squareLock\":false,\"cordMode\":\"ratio\",\"cordRatio\":0.89}}]}",
+   "notes": []
+  },
+  {
+   "folio": "{\"v\":1,\"margins\":{\"kind\":\"canon\"},\"blocks\":[{\"type\":\"ruling\",\"anchor\":\"text\",\"rect\":{\"x\":5.34,\"y\":-13.71,\"w\":126.62,\"h\":180.51},\"params\":{\"nib\":3,\"xNibs\":4,\"ascNibs\":1.5,\"descNibs\":1.5,\"interlineNibs\":4,\"showAsc\":false,\"showDesc\":false,\"slant\":false,\"slantAngle\":0,\"slantSpacing\":10,\"bounds\":false,\"ladder\":true,\"lineStyle\":\"thin\"}},{\"type\":\"ruling\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"nib\":5.3,\"xNibs\":1.66,\"ascNibs\":3.77,\"descNibs\":1.5,\"interlineNibs\":2.24,\"showAsc\":true,\"showDesc\":false,\"slant\":true,\"slantAngle\":19.32,\"slantSpacing\":10,\"bounds\":true,\"ladder\":true,\"lineStyle\":\"thin\"}}]}",
+   "notes": [
+    "Skipped 1 block of a kind this version doesn’t know."
+   ]
+  },
+  {
+   "folio": "{\"v\":1,\"margins\":{\"kind\":\"custom\",\"top\":55.65,\"bottom\":25.4,\"inner\":11.86,\"outer\":45.58},\"blocks\":[{\"type\":\"ruling\",\"anchor\":\"text\",\"rect\":{\"x\":31.66,\"y\":0,\"w\":60.95,\"h\":1e-320},\"params\":{\"nib\":1.52,\"xNibs\":3.9,\"ascNibs\":1.5,\"descNibs\":5.04,\"interlineNibs\":5.2,\"showAsc\":true,\"showDesc\":true,\"slant\":true,\"slantAngle\":0,\"slantSpacing\":26.15,\"bounds\":true,\"ladder\":false,\"lineStyle\":\"thin\"}},{\"type\":\"ruling\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"nib\":5.28,\"xNibs\":2.48,\"ascNibs\":1e-320,\"descNibs\":5.98,\"interlineNibs\":0.12,\"showAsc\":true,\"showDesc\":true,\"slant\":false,\"slantAngle\":24.86,\"slantSpacing\":33.31,\"bounds\":false,\"ladder\":true,\"lineStyle\":\"thin\"}}]}",
+   "notes": [
+    "Skipped 2 blocks of a kind this version doesn’t know."
+   ]
+  },
+  {
+   "folio": "{\"v\":1,\"margins\":{\"kind\":\"canon\"},\"blocks\":[{\"type\":\"plait\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"tw\":19.049999999999997,\"th\":28.05,\"cols\":10,\"rows\":2,\"cord\":11.031451897039258,\"shade\":\"235\",\"outline\":false,\"tiles\":true,\"sizeBy\":\"tile\",\"areaW\":190.49999999999997,\"areaH\":56.1,\"squareLock\":false,\"cordMode\":\"ratio\",\"cordRatio\":0.7}}]}",
+   "notes": [
+    "Skipped 1 block of a kind this version doesn’t know."
+   ]
+  },
+  {
+   "folio": "{\"v\":1,\"margins\":{\"kind\":\"canon\"},\"blocks\":[]}",
+   "notes": []
+  },
+  {
+   "folio": "{\"v\":1,\"margins\":{\"kind\":\"canon\"},\"blocks\":[]}",
+   "notes": []
+  },
+  {
+   "folio": "{\"v\":1,\"margins\":{\"kind\":\"canon\"},\"blocks\":[]}",
+   "notes": []
+  },
+  {
+   "folio": "{\"v\":1,\"margins\":{\"kind\":\"canon\"},\"blocks\":[]}",
+   "notes": [
+    "Skipped 1 block of a kind this version doesn’t know."
+   ]
+  },
+  {
+   "folio": "{\"v\":1,\"margins\":{\"kind\":\"canon\"},\"blocks\":[]}",
+   "notes": []
+  },
+  {
+   "folio": "{\"v\":1,\"margins\":{\"kind\":\"canon\"},\"blocks\":[]}",
+   "notes": []
+  },
+  {
+   "folio": "{\"v\":1,\"margins\":{\"kind\":\"canon\"},\"blocks\":[]}",
+   "notes": []
+  },
+  {
+   "folio": "{\"v\":1,\"margins\":{\"kind\":\"canon\"},\"blocks\":[{\"type\":\"ruling\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"nib\":3,\"xNibs\":4,\"ascNibs\":4.02,\"descNibs\":0.65,\"interlineNibs\":4,\"showAsc\":false,\"showDesc\":false,\"slant\":true,\"slantAngle\":21.96,\"slantSpacing\":7.95,\"bounds\":false,\"ladder\":false,\"lineStyle\":\"bold\"}},{\"type\":\"ruling\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"nib\":3,\"xNibs\":4,\"ascNibs\":1.5,\"descNibs\":1.5,\"interlineNibs\":4,\"showAsc\":false,\"showDesc\":false,\"slant\":false,\"slantAngle\":0,\"slantSpacing\":10,\"bounds\":false,\"ladder\":true,\"lineStyle\":\"thin\"}},{\"type\":\"ruling\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"nib\":3,\"xNibs\":4,\"ascNibs\":1.5,\"descNibs\":1.5,\"interlineNibs\":4,\"showAsc\":false,\"showDesc\":false,\"slant\":false,\"slantAngle\":0,\"slantSpacing\":10,\"bounds\":false,\"ladder\":true,\"lineStyle\":\"thin\"}}]}",
+   "notes": [
+    "Skipped 1 block of a kind this version doesn’t know."
+   ]
+  },
+  {
+   "folio": "{\"v\":1,\"margins\":{\"kind\":\"custom\",\"top\":42.23,\"bottom\":55.77,\"inner\":25.4,\"outer\":16.91},\"blocks\":[]}",
+   "notes": []
+  },
+  {
+   "folio": "{\"v\":1,\"margins\":{\"kind\":\"custom\",\"top\":21.3,\"bottom\":25.4,\"inner\":28.45,\"outer\":52.37},\"blocks\":[{\"type\":\"ruling\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"nib\":3,\"xNibs\":4.1,\"ascNibs\":1.5,\"descNibs\":5.87,\"interlineNibs\":5.2,\"showAsc\":true,\"showDesc\":false,\"slant\":true,\"slantAngle\":20.9,\"slantSpacing\":18.24,\"bounds\":true,\"ladder\":true,\"lineStyle\":\"thin\"}},{\"type\":\"ruling\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"nib\":3,\"xNibs\":4,\"ascNibs\":1.5,\"descNibs\":1.5,\"interlineNibs\":4,\"showAsc\":false,\"showDesc\":false,\"slant\":false,\"slantAngle\":0,\"slantSpacing\":10,\"bounds\":false,\"ladder\":true,\"lineStyle\":\"thin\"}}]}",
+   "notes": []
+  },
+  {
+   "folio": "{\"v\":1,\"margins\":{\"kind\":\"canon\"},\"blocks\":[]}",
+   "notes": []
+  },
+  {
+   "folio": "{\"v\":1,\"margins\":{\"kind\":\"custom\",\"top\":34.55,\"bottom\":68.37,\"inner\":12.19,\"outer\":1e+308},\"blocks\":[{\"type\":\"ruling\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"nib\":3,\"xNibs\":3.65,\"ascNibs\":1.5,\"descNibs\":0.99,\"interlineNibs\":4.48,\"showAsc\":true,\"showDesc\":false,\"slant\":false,\"slantAngle\":20.59,\"slantSpacing\":13.73,\"bounds\":false,\"ladder\":true,\"lineStyle\":\"bold\"}}]}",
+   "notes": [
+    "Skipped 3 blocks of a kind this version doesn’t know."
+   ]
+  },
+  {
+   "folio": "{\"v\":1,\"margins\":{\"kind\":\"canon\"},\"blocks\":[{\"type\":\"ruling\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"nib\":7.66,\"xNibs\":4.75,\"ascNibs\":5.67,\"descNibs\":1.18,\"interlineNibs\":4,\"showAsc\":false,\"showDesc\":true,\"slant\":false,\"slantAngle\":0,\"slantSpacing\":10,\"bounds\":false,\"ladder\":true,\"lineStyle\":\"thin\"}}]}",
+   "notes": [
+    "Skipped 1 block of a kind this version doesn’t know."
+   ]
+  },
+  {
+   "folio": "{\"v\":1,\"margins\":{\"kind\":\"canon\"},\"blocks\":[]}",
+   "notes": []
+  },
+  {
+   "folio": "{\"v\":1,\"margins\":{\"kind\":\"canon\"},\"blocks\":[]}",
+   "notes": []
+  },
+  {
+   "folio": "{\"v\":1,\"margins\":{\"kind\":\"canon\"},\"blocks\":[]}",
+   "notes": []
+  },
+  {
+   "folio": "{\"v\":1,\"margins\":{\"kind\":\"canon\"},\"blocks\":[]}",
+   "notes": []
+  },
+  {
+   "folio": "{\"v\":1,\"margins\":{\"kind\":\"custom\",\"top\":25.4,\"bottom\":25.4,\"inner\":17.86,\"outer\":39.99},\"blocks\":[{\"type\":\"ruling\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"nib\":3.61,\"xNibs\":4,\"ascNibs\":4.46,\"descNibs\":1.96,\"interlineNibs\":4,\"showAsc\":false,\"showDesc\":true,\"slant\":true,\"slantAngle\":15.45,\"slantSpacing\":23.23,\"bounds\":true,\"ladder\":true,\"lineStyle\":\"bold\"}}]}",
+   "notes": []
+  },
+  {
+   "folio": "{\"v\":1,\"margins\":{\"kind\":\"canon\"},\"blocks\":[]}",
+   "notes": []
+  },
+  {
+   "folio": "{\"v\":1,\"margins\":{\"kind\":\"canon\"},\"blocks\":[{\"type\":\"plait\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"tw\":19.049999999999997,\"th\":19.049999999999997,\"cols\":8,\"rows\":5,\"cord\":6.35,\"shade\":\"205\",\"outline\":true,\"tiles\":true,\"sizeBy\":\"tile\",\"areaW\":152.39999999999998,\"areaH\":95.24999999999999,\"squareLock\":true,\"cordMode\":\"ratio\",\"cordRatio\":0.47140452079103173}},{\"type\":\"plait\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"tw\":19.049999999999997,\"th\":19.049999999999997,\"cols\":8,\"rows\":5,\"cord\":6.35,\"shade\":\"205\",\"outline\":true,\"tiles\":true,\"sizeBy\":\"tile\",\"areaW\":152.39999999999998,\"areaH\":95.24999999999999,\"squareLock\":true,\"cordMode\":\"ratio\",\"cordRatio\":0.47140452079103173}},{\"type\":\"ruling\",\"anchor\":\"page\",\"rect\":{\"x\":42.46,\"y\":59.42,\"w\":197.46,\"h\":34.49},\"params\":{\"nib\":4.07,\"xNibs\":4,\"ascNibs\":3.82,\"descNibs\":4.89,\"interlineNibs\":3.5,\"showAsc\":false,\"showDesc\":true,\"slant\":true,\"slantAngle\":5.37,\"slantSpacing\":10,\"bounds\":true,\"ladder\":true,\"lineStyle\":\"bold\"}},{\"type\":\"plait\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"tw\":9.06,\"th\":28.91,\"cols\":2,\"rows\":6,\"cord\":2.939437405774071,\"shade\":\"205\",\"outline\":true,\"tiles\":true,\"sizeBy\":\"tile\",\"areaW\":18.12,\"areaH\":173.46,\"squareLock\":true,\"cordMode\":\"ratio\",\"cordRatio\":0.34}}]}",
+   "notes": []
+  },
+  {
+   "folio": "{\"v\":1,\"margins\":{\"kind\":\"canon\"},\"blocks\":[{\"type\":\"plait\",\"anchor\":\"text\",\"rect\":\"textblock\",\"params\":{\"tw\":2.7014285714285715,\"th\":2.7014285714285715,\"cols\":7,\"rows\":59,\"cord\":6.23,\"shade\":\"none\",\"outline\":true,\"tiles\":true,\"sizeBy\":\"area\",\"areaW\":18.91,\"areaH\":161.82,\"squareLock\":true,\"cordMode\":\"fixed\",\"cordRatio\":0.54}}]}",
+   "notes": []
+  },
+  {
+   "folio": "{\"v\":1,\"margins\":{\"kind\":\"canon\"},\"blocks\":[]}",
+   "notes": []
+  },
+  {
+   "folio": "{\"v\":1,\"margins\":{\"kind\":\"canon\"},\"blocks\":[]}",
+   "notes": []
+  },
+  {
+   "folio": "{\"v\":1,\"margins\":{\"kind\":\"canon\"},\"blocks\":[]}",
+   "notes": []
+  }
+ ]
+}

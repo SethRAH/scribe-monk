@@ -36,6 +36,10 @@ import {
   type Margins,
   type PlacedBlock,
   type Rect,
+  folioFileTooBig,
+  MAX_FOLIO_FILE_BYTES,
+  readFolioFile,
+  serializeFolio,
 } from '../core/folio.ts';
 import { ORIENTS, PAPER_NAMES, PAPERS, type OrientChoice, type Paper } from '../core/page.ts';
 import { PAGE_STORAGE_KEY } from '../core/record.ts';
@@ -98,6 +102,12 @@ export function mountFolioPage(blocks: readonly Placeable[], seeds: Seeds): () =
   let selected: string | null = null;
   /** Why the last rect edit was not applied (the field keeps what was typed), or ''. */
   let rectError = '';
+  /**
+   * The folio was replaced (a sync from another tab, or an opened file): the rect fields show
+   * its rect on the next sync even if one has focus, so a bad value being typed can't outlive
+   * the error it had. (Every valid edit is already applied as it is typed, so none is lost.)
+   */
+  let reshowRect = false;
   let L: FolioLayout;
 
   const load = () => {
@@ -106,6 +116,7 @@ export function mountFolioPage(blocks: readonly Placeable[], seeds: Seeds): () =
     seq = folio.blocks.length; // loaded ids are b1…bn (core/folio.ts blockId)
     selected = folio.blocks[0]?.id ?? null;
     rectError = '';
+    reshowRect = true;
     return loaded.notes;
   };
   const notes = load();
@@ -242,7 +253,12 @@ export function mountFolioPage(blocks: readonly Placeable[], seeds: Seeds): () =
     const r = shownRect(pb);
     // Not typing in a rect field: the fields show the folio's rect again, so an error about a rect that was never applied is stale.
     if (!RECT_FIELDS.some((f) => $(f) === document.activeElement)) rectError = '';
-    for (const f of RECT_FIELDS) show(f, Number.isFinite(r[f]) ? fmt(r[f], page.unit) : '');
+    for (const f of RECT_FIELDS) {
+      const v = Number.isFinite(r[f]) ? fmt(r[f], page.unit) : '';
+      if (reshowRect) $(f).value = v;
+      else show(f, v);
+    }
+    reshowRect = false;
     $('rectNote').textContent = pb.fb.rect === 'textblock' ? FOLIO_UI.fillsText : '';
     $<HTMLButtonElement>('fillText').disabled = pb.fb.rect === 'textblock';
     if (mounted) mounted.view.sync(pb.params, { ...context(pb.fb.id), valid: pb.errors.length === 0 });
@@ -262,6 +278,8 @@ export function mountFolioPage(blocks: readonly Placeable[], seeds: Seeds): () =
     err.textContent = errs.join(' ');
     err.classList.toggle('show', errs.length > 0);
     $<HTMLButtonElement>('dlPdf').disabled = $<HTMLButtonElement>('dlSvg').disabled = errs.length > 0 || L.blocks.length === 0;
+    // A folio file holds what storage would: nothing with errors.
+    $<HTMLButtonElement>('saveFile').disabled = errs.length > 0;
 
     const warn = $('warn');
     const warnings = L.errors.length ? [] : folioWarnings(L, page.unit);
@@ -424,6 +442,51 @@ export function mountFolioPage(blocks: readonly Placeable[], seeds: Seeds): () =
     downloadFile(name, folioSvg(folio, L, page, 'file'), 'image/svg+xml');
     status(COPY.saved(name));
   });
+
+  // ---------- folio files ----------
+  on($('saveFile'), 'click', () => {
+    const name = filename('json');
+    downloadFile(name, serializeFolio(folio), 'application/json');
+    status(COPY.saved(name));
+  });
+  const input = $('fileInput');
+  on($('openFile'), 'click', () => input.click());
+  on(input, 'change', () => {
+    const file = input.files?.[0];
+    input.value = ''; // the same file can be opened again
+    if (!file) return;
+    void openFile(file);
+  });
+  /**
+   * Replace the folio with a file's, through the same parse as storage. Too
+   * big (checked before reading), unreadable, not JSON or not a folio: a
+   * note, and nothing changes. Otherwise it is a user edit (saved). Notes go
+   * out as text only.
+   */
+  async function openFile(file: File) {
+    const problems = FOLIO_UI.fileProblems;
+    if (folioFileTooBig(file.size)) return status(problems.tooBig(MAX_FOLIO_FILE_BYTES / 1024));
+    let text: string;
+    try {
+      text = await file.text();
+    } catch {
+      if (!signal.aborted) status(problems.unreadable);
+      return;
+    }
+    if (signal.aborted) return; // the user switched tabs while it was read
+    const read = readFolioFile(text, lookup);
+    if (!read.ok) return status(read.problem === 'tooBig' ? problems.tooBig(MAX_FOLIO_FILE_BYTES / 1024) : problems[read.problem]);
+    // Owner decision: a folio with blocks is only replaced after asking (a refused file never asks; cancel changes nothing).
+    if (folio.blocks.length && !window.confirm(FOLIO_UI.confirmReplace(folio.blocks.length, file.name))) return;
+    folio = read.folio;
+    seq = folio.blocks.length; // ids are b1…bn again
+    selected = folio.blocks[0]?.id ?? null;
+    rectError = '';
+    reshowRect = true;
+    mounted = null; // ids are new: remount the form
+    commit();
+    status([FOLIO_UI.opened(file.name), ...read.notes].join(' '));
+  }
 
   commit(false); // loading only: nothing is written until the user edits
   status(notes.join(' '));

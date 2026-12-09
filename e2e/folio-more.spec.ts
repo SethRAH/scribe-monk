@@ -522,7 +522,8 @@ test('garbage, partial and over-cap data in scribe-monk:folio:v1 falls back safe
   };
   await openFolio(page, partial);
   await expect(list(page)).toHaveText(['Ruling lines 1', 'Plait grid 2', 'Ruling lines 3']);
-  await expect(fo(page, 'status')).toHaveText(C.unknownDropped(3));
+  // Bad margin, anchor and rect: one note for the settings reset to their defaults.
+  await expect(fo(page, 'status')).toHaveText(`${C.unknownDropped(3)} ${C.fieldsReset(3)}`);
   await expect(fo(page, 'm')).toHaveValue('25.4');
   await expect(fo(page, 'rectNote')).toHaveText(UI.fillsText);
   await list(page).nth(1).click();

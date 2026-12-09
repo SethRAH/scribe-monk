@@ -168,6 +168,22 @@ The folio is saved in this browser whenever it has no errors, separately
 from the Plait grid and Ruling lines tabs: editing a block in the folio never
 changes that tool's own settings, and the other way round.
 
+**Save folio file** downloads the folio as a small `.json` file. It is a
+plain file, kept wherever you save it: back it up, or open it in another
+browser or on another computer. It holds the margins and blocks, not the
+paper size, orientation or units (those are shared by all the tabs). So a
+folio opened on different paper is laid out on that paper: canon margins,
+and any block that fills the text block, change size with the page.
+
+**Open folio file** replaces the folio on the page with the one in the file,
+and (unless it has errors) the folio saved in this browser too, so save a
+file of the current folio first if you want to keep it. If the page already
+has blocks, it asks before replacing them. Blocks this version
+doesn't know are skipped, at most 30 blocks are opened, and any margin or box
+that can't be used is set back to its default; a note says so. A file that is
+too big (over 256 KB), isn't a folio file, or was saved by a newer version
+isn't opened, and nothing changes.
+
 ## Printing: use 100% / "Actual size"
 
 Print the PDF at **100% / "Actual size"** — turn off "Fit to page", "Shrink
@@ -201,8 +217,7 @@ that serves from the root).
 
 ## Roadmap
 
-Next for the folio: save and open a folio as a file, then an initial-letter
-box (an option of the ruling lines). See [`dev-log/`](dev-log/) for decisions so far.
+Next for the folio: an initial-letter box (an option of the ruling lines). See [`dev-log/`](dev-log/) for decisions so far.
 
 ## Licence
 
