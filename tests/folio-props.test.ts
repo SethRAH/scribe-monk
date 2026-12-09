@@ -208,12 +208,11 @@ describe('ruling text-block fit, as properties', () => {
         continue;
       }
       expect(lines[0]!.waist).toBe(0);
-      lines.forEach((l, i) => {
-        expect(l.waist).toBeCloseTo(i * pitch, 9);
-        expect(l.base - l.waist).toBeCloseTo(x, 9);
-        expect(l.asc).toBeCloseTo(l.waist - p.nib * p.ascNibs, 9);
-        expect(l.desc).toBeCloseTo(l.base + p.nib * p.descNibs, 9);
-      });
+      // Largest error over every line, one expect (toBeCloseTo(…, 9) is |d| < 5e-10).
+      const err = Math.max(
+        ...lines.flatMap((l, i) => [l.waist - i * pitch, l.base - l.waist - x, l.asc - (l.waist - p.nib * p.ascNibs), l.desc - (l.base + p.nib * p.descNibs)].map(Math.abs)),
+      );
+      expect(err, JSON.stringify({ p, box })).toBeLessThan(5e-10);
       expect(lines.at(-1)!.base).toBeLessThanOrEqual(box.h + EPS);
       expect(lines.at(-1)!.base + pitch).toBeGreaterThan(box.h - 1e-6);
     }
@@ -256,10 +255,8 @@ describe('ruling text-block fit, as properties', () => {
       expect(tb.pitch).toBe(ext.pitch);
       expect(tb.lines.length).toBeGreaterThanOrEqual(ext.lines.length);
       const asc = p.nib * p.ascNibs;
-      ext.lines.forEach((l, i) => {
-        const t = tb.lines[i]!;
-        for (const k of ['asc', 'waist', 'base', 'desc'] as const) expect(t[k]).toBeCloseTo(l[k] - asc, 9);
-      });
+      const err = Math.max(0, ...ext.lines.flatMap((l, i) => (['asc', 'waist', 'base', 'desc'] as const).map((k) => Math.abs(tb.lines[i]![k] - (l[k] - asc)))));
+      expect(err, JSON.stringify({ p, box })).toBeLessThan(5e-10);
     }
   });
 
@@ -284,7 +281,7 @@ describe('ruling text-block fit, as properties', () => {
     for (const h of [1e5, 1e9, 1e300, Number.MAX_VALUE]) {
       const { lines } = rulingLines({ ...R, nib: 0.1 }, { w: 100, h }, 'textblock');
       expect(lines.length).toBeLessThanOrEqual(MAX_LINES);
-      for (const l of lines) for (const v of Object.values(l)) expect(Number.isFinite(v)).toBe(true);
+      expect(lines.flatMap((l) => Object.values(l)).filter((v) => !Number.isFinite(v))).toEqual([]);
     }
   });
 
@@ -485,7 +482,8 @@ describe('folio output sanity', () => {
     expect(svg).not.toMatch(/clip/i);
     expect(JSON.stringify(calls)).not.toMatch(/null|NaN|Infinity/);
     expect(calls.filter((c) => /clip/i.test(c[0]))).toEqual([]);
-    for (const v of numbers(folioShapes(f, L, pg))) expect(Number.isFinite(v)).toBe(true);
+    // One expect for the whole list: an expect per number was most of this suite's time.
+    expect(numbers(folioShapes(f, L, pg)).filter((v) => !Number.isFinite(v))).toEqual([]);
     // Exactly one document page.
     expect(calls.filter((c) => c[0] === 'new' || c[0] === 'addPage')).toHaveLength(1);
     return { L, svg };
@@ -570,45 +568,57 @@ describe('parseFolio fuzz', () => {
     return { v: rand() < 0.9 ? 1 : pickAtom(), margins, blocks };
   };
 
-  const valid = (f: Folio) => {
-    expect(f.blocks.length).toBeLessThanOrEqual(MAX_BLOCKS);
-    expect(f.blocks.map((b) => b.id)).toEqual(f.blocks.map((_b, i) => `b${i + 1}`));
-    for (const b of f.blocks) {
-      expect(['plait', 'ruling']).toContain(b.type);
-      expect(['text', 'page']).toContain(b.anchor);
+  /**
+   * The problems with a parsed folio, [] when valid. Plain checks gathered into one
+   * expect (an expect per field per block was most of this test's time).
+   */
+  const problems = (f: Folio): string[] => {
+    const out: string[] = [];
+    if (f.blocks.length > MAX_BLOCKS) out.push(`${f.blocks.length} blocks`);
+    f.blocks.forEach((b, i) => {
+      if (b.id !== `b${i + 1}`) out.push(`${i}: id ${b.id}`);
+      if (b.type !== 'plait' && b.type !== 'ruling') out.push(`${i}: type ${String(b.type)}`);
+      if (b.anchor !== 'text' && b.anchor !== 'page') out.push(`${i}: anchor ${String(b.anchor)}`);
       if (b.rect !== 'textblock') {
-        for (const v of Object.values(b.rect)) expect(Number.isFinite(v)).toBe(true);
-        expect(Object.keys(b.rect)).toEqual(['x', 'y', 'w', 'h']);
-        expect(b.rect.w).toBeGreaterThan(0);
-        expect(b.rect.h).toBeGreaterThan(0);
+        if (Object.keys(b.rect).join() !== 'x,y,w,h') out.push(`${i}: rect keys ${Object.keys(b.rect).join()}`);
+        if (!Object.values(b.rect).every(Number.isFinite)) out.push(`${i}: rect not finite ${JSON.stringify(b.rect)}`);
+        if (!(b.rect.w > 0 && b.rect.h > 0)) out.push(`${i}: rect size ${JSON.stringify(b.rect)}`);
       }
-      // Params are the block's own parse + resolve (they may still fail its validate, as on its own tab: the folio then draws nothing for it).
-      const block = lookup(b.type)!;
-      expect(block.resolve(block.parse(b.params))).toEqual(b.params);
-    }
+    });
     const m = f.margins as Record<string, unknown>;
-    for (const [k, v] of Object.entries(m)) if (k !== 'kind') expect(Number.isFinite(v) && (v as number) >= 0).toBe(true);
+    for (const [k, v] of Object.entries(m)) if (k !== 'kind' && !(Number.isFinite(v) && (v as number) >= 0)) out.push(`margin ${k} ${String(v)}`);
+    return out;
+  };
+  const valid = (f: Folio) => {
+    expect(problems(f)).toEqual([]);
+    // Params are the block's own parse + resolve (they may still fail its validate, as on its own tab: the folio then draws nothing for it).
+    expect(f.blocks.map((b) => lookup(b.type)!.resolve(lookup(b.type)!.parse(b.params)))).toEqual(f.blocks.map((b) => b.params));
   };
 
   it('property: never throws on garbage, always gives a valid folio, and serialize(parse(x)) is stable after one round', () => {
     for (let run = 0; run < 1500; run++) {
       // Arrange
       const raw = run % 3 === 0 ? randomValue(4) : randomFolioJson();
+      const rawJson = JSON.stringify(raw); // the failure message, built once
       // Act
       let once: ReturnType<typeof parseFolio> | undefined;
-      expect(() => (once = parseFolio(raw, lookup)), JSON.stringify(raw)).not.toThrow();
+      expect(() => (once = parseFolio(raw, lookup)), rawJson).not.toThrow();
       // Assert
       valid(once!.folio);
       for (const note of once!.notes) expect(typeof note).toBe('string');
       const s1 = serializeFolio(once!.folio);
       const twice = parseFolio(JSON.parse(s1), lookup);
       expect(twice.notes).toEqual([]);
-      expect(serializeFolio(twice.folio), JSON.stringify(raw)).toBe(s1);
+      expect(serializeFolio(twice.folio), rawJson).toBe(s1);
       // (Objects can differ only by -0 → 0, which JSON writes as 0.)
       expect(JSON.parse(JSON.stringify(twice.folio))).toEqual(JSON.parse(JSON.stringify(once!.folio)));
-      // And it lays out and outputs without throwing.
-      const L = folioLayout(once!.folio, page, lookup);
-      expect(() => folioWarnings(L, 'mm')).not.toThrow();
+      // And it lays out and warns without throwing. Layout draws every block (the plait's
+      // gaps), so it was ~70% of this test's time: every 4th folio of the structured kind
+      // (run % 3 !== 0; the other kind rarely has blocks) is laid out, ~500 folios.
+      if (run % 4 === 1) {
+        const L = folioLayout(once!.folio, page, lookup);
+        expect(() => folioWarnings(L, 'mm'), rawJson).not.toThrow();
+      }
     }
   });
 

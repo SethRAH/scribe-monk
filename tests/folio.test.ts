@@ -34,7 +34,7 @@ import {
 import { footerTop, ORIENTS, PAGE_DEFAULTS, PAPERS, type Paper, type PageSettings } from '../src/core/page.ts';
 import { MAX_SLANT_LINES, rulingLines, rulingShapes, slantLines } from '../src/core/ruling.ts';
 import { blockLayout, blockPdf, blockSvg } from '../src/render/block-output.ts';
-import { folioPdf, folioShapes, folioSvg } from '../src/render/folio-output.ts';
+import { folioOutlines, folioPdf, folioPreviewSvg, folioShapes, folioSvg } from '../src/render/folio-output.ts';
 import { normPdf, recorder } from './normalize.ts';
 
 const lookup = lookupIn([plait, ruling] as BlockType<unknown>[]);
@@ -94,7 +94,7 @@ describe('margins and the text block', () => {
     expect(validateMargins({ kind: 'custom', top: 0, bottom: MIN_BOTTOM, inner: 0, outer: 0 }, pw, ph, 'mm')).toEqual([]);
     expect(validateMargins({ kind: 'equal', m: -1 }, pw, ph, 'mm')).toEqual(['Margins must be 0 or more.']);
     expect(validateMargins({ kind: 'equal', m: NaN }, pw, ph, 'mm')).toEqual(['Margins must be 0 or more.']);
-    expect(validateMargins({ kind: 'equal', m: pw / 2 }, pw, ph, 'mm')).toEqual(['The margins leave no room for the text block.']);
+    expect(validateMargins({ kind: 'equal', m: pw / 2 }, pw, ph, 'mm')).toEqual(['The margins leave no room for the text block. Make them smaller.']);
   });
 });
 
@@ -189,8 +189,8 @@ describe('placing blocks', () => {
     expect(L.snap?.index).toBe(0);
     expect(L.text.h).toBe(ruling.inFolio!.snapHeight!(big, textBlockRect(marginsMm({ kind: 'canon' }, L.pw, L.ph), L.pw, L.ph)));
     const w = folioWarnings(L, 'mm');
-    expect(w).toContain('More than one block fills the text block; the text block ends on Ruling lines 1’s lines.');
-    expect(w).toContain('Ruling lines 1 and Ruling lines 2 overlap.');
+    expect(w).toContain('More than one block fills the text block; the text block ends on Ruling lines 1’s lines. To change that, give the others a box of their own.');
+    expect(w).toContain('Ruling lines 1 and Ruling lines 2 overlap. If you didn’t mean them to, move or resize one.');
   });
 
   it("anchor 'text' is relative to the text block, 'page' to the page", () => {
@@ -244,11 +244,11 @@ describe('placement checks (warnings)', () => {
       lookup,
     );
     const w = folioWarnings(L, 'mm');
-    expect(w).toContain('Ruling lines 1 and Ruling lines 2 overlap.');
-    expect(w).toContain('Ruling lines 3 runs off the page.');
-    expect(w).toContain(`Ruling lines 4 is within ${NEAR_EDGE} mm of the paper’s edge, where many printers can’t print.`);
-    expect(w).toContain('Ruling lines 5 runs into the caption and check bar at the foot of the page.');
-    expect(w.filter((s) => s.startsWith('Ruling lines 1 '))).toEqual(['Ruling lines 1 and Ruling lines 2 overlap.']);
+    expect(w).toContain('Ruling lines 1 and Ruling lines 2 overlap. If you didn’t mean them to, move or resize one.');
+    expect(w).toContain('Ruling lines 3 runs off the page. Move it in, or make it smaller.');
+    expect(w).toContain(`Ruling lines 4 is within ${NEAR_EDGE} mm of the paper’s edge, where many printers can’t print. Move it further in.`);
+    expect(w).toContain('Ruling lines 5 runs into the caption and check bar at the foot of the page. Move it up, or make it shorter.');
+    expect(w.filter((s) => s.startsWith('Ruling lines 1 '))).toEqual(['Ruling lines 1 and Ruling lines 2 overlap. If you didn’t mean them to, move or resize one.']);
     expect(w).toHaveLength(4);
   });
 
@@ -261,7 +261,7 @@ describe('placement checks (warnings)', () => {
     const L = folioLayout(folio([fb('plait', { x: 0, y: 0, w: 10, h: 10 })]), page, lookup);
     expect(L.blocks[0]!.box).toEqual(plait.size(P));
     expect(folioWarnings(L, 'in')[0]).toBe(
-      'Plait grid 1 is larger than its box (0.394 in × 0.394 in), so it spills out of it. Make its box bigger, or make it smaller in its form: “Fill area” fits it to the box.',
+      'Plait grid 1 is larger than its box (0.394 in × 0.394 in), so it spills out of it. Make the box bigger, or make the block smaller in its own settings.',
     );
   });
 });
@@ -297,6 +297,15 @@ describe('parseFolio', () => {
     expect(parseFolio({ v: 1, margins: { kind: 'golden' } }, lookup).folio.margins).toEqual({ kind: 'canon' });
   });
 
+  it("a 'textblock' rect is always anchored to the text block (a saved 'page' anchor is dropped)", () => {
+    const { folio: f } = parseFolio({ v: 1, blocks: [{ type: 'ruling', anchor: 'page', rect: 'textblock' }, { type: 'plait', anchor: 'page', rect: { x: 'no' } }] }, lookup);
+    expect(f.blocks.map((b) => [b.anchor, b.rect])).toEqual([
+      ['text', 'textblock'],
+      ['text', 'textblock'],
+    ]);
+    expect(parseFolio(JSON.parse(serializeFolio(f)), lookup).folio).toEqual(f);
+  });
+
   it('round trip; ids are regenerated, never read from the data', () => {
     const f = folio(
       [fb('ruling'), fb('plait', { x: -3, y: 4.5, w: 60, h: 70 }, 'page'), fb('ruling', { x: 1, y: 2, w: 3, h: 4 })],
@@ -315,7 +324,7 @@ describe('parseFolio', () => {
   it('parseFolio(serializeFolio(f)) keeps everything but ids, for every margin kind, anchor and rect kind', () => {
     const margins: Margins[] = [{ kind: 'canon' }, { kind: 'equal', m: 31.5 }, { kind: 'custom', top: 20, bottom: 45.25, inner: 18, outer: 0 }];
     const blocks = [
-      fb('ruling', 'textblock', 'page', { ...R, nib: 2.5, xNibs: 3.5, showAsc: true, slant: true, slantAngle: 7, ladder: false, lineStyle: 'bold' }),
+      fb('ruling', 'textblock', 'text', { ...R, nib: 2.5, xNibs: 3.5, showAsc: true, slant: true, slantAngle: 7, ladder: false, lineStyle: 'bold' }),
       fb('plait', { x: -4, y: 0.5, w: 90, h: 80 }, 'page', plait.resolve({ ...plait.defaults(), cols: 5, rows: 3, shade: 'none' })),
       fb('ruling', { x: 3, y: 12.25, w: 100, h: 40 }, 'text'),
       fb('plait', 'textblock', 'text'),
@@ -384,6 +393,25 @@ describe('folio output', () => {
     expect(svg).not.toMatch(/clip/i);
   });
 
+  it('preview: the file page with the text block and each rect outlined and labelled, selected solid; downloads never have them', () => {
+    const f = folio([fb('ruling'), fb('plait', { x: 0, y: 0, w: 60, h: 60 })]);
+    const L = folioLayout(f, page, lookup);
+    const outlines = folioOutlines(L, 1);
+    expect(outlines.filter((s) => s.kind === 'path')).toHaveLength(3);
+    expect(outlines.filter((s) => s.kind === 'text').map((s) => s.text)).toEqual([`${ruling.tab} 1`, `${plait.tab} 2`]);
+    const dashed = outlines.filter((s) => s.kind === 'path' && s.style.dash);
+    expect(dashed).toHaveLength(2); // text block and the unselected rect
+    const preview = folioPreviewSvg(f, L, page, 1);
+    const file = folioSvg(f, L, page, 'file');
+    expect(preview).toContain('preserveAspectRatio');
+    expect(preview).toContain(`>${plait.tab} 2</text>`);
+    expect(file).not.toContain(`>${plait.tab} 2</text>`);
+    expect(folioSvg(f, L, page, 'fluid').length).toBeLessThan(preview.length);
+    const rec = recorder();
+    folioPdf(f, L, page, () => rec as never);
+    expect(JSON.stringify(rec.calls)).not.toContain(`${plait.tab} 2`);
+  });
+
   it('caption names the paper and margins', () => {
     expect(folioCaption(folio([], { kind: 'custom', top: 1, bottom: 30, inner: 1, outer: 1 }), { paper: 'a4', unit: 'mm' }, 3)).toBe(
       'Folio  ·  A4  ·  custom margins  ·  3 blocks',
@@ -394,7 +422,7 @@ describe('folio output', () => {
 describe('review follow-ups', () => {
   const { pw, ph } = folioSheet(page);
   const warnFor = (rect: FolioBlock['rect']) => folioWarnings(folioLayout(folio([fb('ruling', rect, 'page')]), page, lookup), 'mm');
-  const near = 'Ruling lines 1 is within 5 mm of the paper’s edge, where many printers can’t print.';
+  const near = 'Ruling lines 1 is within 5 mm of the paper’s edge, where many printers can’t print. Move it further in.';
 
   it.each([
     ['left', { x: NEAR_EDGE - 0.5, y: 100, w: 40, h: 40 }],
@@ -412,15 +440,15 @@ describe('review follow-ups', () => {
   });
 
   it('footer boundary: ending a hair (1e-10 mm) past its top is fine, 1 mm past warns', () => {
-    const over = 'Ruling lines 1 runs into the caption and check bar at the foot of the page.';
+    const over = 'Ruling lines 1 runs into the caption and check bar at the foot of the page. Move it up, or make it shorter.';
     const foot = footerTop(ph);
     expect(warnFor({ x: 100, y: foot - 40 + 1e-10, w: 40, h: 40 })).not.toContain(over);
     expect(warnFor({ x: 100, y: foot - 40 + 1, w: 40, h: 40 })).toContain(over);
   });
 
   it('noRoom when the margins leave zero height (or width)', () => {
-    expect(validateMargins({ kind: 'custom', top: ph - 30, bottom: 30, inner: 10, outer: 10 }, pw, ph, 'mm')).toEqual(['The margins leave no room for the text block.']);
-    expect(validateMargins({ kind: 'custom', top: 10, bottom: 30, inner: pw / 2, outer: pw / 2 }, pw, ph, 'mm')).toEqual(['The margins leave no room for the text block.']);
+    expect(validateMargins({ kind: 'custom', top: ph - 30, bottom: 30, inner: 10, outer: 10 }, pw, ph, 'mm')).toEqual(['The margins leave no room for the text block. Make them smaller.']);
+    expect(validateMargins({ kind: 'custom', top: 10, bottom: 30, inner: pw / 2, outer: pw / 2 }, pw, ph, 'mm')).toEqual(['The margins leave no room for the text block. Make them smaller.']);
   });
 
   it('parseRect: zero or negative size, or size/position beyond the largest paper, falls back to the text block', () => {
@@ -456,7 +484,7 @@ describe('review follow-ups', () => {
     for (const first of [{ ...R, nib: -1 }, { ...R, nib: 25, xNibs: 20 }]) {
       const L = folioLayout(folio([fb('ruling', 'textblock', 'text', first), fb('ruling')]), page, lookup);
       expect(L.snap?.index).toBe(1);
-      expect(folioWarnings(L, 'mm')).toContain('More than one block fills the text block; the text block ends on Ruling lines 2’s lines.');
+      expect(folioWarnings(L, 'mm')).toContain('More than one block fills the text block; the text block ends on Ruling lines 2’s lines. To change that, give the others a box of their own.');
     }
   });
 
@@ -465,7 +493,7 @@ describe('review follow-ups', () => {
     const L = folioLayout(folio([fb('ruling', 'textblock', 'text', bad), fb('ruling', 'textblock', 'text', { ...R, nib: 25, xNibs: 20 })]), page, lookup);
     expect(L.snap).toBeNull();
     const w = folioWarnings(L, 'mm');
-    expect(w).toContain('More than one block fills the text block, and none of them can set where it ends, so it keeps its full height.');
+    expect(w).toContain('More than one block fills the text block, and none of them can set where it ends, so it keeps its full height. To change that, give the others a box of their own.');
     expect(w.filter((x) => x.startsWith('More than one'))).toHaveLength(1);
   });
 });
@@ -514,7 +542,7 @@ describe('inFolio: a generic hook', () => {
 });
 
 describe('generic folio modules', () => {
-  it.each(['src/core/folio.ts', 'src/core/folio-copy.ts', 'src/render/folio-output.ts'])('%s never names a block', (file) => {
+  it.each(['src/core/folio.ts', 'src/core/folio-copy.ts', 'src/render/folio-output.ts', 'src/ui/folio-page.ts'])('%s never names a block', (file) => {
     const src = readFileSync(new URL(`../${file}`, import.meta.url), 'utf8');
     expect(src).not.toMatch(/plait|\bcords?\b|\btiles?\b|ruling|\bnib|ladder|baseline|ascender|descender/i);
   });

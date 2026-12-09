@@ -13,7 +13,7 @@ page — see `dev-log/`.
 - **Vite + TypeScript**, vanilla DOM, no framework.
 - **Vitest** for tests (Node environment).
 - **jsPDF** from npm, **lazily imported** (`await import('jspdf')` in
-  `src/ui/tool-page.ts`) only when the user clicks Download PDF. Keep it out
+  `downloadPdf`, `src/ui/download.ts`, used by the tool page and the folio) only when the user clicks Download PDF. Keep it out
   of the initial bundle.
 - Node 24 (`.nvmrc`, which CI reads; `engines` allows `^22.12 || ^24 || >=26`,
   Vitest's range; keep `engines.node` in step with Vitest's when upgrading it).
@@ -69,12 +69,14 @@ All geometry is in **millimetres**; inches are a display unit only (`src/core/un
 - **`src/render/`** — backends that consume the IR: `svg.ts`, `pdf.ts` (written
   against a `PdfSink` subset of jsPDF, so tests can pass a recorder), and
   `block-output.ts`, which composes any block + decorations into SVG / PDF output;
-  `folio-output.ts` — `folioSvg` / `folioPdf`: a folio as one page (blocks, then one footer).
+  `folio-output.ts` — `folioSvg` / `folioPdf`: a folio as one page (blocks, then one footer);
+  `folioPreviewSvg` adds the preview-only outlines (`folioOutlines`).
 - **`src/ui/`** — the only layer that touches the DOM: `tool-page.ts` (generic page, `mountToolPage`
-  → unmount), `router.ts` (tabs + hashchange, `tool(block, form)`), `tools.ts` (the tool list —
-  the one place that names every block), `block-form.ts` (form contract), `plait-form.ts` /
+  → unmount), `folio-page.ts` (the Folio tab, `mountFolioPage`), `router.ts` (tabs + hashchange,
+  shells, `tool(block, form)`), `tools.ts` (the block list — the one place that names every
+  block; `TOOLS`, `TABS`), `block-form.ts` (form contract, `Placeable`), `plait-form.ts` /
   `ruling-form.ts` (from `template#form-<type>`), `storage.ts` (localStorage), `download.ts`
-  (Blob + `<a download>`). Entry: `src/main.ts`.
+  (Blob + `<a download>`, `downloadPdf`). Entry: `src/main.ts`.
   Generic modules must not name a block (`tests/block.test.ts` checks).
 
 ### Blocks
@@ -159,7 +161,8 @@ block-specific behaviour behind a `BlockType` member instead.
 **Forms.** `src/ui/block-form.ts`: `BlockForm<P>.mount(container, host)` →
 `FormView<P>` with `sync(p, ctx)`. The host gives `get()`, `set(next)` (the page
 resolves and re-renders, which calls `sync`) and `context()` → `FormContext`
-`{ unit, avail(content: Box): Box }`; `sync` also gets `valid`. The plait's form
+`{ unit, avail(content: Box): Box, place: 'page' | 'folio' }` (`place` is for wording only:
+the plait's fill button reads `PLAIT_COPY.fillArea[place]`); `sync` also gets `valid`. The plait's form
 (`ui/plait-form.ts`) clones `<template id="form-plait">` from `index.html` into
 its container and finds fields by `container.querySelector('[data-f="…"]')` —
 **no ids inside a block form**, so several can share a page (the folio). `avail`
@@ -169,10 +172,11 @@ orientation rule); block code never reads paper or orientation —
 page supplies avail)" (no `.paper`, `.orient`, `printableArea`, `printableBox`).
 
 **Folio** (`core/folio.ts`, `render/folio-output.ts`; plan-bot
-`scribe-monk-folio-composer.md`; UI in later PRs). A `Folio` is
+`scribe-monk-folio-composer.md`; UI: `ui/folio-page.ts`, below). A `Folio` is
 `{ margins, blocks: FolioBlock[] }`; each block is `{ id, type, anchor, rect, params }`
 with `rect: 'textblock' | {x, y, w, h}` (mm; 'textblock' follows margin changes) and
-`anchor: 'text' | 'page'` (what a numeric rect is relative to). The sheet is the page
+`anchor: 'text' | 'page'` (what a numeric rect is relative to; a 'textblock' rect is always
+'text', which `parseFolio` enforces). The sheet is the page
 settings' paper and orientation (auto = portrait, never scaled). Margins: canon (Van
 de Graaf: top/inner = h/9, w/9; bottom/outer = 2h/9, 2w/9; a single sheet is a recto,
 inner = left), equal or custom; the bottom margin must be at least `MARGIN + FOOTER`
@@ -190,8 +194,29 @@ n blocks") + check bar; no clipping. `parseFolio(raw, lookup)` never throws, dro
 unknown types (with a note), caps at `MAX_BLOCKS` (30), regenerates ids, parses each
 block's params with its own `parse`.
 
-**Tools and routes.** `src/ui/tools.ts` lists `tool(block, form)` in tab order;
-the first is the default route. `ui/router.ts` builds the tabs (`<a href="#/type">`,
+**Folio tab** (`ui/folio-page.ts`, `#/folio`; save/open file is PR 3). Its own shell:
+`index.html` elements marked `data-shell="folio"`, fields found by `data-fo` inside them
+(no ids; never the tool page's ids, never the block forms' `data-f`), labels (`data-l`)
+from `FOLIO_UI` in `core/folio-copy.ts`. Shared page settings (unit, paper,
+orientation; no scale to fit). Margins (canon / equal / custom), the block list (add any
+`Placeable`, select, delete; new blocks fill the text block with the block's defaults),
+the selected block's anchor and rect (`x, y, w, h` in the page unit, relative to the
+anchor; checked with `isRect`, a bad rect is an error and not applied, cleared once the fields show the folio's rect again; "Fill text block"
+sets `'textblock'`; changing the anchor keeps the block in place), then that block's own
+form, mounted with `avail` = its rect (so the plait's fill button fills the rect). One
+form mounted at a time. Preview: `folioPreviewSvg` (outlines + labels); downloads:
+`folioSvg` / `folioPdf`, disabled on any error or with no blocks. Saved to
+`scribe-monk:folio:v1` (`serializeFolio`, loaded through `parseFolio`) after a user edit
+when there are no errors, never on load, selection or a sync from another tab (so
+opening the tab never drops a newer version's blocks from storage); follows other
+browser tabs (`storage` event). With margin errors the last valid preview stays. Generic: names no block.
+
+**Tools and routes.** `src/ui/tools.ts` lists each block with its form
+(`placeable(block, form)`) in tab order; `TOOLS` are their single-block tabs (and the
+seeds of the shared page settings), `TABS` adds the folio. The first is the default
+route. Each tab names a shell (`data-shell` in `index.html`: `tool` for every
+single-block page, `folio`); the router shows the current tab's and hides the others.
+`ui/router.ts` builds the tabs (`<a href="#/type">`,
 `aria-current="page"` on the active one) into `nav#tools` and, on `hashchange`,
 unmounts the current page (an `AbortController` drops every listener, the form is
 removed) and mounts the new one, which re-reads storage. No other in-page `#`
@@ -252,6 +277,7 @@ generators; don't add shape kinds without a reason.
 - `tests/plait-settings.ts` — helper: the pre-block whole-record API (`Settings`, `parseSettings`, `plaitSvg`, …) as thin joins over the new modules.
 - `e2e/smoke.spec.ts` — Playwright: the plait page (load, edits, reload, old saves, downloads).
   `e2e/ruling.spec.ts` — tabs, the ruling page, presets, per-tool settings, shared unit/paper, two-tab sync.
+  `e2e/folio.spec.ts` — the Folio tab: shells, add/select/delete, rect and anchor, margins, a form filling its rect, downloads, reload.
 - `tests/layout.test.ts`, `tests/settings.test.ts`, `tests/draw.test.ts` — layout
   math, settings validation, the IR/transform seam.
 
@@ -265,8 +291,8 @@ the test, not a fixture refresh.
 
 ## Saved settings
 
-Keys: **`scribe-monk:plait:v1`**, **`scribe-monk:ruling:v1`**, and the shared
-**`scribe-monk:page:v1`** (see Blocks, "Shared page settings"). Namespaced because the
+Keys: **`scribe-monk:plait:v1`**, **`scribe-monk:ruling:v1`**, **`scribe-monk:folio:v1`**
+(the Folio tab, `serializeFolio` JSON), and the shared **`scribe-monk:page:v1`** (see Blocks, "Shared page settings"). Namespaced because the
 `sethrah.github.io` origin is shared with other projects. `parseRecord` / `parsePlaitParams` validate
 field by field and fall back to defaults for anything invalid (split/join: see Blocks). The sizing fields
 (`sizeBy`, `areaW`, `areaH`, `squareLock`, `cordMode`, `cordRatio`) were added to v1

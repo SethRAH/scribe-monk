@@ -76,6 +76,8 @@ test('the form is cloned from its template into #blockForm, scoped by data-f wit
   // The template itself stays inert: its fields are not in the live document.
   await expect(page.locator('[data-f="cols"]')).toHaveCount(1);
   await expect(field(page, 'cols')).toHaveValue('8');
+  // On its own page the fill button fills the printable area (FormContext.place 'page').
+  await expect(field(page, 'fillArea')).toHaveText('Fill printable area');
 });
 
 test('mm / inches toggle changes the display, not the drawing', async ({ page }) => {

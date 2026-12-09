@@ -18,22 +18,80 @@ export const FOLIO_COPY = {
 
   // ---- margin errors ----
   marginRange: 'Margins must be 0 or more.',
-  noRoom: 'The margins leave no room for the text block.',
+  noRoom: 'The margins leave no room for the text block. Make them smaller.',
   bottomOverFooter: (minMm: number, unit: Unit) =>
     `The bottom margin must be at least ${fmtU(minMm, unit)}, so the text block ends above the caption and check bar.`,
 
   // ---- placement warnings (each names its block by its tab label and place in the list: "<label> 2") ----
   name: (i: number, label: string) => `${label} ${i + 1}`,
   largerThanBox: (name: string, w: string, h: string) =>
-    `${name} is larger than its box (${w} × ${h}), so it spills out of it. Make its box bigger, or make it smaller in its form: “Fill area” fits it to the box.`,
-  offPage: (name: string) => `${name} runs off the page.`,
-  nearEdge: (name: string, edge: string) => `${name} is within ${edge} of the paper’s edge, where many printers can’t print.`,
-  overFooter: (name: string) => `${name} runs into the caption and check bar at the foot of the page.`,
-  overlap: (a: string, b: string) => `${a} and ${b} overlap.`,
-  severalSnap: (name: string) => `More than one block fills the text block; the text block ends on ${name}’s lines.`,
-  severalNoSnap: 'More than one block fills the text block, and none of them can set where it ends, so it keeps its full height.',
+    `${name} is larger than its box (${w} × ${h}), so it spills out of it. Make the box bigger, or make the block smaller in its own settings.`,
+  offPage: (name: string) => `${name} runs off the page. Move it in, or make it smaller.`,
+  nearEdge: (name: string, edge: string) =>
+    `${name} is within ${edge} of the paper’s edge, where many printers can’t print. Move it further in.`,
+  overFooter: (name: string) => `${name} runs into the caption and check bar at the foot of the page. Move it up, or make it shorter.`,
+  overlap: (a: string, b: string) => `${a} and ${b} overlap. If you didn’t mean them to, move or resize one.`,
+  severalSnap: (name: string) =>
+    `More than one block fills the text block; the text block ends on ${name}’s lines. To change that, give the others a box of their own.`,
+  severalNoSnap:
+    'More than one block fills the text block, and none of them can set where it ends, so it keeps its full height. To change that, give the others a box of their own.',
 
   // ---- load notes ----
   unknownDropped: (n: number) => `Skipped ${blocks(n)} of a kind this version doesn’t know.`,
   tooMany: (max: number) => `Only the first ${max} blocks were loaded.`,
+} as const;
+
+/**
+ * The Folio tab's own wording (ui/folio-page.ts): labels (filled into
+ * `data-l` elements of the folio shell in index.html), stats, errors and the
+ * download filename.
+ */
+export const FOLIO_UI = {
+  tab: 'Folio',
+  labels: {
+    title: 'Folio',
+    blurb: 'Several blocks on one page. Set the margins, add blocks, and give each one a box on the page.',
+    units: 'Units',
+    paper: 'Paper',
+    paperSize: 'Size',
+    orient: 'Orientation',
+    margins: 'Margins',
+    canon: 'Canon',
+    equal: 'Equal',
+    custom: 'Custom',
+    marginAll: 'All sides',
+    top: 'Top',
+    bottom: 'Bottom',
+    inner: 'Inner (left)',
+    outer: 'Outer (right)',
+    blocks: 'Blocks',
+    box: 'Box',
+    anchor: 'Measured from',
+    x: 'From left',
+    y: 'From top',
+    w: 'Width',
+    h: 'Height',
+    fillText: 'Fill text block',
+    remove: 'Delete block',
+    dlPdf: 'Download PDF',
+    dlSvg: 'Download SVG',
+    hint: 'The PDF prints at true size with a 50 mm / 2 in check bar at the bottom. Print at “Actual size” / 100%, not “Fit to page”. The outlines show the text block (dashed) and each block’s box; they are not printed. The folio is saved in this browser whenever it has no errors.',
+  },
+  orients: { auto: 'Auto (portrait)', portrait: 'Portrait', landscape: 'Landscape' },
+  anchors: { text: 'Top-left of the text block', page: 'Top-left of the page' },
+  marginNotes: {
+    canon:
+      'Van de Graaf’s canon: the top margin is 1/9 of the page height and the inner margin 1/9 of its width; the bottom and outer margins are twice those. A single sheet is treated as a right-hand page, so the inner margin is on the left.',
+    equal: 'The same margin on all four sides.',
+    custom: 'Set each margin yourself.',
+  },
+  add: (label: string) => `Add ${label.toLowerCase()}`,
+  empty: 'No blocks yet. Add one below.',
+  fillsText: 'This block fills the text block and moves with the margins. Type a position or size to place it yourself.',
+  badRect:
+    'That box can’t be used: width and height must be more than 0, and no value can be larger than the largest paper. The block stays where it was until it’s fixed.',
+  blockError: (name: string, err: string) => `${name}: ${err}`,
+  stats: (pw: string, ph: string, tw: string, th: string) => `Page <b>${pw} × ${ph}</b> · text block <b>${tw} × ${th}</b>`,
+  grew: (by: string) => `bottom margin grown by ${by} to end on whole lines`,
+  filename: (paper: string, n: number, ext: string) => `folio-${paper}-${n}-${n === 1 ? 'block' : 'blocks'}.${ext}`,
 } as const;

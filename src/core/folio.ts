@@ -296,6 +296,9 @@ export function folioCaption(folio: Folio, page: Pick<PageSettings, 'paper' | 'u
 
 export const FOLIO_VERSION = 1;
 
+/** The Folio tab's saved folio (localStorage), `serializeFolio` JSON. Namespaced like the tools' keys. */
+export const FOLIO_STORAGE_KEY = `scribe-monk:folio:v${FOLIO_VERSION}`;
+
 const isObject = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
 const isFiniteNum = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
 const isMargin = (v: unknown): v is number => isFiniteNum(v) && v >= 0;
@@ -347,11 +350,13 @@ export function parseFolio(raw: unknown, lookup: BlockLookup): { folio: Folio; n
       capped = true;
       break;
     }
+    const rect = parseRect(item.rect);
     blocks.push({
       id: blockId(blocks.length),
       type: block.type,
-      anchor: isOneOf(ANCHORS)(item.anchor) ? item.anchor : 'text',
-      rect: parseRect(item.rect),
+      // A 'textblock' rect is always anchored to the text block (the anchor only places numeric rects).
+      anchor: rect !== 'textblock' && isOneOf(ANCHORS)(item.anchor) ? item.anchor : 'text',
+      rect,
       params: block.resolve(block.parse(item.params)),
     });
   }

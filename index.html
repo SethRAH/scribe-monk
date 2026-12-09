@@ -11,11 +11,18 @@
   <h1>Scribe Monk</h1>
   <!-- Tool tabs, built by ui/router.ts from the tool list. -->
   <nav class="tabs" id="tools" aria-label="Tools"></nav>
-  <!-- The default tool's heading, so it shows before JS runs; tool-page.ts overwrites it from the block. -->
-  <h2 class="tool" id="toolTitle">Celtic plait grid</h2>
-  <p id="toolBlurb">Printable blocking-out grid: clipped tile corners and centre rhombuses shaded, cords left clear.</p>
+  <!-- Each tab's shell is the elements marked data-shell="<its shell>"; ui/router.ts shows the current tab's and hides the rest. -->
+  <div data-shell="tool">
+    <!-- The default tool's heading, so it shows before JS runs; tool-page.ts overwrites it from the block. -->
+    <h2 class="tool" id="toolTitle">Celtic plait grid</h2>
+    <p id="toolBlurb">Printable blocking-out grid: clipped tile corners and centre rhombuses shaded, cords left clear.</p>
+  </div>
+  <div data-shell="folio" hidden>
+    <h2 class="tool" data-l="title"></h2>
+    <p data-l="blurb"></p>
+  </div>
 </header>
-<main>
+<main data-shell="tool">
   <section class="panel" aria-label="Settings">
     <fieldset>
       <legend>Units</legend>
@@ -60,6 +67,77 @@
     <div class="stage"><div class="paper" id="paperBox"><div id="preview"></div></div></div>
     <p class="hint">The PDF prints at true size with a 50&nbsp;mm / 2&nbsp;in check bar at the bottom. Print at
       “Actual size” / 100%, not “Fit to page”. <span id="toolHint"></span></p>
+  </section>
+</main>
+<!--
+  The Folio tab's shell (ui/folio-page.ts). Its own elements are found by data-fo inside the
+  data-shell="folio" elements (no ids, and never the block forms' data-f); every label (data-l)
+  is filled from FOLIO_UI in core/folio-copy.ts. The selected block's form mounts into
+  data-fo="blockForm".
+-->
+<main data-shell="folio" hidden>
+  <section class="panel" aria-label="Folio settings">
+    <fieldset>
+      <legend data-l="units"></legend>
+      <div class="seg" data-fo="units">
+        <button type="button" data-v="mm" aria-pressed="false">mm</button>
+        <button type="button" data-v="in" aria-pressed="false">inches</button>
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend data-l="paper"></legend>
+      <div class="row">
+        <label><span data-l="paperSize"></span><select data-fo="paper"></select></label>
+        <label><span data-l="orient"></span><select data-fo="orient"></select></label>
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend data-l="margins"></legend>
+      <div class="seg" data-fo="marginKind"></div>
+      <div class="note" data-fo="marginNote"></div>
+      <label data-fo="equalBox" class="wide"><span data-l="marginAll"></span><input data-fo="m" type="number" min="0" step="any"></label>
+      <div data-fo="customBox" class="row wide">
+        <label><span data-l="top"></span><input data-fo="top" type="number" min="0" step="any"></label>
+        <label><span data-l="bottom"></span><input data-fo="bottom" type="number" min="0" step="any"></label>
+        <label><span data-l="inner"></span><input data-fo="inner" type="number" min="0" step="any"></label>
+        <label><span data-l="outer"></span><input data-fo="outer" type="number" min="0" step="any"></label>
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend data-l="blocks"></legend>
+      <div class="blocklist" data-fo="list"></div>
+      <div class="btns" data-fo="add"></div>
+    </fieldset>
+    <div data-fo="selected" hidden>
+      <fieldset>
+        <legend data-fo="selName"></legend>
+        <label><span data-l="anchor"></span><select data-fo="anchor"></select></label>
+        <div class="row wide">
+          <label><span data-l="x"></span><input data-fo="x" type="number" step="any"></label>
+          <label><span data-l="y"></span><input data-fo="y" type="number" step="any"></label>
+          <label><span data-l="w"></span><input data-fo="w" type="number" min="0" step="any"></label>
+          <label><span data-l="h"></span><input data-fo="h" type="number" min="0" step="any"></label>
+        </div>
+        <div class="note" data-fo="rectNote"></div>
+        <div class="btns wide">
+          <button class="btn alt small" data-fo="fillText" type="button" data-l="fillText"></button>
+          <button class="btn alt small" data-fo="remove" type="button" data-l="remove"></button>
+        </div>
+      </fieldset>
+      <div data-fo="blockForm"></div>
+    </div>
+    <div class="stats" data-fo="stats"></div>
+    <div class="msg" data-fo="err"></div>
+    <div class="msg" data-fo="warn"></div>
+    <div class="btns">
+      <button class="btn" data-fo="dlPdf" type="button" data-l="dlPdf"></button>
+      <button class="btn alt" data-fo="dlSvg" type="button" data-l="dlSvg"></button>
+    </div>
+    <div data-fo="status" role="status" class="status"></div>
+  </section>
+  <section>
+    <div class="stage"><div class="paper" data-fo="paperBox"><div data-fo="preview" class="folio-preview"></div></div></div>
+    <p class="hint" data-l="hint"></p>
   </section>
 </main>
 <!-- The plait block's fields (ui/plait-form.ts). Looked up by data-f inside the form's container: no ids. -->

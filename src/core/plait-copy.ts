@@ -8,6 +8,8 @@ import { fmtU, type Unit } from './units.ts';
 const pct = (r: number): number => Math.round(r * 100);
 
 export const PLAIT_COPY = {
+  /** The form's fill button, by where the form is (FormContext.place). */
+  fillArea: { page: 'Fill printable area', folio: 'Fill this block’s box' },
   // ---- page heading and hint ----
   tab: 'Plait grid',
   title: 'Celtic plait grid',

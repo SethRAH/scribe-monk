@@ -1,0 +1,435 @@
+/**
+ * The Folio tab (`#/folio`): one page holding several blocks, each in its
+ * own rect (core/folio.ts). Page settings (unit, paper, orientation) are the
+ * shared ones; then the margins, the block list (add, select, delete), the
+ * selected block's rect and anchor, and that block's own form, mounted with
+ * `avail` = its rect. The preview outlines the text block and every rect;
+ * downloads never do.
+ *
+ * Its own shell: elements are found by `data-fo` inside the `data-shell="folio"`
+ * elements of index.html, never by the tool page's ids, and never by the block
+ * forms' `data-f`. Labels come from FOLIO_UI (core/folio-copy.ts).
+ *
+ * Generic: it never names a block. The blocks it can place come in as
+ * `Placeable`s (ui/tools.ts); what a block does differently in a folio is
+ * its `inFolio` member, applied by core/folio.ts.
+ */
+import type { Box } from '../core/block.ts';
+import { COPY } from '../core/copy.ts';
+import { FOLIO_COPY, FOLIO_UI } from '../core/folio-copy.ts';
+import {
+  ANCHORS,
+  DEFAULT_MARGIN,
+  FOLIO_STORAGE_KEY,
+  folioLayout,
+  folioWarnings,
+  isRect,
+  lookupIn,
+  MARGIN_KINDS,
+  marginsMm,
+  MAX_BLOCKS,
+  type Anchor,
+  type Folio,
+  type FolioBlock,
+  type FolioLayout,
+  type MarginKind,
+  type Margins,
+  type PlacedBlock,
+  type Rect,
+} from '../core/folio.ts';
+import { ORIENTS, PAPER_NAMES, PAPERS, type OrientChoice, type Paper } from '../core/page.ts';
+import { PAGE_STORAGE_KEY } from '../core/record.ts';
+import { fmt, fmtU, fromUnit } from '../core/units.ts';
+import { folioPdf, folioPreviewSvg, folioSvg } from '../render/folio-output.ts';
+import type { FormContext, FormView, Placeable } from './block-form.ts';
+import { downloadFile, downloadPdf } from './download.ts';
+import type { Seeds, Tool } from './router.ts';
+import { loadFolio, loadPagePrefs, saveFolio, savePagePrefs } from './storage.ts';
+
+/** The folio's route and shell. */
+export const FOLIO_TYPE = 'folio';
+
+export const folioTool = (blocks: readonly Placeable[]): Tool => ({
+  type: FOLIO_TYPE,
+  tab: FOLIO_UI.tab,
+  shell: FOLIO_TYPE,
+  mount: (seeds) => mountFolioPage(blocks, seeds),
+});
+
+const RECT_FIELDS = ['x', 'y', 'w', 'h'] as const;
+const CUSTOM_FIELDS = ['top', 'bottom', 'inner', 'outer'] as const;
+
+/** Mount the Folio tab into its shell; returns an unmount function that removes the form and every listener this added. */
+export function mountFolioPage(blocks: readonly Placeable[], seeds: Seeds): () => void {
+  const off = new AbortController();
+  const { signal } = off;
+  const lookup = lookupIn(blocks.map((b) => b.block));
+  const formOf = (type: string) => blocks.find((b) => b.block.type === type)?.form;
+
+  const roots = [...document.querySelectorAll<HTMLElement>(`[data-shell="${FOLIO_TYPE}"]`)];
+  const $ = <T extends HTMLElement = HTMLInputElement>(f: string): T => {
+    for (const r of roots) {
+      const el = r.querySelector<T>(`[data-fo="${f}"]`);
+      if (el) return el;
+    }
+    throw new Error(`[data-fo="${f}"] missing`);
+  };
+  const on = (el: HTMLElement, type: string, fn: () => void) => el.addEventListener(type, fn, { signal });
+  /** Show a value, but never rewrite the field the user is typing in. */
+  const show = (f: string, v: string) => {
+    const el = $(f);
+    if (el !== document.activeElement && el.value !== v) el.value = v;
+  };
+  const pressed = (f: string, v: string) =>
+    $(f)
+      .querySelectorAll<HTMLButtonElement>('button')
+      .forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === v)));
+  const option = (value: string, text: string) => Object.assign(document.createElement('option'), { value, textContent: text });
+  const button = (text: string, v?: string) => {
+    const b = Object.assign(document.createElement('button'), { type: 'button', textContent: text });
+    if (v !== undefined) b.dataset.v = v;
+    return b;
+  };
+
+  // ---------- state ----------
+  const page = loadPagePrefs(seeds);
+  let folio: Folio;
+  let seq = 0;
+  let selected: string | null = null;
+  /** Why the last rect edit was not applied (the field keeps what was typed), or ''. */
+  let rectError = '';
+  let L: FolioLayout;
+
+  const load = () => {
+    const loaded = loadFolio(lookup);
+    folio = loaded.folio;
+    seq = folio.blocks.length; // loaded ids are b1…bn (core/folio.ts blockId)
+    selected = folio.blocks[0]?.id ?? null;
+    rectError = '';
+    return loaded.notes;
+  };
+  const notes = load();
+
+  const selectedBlock = (): FolioBlock | undefined => folio.blocks.find((b) => b.id === selected);
+  const placedOf = (id: string | null): PlacedBlock | undefined => L.blocks.find((pb) => pb.fb.id === id);
+  const update = (id: string, patch: Partial<FolioBlock>) => {
+    folio = { ...folio, blocks: folio.blocks.map((b) => (b.id === id ? { ...b, ...patch } : b)) };
+  };
+  const setMargins = (margins: Margins) => {
+    folio = { ...folio, margins };
+  };
+
+  // ---------- static parts of the shell (rebuilt on every mount) ----------
+  const labels: Record<string, string> = FOLIO_UI.labels;
+  // The folio's own labels only: never inside the mounted block form, which fills its own.
+  roots.forEach((r) =>
+    r.querySelectorAll<HTMLElement>('[data-l]').forEach((el) => {
+      if (!el.closest('[data-fo="blockForm"]')) el.textContent = labels[el.dataset.l ?? ''] ?? '';
+    }),
+  );
+  $<HTMLSelectElement>('paper').replaceChildren(...(Object.keys(PAPERS) as Paper[]).map((p) => option(p, PAPER_NAMES[p])));
+  $<HTMLSelectElement>('orient').replaceChildren(...ORIENTS.map((o) => option(o, FOLIO_UI.orients[o])));
+  $<HTMLSelectElement>('anchor').replaceChildren(...ANCHORS.map((a) => option(a, FOLIO_UI.anchors[a])));
+  $('marginKind').replaceChildren(...MARGIN_KINDS.map((k) => button(labels[k] ?? k, k)));
+  const adds = blocks.map((b) => {
+    const el = button(FOLIO_UI.add(b.block.tab));
+    el.className = 'btn alt small';
+    on(el, 'click', () => {
+      const id = `b${++seq}`;
+      folio = {
+        ...folio,
+        blocks: [...folio.blocks, { id, type: b.block.type, anchor: 'text', rect: 'textblock', params: b.block.resolve(b.block.defaults()) }],
+      };
+      select(id, true);
+    });
+    return el;
+  });
+  $('add').replaceChildren(...adds);
+
+  // ---------- the selected block's form ----------
+  const formBox = $('blockForm');
+  let mounted: { id: string; view: FormView<unknown> } | null = null;
+
+  const context = (id: string): FormContext => ({
+    unit: page.unit,
+    place: 'folio',
+    // The block's rect is the space it has: its form's "fill" fills the rect.
+    avail: (): Box => {
+      const pb = placedOf(id);
+      return pb ? { w: pb.rect.w, h: pb.rect.h } : { w: 0, h: 0 };
+    },
+  });
+
+  /** Mount the selected block's form, if it is not the one mounted. */
+  const mountForm = () => {
+    const fb = selectedBlock();
+    if (mounted && mounted.id === fb?.id) return;
+    formBox.replaceChildren();
+    mounted = null;
+    const form = fb && formOf(fb.type);
+    if (!fb || !form) return;
+    const id = fb.id;
+    const view = form.mount(formBox, {
+      get: () => folio.blocks.find((b) => b.id === id)?.params,
+      set: (next) => {
+        const b = folio.blocks.find((x) => x.id === id);
+        const block = b && lookup(b.type);
+        if (!block) return;
+        update(id, { params: block.resolve(next) });
+        commit();
+      },
+      context: () => context(id),
+    });
+    mounted = { id, view };
+  };
+
+  /** Select a block; `save` when the folio itself changed too (add, delete), not for a plain selection. */
+  function select(id: string | null, save = false) {
+    selected = id;
+    rectError = '';
+    commit(save);
+  }
+
+  // ---------- sync ----------
+  const syncPage = () => {
+    $<HTMLSelectElement>('paper').value = page.paper;
+    $<HTMLSelectElement>('orient').value = page.orient;
+    pressed('units', page.unit);
+  };
+
+  const syncMargins = () => {
+    const m = folio.margins;
+    pressed('marginKind', m.kind);
+    $('marginNote').textContent = FOLIO_UI.marginNotes[m.kind];
+    $('equalBox').hidden = m.kind !== 'equal';
+    $('customBox').hidden = m.kind !== 'custom';
+    if (m.kind === 'equal') show('m', Number.isFinite(m.m) ? fmt(m.m, page.unit) : '');
+    if (m.kind === 'custom') for (const f of CUSTOM_FIELDS) show(f, Number.isFinite(m[f]) ? fmt(m[f], page.unit) : '');
+  };
+
+  /** A placed block's rect relative to its anchor (what the fields show), mm. */
+  const shownRect = (pb: PlacedBlock): Rect =>
+    pb.fb.anchor === 'page' && pb.fb.rect !== 'textblock'
+      ? { ...pb.rect }
+      : { x: pb.rect.x - L.text.x, y: pb.rect.y - L.text.y, w: pb.rect.w, h: pb.rect.h };
+
+  const syncList = () => {
+    const list = $('list');
+    if (!L.blocks.length) {
+      const empty = Object.assign(document.createElement('div'), { className: 'note', textContent: FOLIO_UI.empty });
+      list.replaceChildren(empty);
+    } else
+      list.replaceChildren(
+        ...L.blocks.map((pb) => {
+          const b = button(FOLIO_COPY.name(pb.index, pb.block.tab));
+          b.setAttribute('aria-pressed', String(pb.fb.id === selected));
+          b.addEventListener('click', () => select(pb.fb.id));
+          return b;
+        }),
+      );
+    for (const b of adds) b.disabled = folio.blocks.length >= MAX_BLOCKS;
+  };
+
+  const syncSelected = () => {
+    const pb = placedOf(selected);
+    $('selected').hidden = !pb;
+    mountForm();
+    if (!pb) return;
+    $('selName').textContent = FOLIO_COPY.name(pb.index, pb.block.tab);
+    const anchor = $<HTMLSelectElement>('anchor');
+    anchor.value = pb.fb.anchor;
+    anchor.disabled = pb.fb.rect === 'textblock';
+    const r = shownRect(pb);
+    // Not typing in a rect field: the fields show the folio's rect again, so an error about a rect that was never applied is stale.
+    if (!RECT_FIELDS.some((f) => $(f) === document.activeElement)) rectError = '';
+    for (const f of RECT_FIELDS) show(f, Number.isFinite(r[f]) ? fmt(r[f], page.unit) : '');
+    $('rectNote').textContent = pb.fb.rect === 'textblock' ? FOLIO_UI.fillsText : '';
+    $<HTMLButtonElement>('fillText').disabled = pb.fb.rect === 'textblock';
+    if (mounted) mounted.view.sync(pb.params, { ...context(pb.fb.id), valid: pb.errors.length === 0 });
+  };
+
+  /** A preview has been drawn from a valid layout since this mount. */
+  let drawn = false;
+
+  /** Show the layout; `save` writes it (only after the user's own edits, never on load or a sync from another tab). */
+  const render = (save: boolean) => {
+    const errs = [
+      ...L.errors,
+      ...(rectError ? [rectError] : []),
+      ...L.blocks.flatMap((pb) => pb.errors.map((e) => FOLIO_UI.blockError(FOLIO_COPY.name(pb.index, pb.block.tab), e))),
+    ];
+    const err = $('err');
+    err.textContent = errs.join(' ');
+    err.classList.toggle('show', errs.length > 0);
+    $<HTMLButtonElement>('dlPdf').disabled = $<HTMLButtonElement>('dlSvg').disabled = errs.length > 0 || L.blocks.length === 0;
+
+    const warn = $('warn');
+    const warnings = L.errors.length ? [] : folioWarnings(L, page.unit);
+    warn.replaceChildren(...warnings.map((w) => Object.assign(document.createElement('div'), { textContent: w })));
+    warn.classList.toggle('show', warnings.length > 0);
+
+    // Stats: page parts (numbers and fixed wording), then the selected block's own (trusted HTML, see BlockType.statsLines).
+    const u = (mm: number) => fmtU(mm, page.unit);
+    const parts = L.errors.length ? [] : [FOLIO_UI.stats(u(L.pw), u(L.ph), u(L.text.w), u(L.text.h))];
+    if (L.snap && L.snap.grew > 0) parts.push(FOLIO_UI.grew(u(L.snap.grew)));
+    const pb = placedOf(selected);
+    if (pb && !pb.errors.length) parts.push(...(pb.block.inFolio?.statsLines ?? pb.block.statsLines)(pb.params, pb.box, page.unit));
+    $('stats').innerHTML = parts.join(' · ');
+
+    // Margin errors: the layout may hold NaN, so keep the last valid preview (or none) beside the error.
+    if (!L.errors.length) {
+      $('paperBox').style.aspectRatio = `${L.pw} / ${L.ph}`;
+      $('preview').innerHTML = folioPreviewSvg(folio, L, page, pb ? pb.index : null);
+      drawn = true;
+    } else if (!drawn) $('preview').replaceChildren();
+
+    if (!save) return;
+    savePagePrefs(page);
+    if (!errs.length) saveFolio(folio);
+  };
+
+  /**
+   * Apply a change: lay the folio out, then refresh the controls, the form and
+   * the preview, and (`save`, the default: a user edit) save it. Loading and
+   * syncing from another tab pass false, so opening the tab never rewrites
+   * storage (a newer version's blocks, or ones over the cap, stay there).
+   */
+  function commit(save = true) {
+    if (!selectedBlock()) selected = folio.blocks[0]?.id ?? null;
+    L = folioLayout(folio, page, lookup);
+    syncPage();
+    syncMargins();
+    syncList();
+    syncSelected();
+    render(save);
+  }
+
+  // ---------- edits ----------
+  $('units')
+    .querySelectorAll<HTMLButtonElement>('button')
+    .forEach((b) =>
+      on(b, 'click', () => {
+        page.unit = b.dataset.v === 'in' ? 'in' : 'mm';
+        commit();
+      }),
+    );
+  on($('paper'), 'change', () => {
+    page.paper = $<HTMLSelectElement>('paper').value as Paper;
+    commit();
+  });
+  on($('orient'), 'change', () => {
+    page.orient = $<HTMLSelectElement>('orient').value as OrientChoice;
+    commit();
+  });
+
+  $('marginKind')
+    .querySelectorAll<HTMLButtonElement>('button')
+    .forEach((b) =>
+      on(b, 'click', () => {
+        const kind = b.dataset.v as MarginKind;
+        if (kind === folio.margins.kind) return;
+        // Custom starts from the margins as they are now; equal from the default.
+        const now = marginsMm(folio.margins, L.pw, L.ph);
+        const usable = Object.values(now).every((v) => Number.isFinite(v) && v >= 0);
+        setMargins(
+          kind === 'canon'
+            ? { kind }
+            : kind === 'equal'
+              ? { kind, m: DEFAULT_MARGIN }
+              : usable
+                ? { kind, ...now }
+                : { kind, top: DEFAULT_MARGIN, bottom: DEFAULT_MARGIN, inner: DEFAULT_MARGIN, outer: DEFAULT_MARGIN },
+        );
+        commit();
+      }),
+    );
+  const typed = (f: string) => fromUnit(parseFloat($(f).value), page.unit);
+  on($('m'), 'input', () => {
+    if (folio.margins.kind !== 'equal') return;
+    setMargins({ kind: 'equal', m: typed('m') });
+    commit();
+  });
+  for (const f of CUSTOM_FIELDS)
+    on($(f), 'input', () => {
+      const m = folio.margins;
+      if (m.kind !== 'custom') return;
+      setMargins({ ...m, [f]: typed(f) });
+      commit();
+    });
+
+  for (const f of RECT_FIELDS)
+    on($(f), 'input', () => {
+      const pb = placedOf(selected);
+      if (!pb) return;
+      const next = { ...shownRect(pb), [f]: typed(f) };
+      if (!isRect(next)) {
+        rectError = FOLIO_UI.badRect;
+        commit();
+        return;
+      }
+      rectError = '';
+      // A 'textblock' rect is shown measured from the text block, so it becomes a numeric rect anchored there.
+      update(pb.fb.id, pb.fb.rect === 'textblock' ? { rect: next, anchor: 'text' } : { rect: next });
+      commit();
+    });
+  on($('anchor'), 'change', () => {
+    const pb = placedOf(selected);
+    if (!pb) return;
+    const anchor = $<HTMLSelectElement>('anchor').value as Anchor;
+    // (The select is disabled for a 'textblock' rect, whose anchor is always 'text'.)
+    // Keep the block where it is on the page: re-measure its rect from the new origin.
+    const r = anchor === 'page' ? { ...pb.rect } : { ...pb.rect, x: pb.rect.x - L.text.x, y: pb.rect.y - L.text.y };
+    update(pb.fb.id, isRect(r) ? { anchor, rect: r } : { anchor });
+    commit();
+  });
+  on($('fillText'), 'click', () => {
+    if (!selected) return;
+    rectError = '';
+    update(selected, { rect: 'textblock', anchor: 'text' }); // a 'textblock' rect is always anchored to the text block
+    commit();
+  });
+  on($('remove'), 'click', () => {
+    const i = folio.blocks.findIndex((b) => b.id === selected);
+    if (i < 0) return;
+    folio = { ...folio, blocks: folio.blocks.filter((_, j) => j !== i) };
+    select((folio.blocks[i] ?? folio.blocks[i - 1])?.id ?? null, true);
+  });
+
+  // Another browser tab changed the shared page settings or the folio.
+  window.addEventListener(
+    'storage',
+    (e) => {
+      if (e.key === null || e.key === PAGE_STORAGE_KEY) Object.assign(page, loadPagePrefs(seeds));
+      if (e.key === null || e.key === FOLIO_STORAGE_KEY) {
+        const at = folio.blocks.findIndex((b) => b.id === selected);
+        load();
+        selected = folio.blocks[Math.max(0, at)]?.id ?? null;
+        mounted = null; // ids are new: remount the form
+      }
+      if (e.key === null || e.key === PAGE_STORAGE_KEY || e.key === FOLIO_STORAGE_KEY) commit(false);
+    },
+    { signal },
+  );
+
+  // ---------- downloads ----------
+  const status = (t: string) => {
+    $('status').textContent = t;
+  };
+  const filename = (ext: string) => FOLIO_UI.filename(page.paper, folio.blocks.length, ext);
+  on($('dlPdf'), 'click', () => {
+    void downloadPdf(filename('pdf'), (JsPDF) => folioPdf(folio, L, page, (opts) => new JsPDF(opts)), signal, status);
+  });
+  on($('dlSvg'), 'click', () => {
+    const name = filename('svg');
+    downloadFile(name, folioSvg(folio, L, page, 'file'), 'image/svg+xml');
+    status(COPY.saved(name));
+  });
+
+  commit(false); // loading only: nothing is written until the user edits
+  status(notes.join(' '));
+  return () => {
+    off.abort();
+    formBox.replaceChildren();
+    status('');
+  };
+}
