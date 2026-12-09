@@ -141,7 +141,8 @@ tells you if it doesn't.
 3. Below the box are the block's own settings, the same as on its own tab.
    A ruling block fills its box. A plait grid keeps its own size, centred
    across the top of its box; to make it fit, choose **Size by: Area** and
-   press **Fill printable area**, which here fills the block's box.
+   press **Fill this block’s box** (on the plait's own tab the same button
+   reads **Fill printable area**), which fills the block's box.
 4. **Delete block** removes the selected block.
 
 The preview outlines the text block (dashed) and each block's box, with its
