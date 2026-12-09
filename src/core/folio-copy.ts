@@ -106,6 +106,9 @@ export const FOLIO_UI = {
     unreadable: 'That file couldn’t be read, so it wasn’t opened. Nothing changed. Try again, or choose another copy.',
   },
   /** A folio file keeps no paper, orientation or units: it is laid out on the page settings here. */
+  /** Asked before an opened file replaces a folio that has blocks (window.confirm). */
+  confirmReplace: (n: number, name: string) =>
+    `Replace the ${n === 1 ? 'block' : `${n} blocks`} on this page with the folio in ${name}? This can’t be undone.`,
   opened: (name: string) => `Opened ${name}. It uses the paper, orientation and units set here.`,
   filename: (paper: string, n: number, ext: string) => `folio-${paper}-${n}-${n === 1 ? 'block' : 'blocks'}.${ext}`,
 } as const;

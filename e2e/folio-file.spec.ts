@@ -125,9 +125,68 @@ test('an oversize file or a file that is not JSON shows a note and changes nothi
   await expect(fo(page, 'status')).toHaveText('That file isn’t a folio file, or it was saved by a newer version of this site, so it wasn’t opened. Nothing changed. Choose a file made with “Save folio file”.');
   await unchanged();
 
-  // Hostile text in a note is shown as text, never as HTML.
+  // Hostile text in a note is shown as text, never as HTML. (The page has a block: accept the replace question.)
+  page.once('dialog', (d) => void d.accept());
   await open(page, '<img src=x onerror=alert(1)>.json', '{"v":1,"blocks":[{"type":"dragon"}]}');
   await expect(fo(page, 'status')).toHaveText('Opened <img src=x onerror=alert(1)>.json. It uses the paper, orientation and units set here. Skipped 1 block of a kind this version doesn’t know.');
   await expect(page.locator('main[data-shell="folio"] img')).toHaveCount(0);
   await expect(fo(page, 'list')).toHaveText('No blocks yet. Add one below.');
+});
+
+test('opening a file over a folio with blocks asks first: dismiss changes nothing, accept replaces', async ({ page }) => {
+  await freshFolio(page);
+  await page.getByRole('button', { name: 'Add ruling lines' }).click();
+  await page.getByRole('button', { name: 'Add plait grid' }).click();
+  await fo(page, 'list').click({ position: { x: 1, y: 1 } });
+  const before = { stored: await stored(page), preview: await preview(page), list: await list(page).allTextContents(), status: await fo(page, 'status').textContent() };
+  const file = JSON.stringify({ v: 1, margins: { kind: 'canon' }, blocks: [{ type: 'ruling', anchor: 'page', rect: { x: 30, y: 40, w: 50, h: 3 } }] });
+
+  // Dismiss: page, storage and status are as they were.
+  const asked: string[] = [];
+  page.once('dialog', (d) => {
+    asked.push(`${d.type()}: ${d.message()}`);
+    void d.dismiss();
+  });
+  await open(page, 'other.json', file);
+  await expect.poll(() => asked).toEqual(['confirm: Replace the 2 blocks on this page with the folio in other.json? This can’t be undone.']);
+  await expect(list(page)).toHaveText(before.list);
+  expect(await stored(page)).toBe(before.stored);
+  expect(await preview(page)).toBe(before.preview);
+  await expect(fo(page, 'status')).toHaveText(before.status ?? '');
+
+  // Accept: replaced and saved.
+  page.once('dialog', (d) => {
+    asked.push(d.message());
+    void d.accept();
+  });
+  await open(page, 'other.json', file);
+  await expect(list(page)).toHaveText(['Ruling lines 1']);
+  expect(asked).toHaveLength(2);
+  await expect(fo(page, 'status')).toHaveText('Opened other.json. It uses the paper, orientation and units set here.');
+  expect(JSON.parse((await stored(page))!).blocks).toHaveLength(1);
+
+  // One block: the question is singular.
+  page.once('dialog', (d) => {
+    asked.push(d.message());
+    void d.dismiss();
+  });
+  await open(page, 'other.json', file);
+  await expect.poll(() => asked[2]).toBe('Replace the block on this page with the folio in other.json? This can’t be undone.');
+  await expect(list(page)).toHaveText(['Ruling lines 1']);
+});
+
+test('an empty folio opens a file with no question; a refused file never asks', async ({ page }) => {
+  const dialogs: string[] = [];
+  page.on('dialog', (d) => {
+    dialogs.push(d.message());
+    void d.dismiss();
+  });
+  await freshFolio(page);
+  await open(page, 'one.json', JSON.stringify({ v: 1, blocks: [{ type: 'ruling' }] }));
+  await expect(list(page)).toHaveText(['Ruling lines 1']);
+  // Now there is a block: a refused file still opens no dialog.
+  await open(page, 'bad.json', 'not json');
+  await expect(fo(page, 'status')).toContainText('wasn’t opened');
+  await expect(list(page)).toHaveText(['Ruling lines 1']);
+  expect(dialogs).toEqual([]);
 });

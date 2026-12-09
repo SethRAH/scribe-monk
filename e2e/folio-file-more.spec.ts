@@ -9,7 +9,9 @@
  * follows through the storage event and never writes back).
  *
  * Wording comes from FOLIO_UI / FOLIO_COPY, never hard-coded. Every test
- * fails on an uncaught page error, a console error or a dialog.
+ * fails on an uncaught page error, a console error or a dialog, except the
+ * "replace the blocks on this page?" confirm, which is accepted (its accept /
+ * dismiss behaviour is tested in e2e/folio-file.spec.ts).
  */
 import { readFile } from 'node:fs/promises';
 import { expect, test, type BrowserContext, type Page } from '@playwright/test';
@@ -28,6 +30,7 @@ const watch = (page: Page) => {
     if (m.type() === 'error') errors.push(m.text());
   });
   page.on('dialog', (d) => {
+    if (d.type() === 'confirm' && /^Replace the /.test(d.message())) return void d.accept();
     errors.push(`dialog: ${d.message()}`);
     void d.dismiss();
   });

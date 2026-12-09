@@ -177,7 +177,8 @@ and any block that fills the text block, change size with the page.
 
 **Open folio file** replaces the folio on the page with the one in the file,
 and (unless it has errors) the folio saved in this browser too, so save a
-file of the current folio first if you want to keep it. Blocks this version
+file of the current folio first if you want to keep it. If the page already
+has blocks, it asks before replacing them. Blocks this version
 doesn't know are skipped, at most 30 blocks are opened, and any margin or box
 that can't be used is set back to its default; a note says so. A file that is
 too big (over 256 KB), isn't a folio file, or was saved by a newer version

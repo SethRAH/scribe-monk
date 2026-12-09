@@ -215,7 +215,9 @@ storage; disabled on errors). "Open folio file" (a hidden `input[type=file]`) re
 file over `MAX_FOLIO_FILE_BYTES` (256 KB) *before reading* (`folioFileTooBig(file.size)`),
 then `readFolioFile(text, lookup)`: not JSON / not a v1 object → a problem and **nothing
 changes**; otherwise `parseFolio` (same path as storage: field by field, `MAX_BLOCKS`,
-ids regenerated). An opened file is a user edit (replaces the folio, saved). Notes
+ids regenerated). If the current folio has blocks, `window.confirm(FOLIO_UI.confirmReplace(n, name))`
+asks first (after validation, so a refused file never asks; cancel changes nothing; an empty
+folio never asks). An opened file is a user edit (replaces the folio, saved). Notes
 (unknown or over-cap blocks, settings reset — `parseFolio` counts present-but-unusable
 margins/rects/anchors as one note — and file problems) go to the status line as
 `textContent` only. The file carries no page settings. Generic: names no block.

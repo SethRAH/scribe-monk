@@ -476,6 +476,8 @@ export function mountFolioPage(blocks: readonly Placeable[], seeds: Seeds): () =
     if (signal.aborted) return; // the user switched tabs while it was read
     const read = readFolioFile(text, lookup);
     if (!read.ok) return status(read.problem === 'tooBig' ? problems.tooBig(MAX_FOLIO_FILE_BYTES / 1024) : problems[read.problem]);
+    // Owner decision: a folio with blocks is only replaced after asking (a refused file never asks; cancel changes nothing).
+    if (folio.blocks.length && !window.confirm(FOLIO_UI.confirmReplace(folio.blocks.length, file.name))) return;
     folio = read.folio;
     seq = folio.blocks.length; // ids are b1…bn again
     selected = folio.blocks[0]?.id ?? null;
