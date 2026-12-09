@@ -55,7 +55,7 @@ test('the Folio tab: its own shell, add, select, edit, preview, download, reload
   await page.getByRole('button', { name: 'Add ruling lines' }).click();
   await expect(list(page)).toHaveText(['Plait grid 1', 'Ruling lines 2']);
   await expect(list(page).nth(1)).toHaveAttribute('aria-pressed', 'true');
-  await expect(fo(page, 'rectNote')).toHaveText('This box is the text block: it follows the margins.');
+  await expect(fo(page, 'rectNote')).toHaveText('This block fills the text block and moves with the margins. Type a position or size to place it yourself.');
   await expect(field(page, 'nib')).toBeVisible();
   await expect(fo(page, 'blockForm').locator('[id]')).toHaveCount(0);
   const preview = fo(page, 'preview').locator('svg');
@@ -78,7 +78,7 @@ test('the Folio tab: its own shell, add, select, edit, preview, download, reload
 
   // A bad rect is an error and is not applied.
   await fo(page, 'w').fill('0');
-  await expect(fo(page, 'err')).toContainText('A box needs a width and height more than 0');
+  await expect(fo(page, 'err')).toContainText('That box can’t be used: width and height must be more than 0');
   await expect(page.getByRole('button', { name: 'Download SVG' })).toBeDisabled();
   await fo(page, 'w').fill('4');
   await expect(fo(page, 'err')).toBeHidden();

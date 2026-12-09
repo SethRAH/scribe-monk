@@ -98,9 +98,74 @@ alternating left and right, to check that the ruled heights match your pen.
 
 ### Shared page settings
 
-Units, paper size, orientation and scale to fit are shared by both tools:
-change them on one tab and the other follows. Each tool remembers its own
-settings in this browser.
+Units, paper size, orientation and scale to fit are shared by both tools
+(and units, paper size and orientation by the Folio tab): change them on one
+tab and the others follow. Each tool remembers its own settings in this
+browser.
+
+## Folio
+
+The **Folio** tab puts several blocks on one page: for example a plait grid
+as a border above a few ruling lines. You set the margins, add blocks, give
+each block a box on the page, and download the whole page as one PDF or SVG.
+
+The folio uses the shared units, paper size and orientation (see
+[Shared page settings](#shared-page-settings)). It always prints at true
+size: there is no "Scale down to fit", and **Auto** orientation means
+portrait.
+
+### Margins
+
+The margins set the **text block**, the part of the page inside them.
+
+- **Canon** (the default) — Van de Graaf's canon: the top margin is 1/9 of
+  the page height and the inner margin 1/9 of its width; the bottom and outer
+  margins are twice those. A single sheet is treated as a right-hand page, so
+  the inner margin is on the left.
+- **Equal** — the same margin on all four sides.
+- **Custom** — set the top, bottom, inner (left) and outer (right) margins
+  yourself.
+
+The bottom margin must leave room for the caption and check bar; the page
+tells you if it doesn't.
+
+### Adding and placing blocks
+
+1. Under **Blocks**, press **Add plait grid** or **Add ruling lines**. The
+   new block fills the text block, with that tool's default settings.
+2. Pick a block in the list to edit it. Its box is set by **From left**,
+   **From top**, **Width** and **Height**, in the page unit, measured from
+   the top-left of the text block (it moves with the margins) or of the page
+   (for something in the margins). Changing **Measured from** keeps the block
+   where it is.
+3. Below the box are the block's own settings, the same as on its own tab.
+   A ruling block fills its box. A plait grid keeps its own size, centred
+   across the top of its box; to make it fit, choose **Size by: Area** and
+   press **Fill printable area**, which here fills the block's box.
+4. **Delete block** removes the selected block.
+
+The preview outlines the text block (dashed) and each block's box, with its
+name; the outlines are not printed. Warnings tell you when a block is larger
+than its box, runs off the page or into the caption, sits very close to the
+paper's edge, or overlaps another block.
+
+### Filling the text block
+
+**Fill text block** makes the selected block's box the text block, so it
+follows any change to the margins. When a ruling block fills the text block,
+the text block ends on its last baseline, so the page holds whole lines; the
+bottom margin grows by what is left over, and the stats line shows by how
+much.
+
+### Downloads and saving
+
+**Download PDF** to print (at 100%: see
+[Printing](#printing-use-100--actual-size)) or **Download SVG** to edit in a
+vector app. Both have one caption and check bar at the foot of the page.
+
+The folio is saved in this browser whenever it has no errors, separately
+from the Plait grid and Ruling lines tabs: editing a block in the folio never
+changes that tool's own settings, and the other way round.
 
 ## Printing: use 100% / "Actual size"
 
@@ -135,9 +200,8 @@ that serves from the root).
 
 ## Roadmap
 
-Next is a **folio page**: place several blocks (plaits, ruling lines, then an
-initial-letter box) on one page. See
-[`dev-log/`](dev-log/) for decisions so far.
+Next for the folio: save and open a folio as a file, then an initial-letter
+box (an option of the ruling lines). See [`dev-log/`](dev-log/) for decisions so far.
 
 ## Licence
 

@@ -94,7 +94,7 @@ describe('margins and the text block', () => {
     expect(validateMargins({ kind: 'custom', top: 0, bottom: MIN_BOTTOM, inner: 0, outer: 0 }, pw, ph, 'mm')).toEqual([]);
     expect(validateMargins({ kind: 'equal', m: -1 }, pw, ph, 'mm')).toEqual(['Margins must be 0 or more.']);
     expect(validateMargins({ kind: 'equal', m: NaN }, pw, ph, 'mm')).toEqual(['Margins must be 0 or more.']);
-    expect(validateMargins({ kind: 'equal', m: pw / 2 }, pw, ph, 'mm')).toEqual(['The margins leave no room for the text block.']);
+    expect(validateMargins({ kind: 'equal', m: pw / 2 }, pw, ph, 'mm')).toEqual(['The margins leave no room for the text block. Make them smaller.']);
   });
 });
 
@@ -189,8 +189,8 @@ describe('placing blocks', () => {
     expect(L.snap?.index).toBe(0);
     expect(L.text.h).toBe(ruling.inFolio!.snapHeight!(big, textBlockRect(marginsMm({ kind: 'canon' }, L.pw, L.ph), L.pw, L.ph)));
     const w = folioWarnings(L, 'mm');
-    expect(w).toContain('More than one block fills the text block; the text block ends on Ruling lines 1’s lines.');
-    expect(w).toContain('Ruling lines 1 and Ruling lines 2 overlap.');
+    expect(w).toContain('More than one block fills the text block; the text block ends on Ruling lines 1’s lines. To change that, give the others a box of their own.');
+    expect(w).toContain('Ruling lines 1 and Ruling lines 2 overlap. If you didn’t mean them to, move or resize one.');
   });
 
   it("anchor 'text' is relative to the text block, 'page' to the page", () => {
@@ -244,11 +244,11 @@ describe('placement checks (warnings)', () => {
       lookup,
     );
     const w = folioWarnings(L, 'mm');
-    expect(w).toContain('Ruling lines 1 and Ruling lines 2 overlap.');
-    expect(w).toContain('Ruling lines 3 runs off the page.');
-    expect(w).toContain(`Ruling lines 4 is within ${NEAR_EDGE} mm of the paper’s edge, where many printers can’t print.`);
-    expect(w).toContain('Ruling lines 5 runs into the caption and check bar at the foot of the page.');
-    expect(w.filter((s) => s.startsWith('Ruling lines 1 '))).toEqual(['Ruling lines 1 and Ruling lines 2 overlap.']);
+    expect(w).toContain('Ruling lines 1 and Ruling lines 2 overlap. If you didn’t mean them to, move or resize one.');
+    expect(w).toContain('Ruling lines 3 runs off the page. Move it in, or make it smaller.');
+    expect(w).toContain(`Ruling lines 4 is within ${NEAR_EDGE} mm of the paper’s edge, where many printers can’t print. Move it further in.`);
+    expect(w).toContain('Ruling lines 5 runs into the caption and check bar at the foot of the page. Move it up, or make it shorter.');
+    expect(w.filter((s) => s.startsWith('Ruling lines 1 '))).toEqual(['Ruling lines 1 and Ruling lines 2 overlap. If you didn’t mean them to, move or resize one.']);
     expect(w).toHaveLength(4);
   });
 
@@ -261,7 +261,7 @@ describe('placement checks (warnings)', () => {
     const L = folioLayout(folio([fb('plait', { x: 0, y: 0, w: 10, h: 10 })]), page, lookup);
     expect(L.blocks[0]!.box).toEqual(plait.size(P));
     expect(folioWarnings(L, 'in')[0]).toBe(
-      'Plait grid 1 is larger than its box (0.394 in × 0.394 in), so it spills out of it. Make its box bigger, or make it smaller in its form: “Fill area” fits it to the box.',
+      'Plait grid 1 is larger than its box (0.394 in × 0.394 in), so it spills out of it. Make the box bigger, or make the block smaller in its own settings.',
     );
   });
 });
@@ -413,7 +413,7 @@ describe('folio output', () => {
 describe('review follow-ups', () => {
   const { pw, ph } = folioSheet(page);
   const warnFor = (rect: FolioBlock['rect']) => folioWarnings(folioLayout(folio([fb('ruling', rect, 'page')]), page, lookup), 'mm');
-  const near = 'Ruling lines 1 is within 5 mm of the paper’s edge, where many printers can’t print.';
+  const near = 'Ruling lines 1 is within 5 mm of the paper’s edge, where many printers can’t print. Move it further in.';
 
   it.each([
     ['left', { x: NEAR_EDGE - 0.5, y: 100, w: 40, h: 40 }],
@@ -431,15 +431,15 @@ describe('review follow-ups', () => {
   });
 
   it('footer boundary: ending a hair (1e-10 mm) past its top is fine, 1 mm past warns', () => {
-    const over = 'Ruling lines 1 runs into the caption and check bar at the foot of the page.';
+    const over = 'Ruling lines 1 runs into the caption and check bar at the foot of the page. Move it up, or make it shorter.';
     const foot = footerTop(ph);
     expect(warnFor({ x: 100, y: foot - 40 + 1e-10, w: 40, h: 40 })).not.toContain(over);
     expect(warnFor({ x: 100, y: foot - 40 + 1, w: 40, h: 40 })).toContain(over);
   });
 
   it('noRoom when the margins leave zero height (or width)', () => {
-    expect(validateMargins({ kind: 'custom', top: ph - 30, bottom: 30, inner: 10, outer: 10 }, pw, ph, 'mm')).toEqual(['The margins leave no room for the text block.']);
-    expect(validateMargins({ kind: 'custom', top: 10, bottom: 30, inner: pw / 2, outer: pw / 2 }, pw, ph, 'mm')).toEqual(['The margins leave no room for the text block.']);
+    expect(validateMargins({ kind: 'custom', top: ph - 30, bottom: 30, inner: 10, outer: 10 }, pw, ph, 'mm')).toEqual(['The margins leave no room for the text block. Make them smaller.']);
+    expect(validateMargins({ kind: 'custom', top: 10, bottom: 30, inner: pw / 2, outer: pw / 2 }, pw, ph, 'mm')).toEqual(['The margins leave no room for the text block. Make them smaller.']);
   });
 
   it('parseRect: zero or negative size, or size/position beyond the largest paper, falls back to the text block', () => {
@@ -475,7 +475,7 @@ describe('review follow-ups', () => {
     for (const first of [{ ...R, nib: -1 }, { ...R, nib: 25, xNibs: 20 }]) {
       const L = folioLayout(folio([fb('ruling', 'textblock', 'text', first), fb('ruling')]), page, lookup);
       expect(L.snap?.index).toBe(1);
-      expect(folioWarnings(L, 'mm')).toContain('More than one block fills the text block; the text block ends on Ruling lines 2’s lines.');
+      expect(folioWarnings(L, 'mm')).toContain('More than one block fills the text block; the text block ends on Ruling lines 2’s lines. To change that, give the others a box of their own.');
     }
   });
 
@@ -484,7 +484,7 @@ describe('review follow-ups', () => {
     const L = folioLayout(folio([fb('ruling', 'textblock', 'text', bad), fb('ruling', 'textblock', 'text', { ...R, nib: 25, xNibs: 20 })]), page, lookup);
     expect(L.snap).toBeNull();
     const w = folioWarnings(L, 'mm');
-    expect(w).toContain('More than one block fills the text block, and none of them can set where it ends, so it keeps its full height.');
+    expect(w).toContain('More than one block fills the text block, and none of them can set where it ends, so it keeps its full height. To change that, give the others a box of their own.');
     expect(w.filter((x) => x.startsWith('More than one'))).toHaveLength(1);
   });
 });
