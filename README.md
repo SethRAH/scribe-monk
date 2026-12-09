@@ -168,10 +168,18 @@ The folio is saved in this browser whenever it has no errors, separately
 from the Plait grid and Ruling lines tabs: editing a block in the folio never
 changes that tool's own settings, and the other way round.
 
-**Save folio file** downloads the folio as a small `.json` file, to keep or
-move to another browser; **Open folio file** loads one back (it replaces the
-folio on the page). A file that is too big (over 256 KB) or isn't a folio
-file is refused, and nothing changes.
+**Save folio file** downloads the folio as a small `.json` file. It is a
+plain file, kept wherever you save it: back it up, or open it in another
+browser or on another computer. It holds the margins and blocks, not the
+paper or units (those are shared by all the tabs).
+
+**Open folio file** replaces the folio on the page with the one in the file,
+and (unless it has errors) the folio saved in this browser too, so save a
+file of the current folio first if you want to keep it. Blocks this version
+doesn't know are skipped, at most 30 blocks are opened, and any margin or box
+that can't be used is set back to its default; a note says so. A file that is
+too big (over 256 KB), isn't a folio file, or was saved by a newer version
+isn't opened, and nothing changes.
 
 ## Printing: use 100% / "Actual size"
 

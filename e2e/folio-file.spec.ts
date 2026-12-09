@@ -102,17 +102,17 @@ test('an oversize file or a file that is not JSON shows a note and changes nothi
   // Over 256 KB (even a valid folio): refused before it is read.
   const big = JSON.stringify({ v: 1, blocks: [], pad: 'x'.repeat(256 * 1024) });
   await open(page, 'big.json', big);
-  await expect(fo(page, 'status')).toHaveText('That file is too big to be a folio (over 256 KB), so it wasn’t opened. Nothing changed.');
+  await expect(fo(page, 'status')).toHaveText('That file is too big to be a folio file (over 256 KB), so it wasn’t opened. Nothing changed.');
   await unchanged();
 
   // Not JSON.
   await open(page, 'notes.json', 'Ruling lines, 3 mm nib\n');
-  await expect(fo(page, 'status')).toHaveText('That file isn’t a folio file (it isn’t JSON), so it wasn’t opened. Nothing changed.');
+  await expect(fo(page, 'status')).toHaveText('That file isn’t a folio file, or it’s damaged, so it wasn’t opened. Nothing changed. Choose a file made with “Save folio file”.');
   await unchanged();
 
   // JSON, but not a folio.
   await open(page, 'other.json', '{"v":1,"unit":"mm","paper":"a4"}'.replace('"v":1,', '"v":2,'));
-  await expect(fo(page, 'status')).toHaveText('That file isn’t a folio file from this site, so it wasn’t opened. Nothing changed.');
+  await expect(fo(page, 'status')).toHaveText('That file isn’t a folio file, or it was saved by a newer version of this site, so it wasn’t opened. Nothing changed. Choose a file made with “Save folio file”.');
   await unchanged();
 
   // Hostile text in a note is shown as text, never as HTML.

@@ -346,7 +346,7 @@ describe('parseFolio', () => {
     const { folio: f, notes } = parseFolio({ v: 1, blocks: Array.from({ length: 40 }, () => ({ type: 'ruling' })) }, lookup);
     expect(f.blocks).toHaveLength(MAX_BLOCKS);
     expect(new Set(f.blocks.map((b) => b.id)).size).toBe(MAX_BLOCKS);
-    expect(notes).toEqual([`Only the first ${MAX_BLOCKS} blocks were loaded.`]);
+    expect(notes).toEqual([`Only the first ${MAX_BLOCKS} blocks were opened: a folio holds at most ${MAX_BLOCKS}.`]);
   });
 });
 
@@ -589,7 +589,7 @@ describe('folio files (readFolioFile)', () => {
     expect(read.folio.blocks).toHaveLength(MAX_BLOCKS);
     expect(read.folio.blocks.map((b) => b.id)).toEqual(Array.from({ length: MAX_BLOCKS }, (_, i) => `b${i + 1}`));
     expect(read.folio.blocks.map((b) => (b.rect as { x: number }).x)).toEqual(Array.from({ length: MAX_BLOCKS }, (_, i) => i));
-    expect(read.notes).toEqual(['Skipped 1 block of a kind this version doesn’t know.', `Only the first ${MAX_BLOCKS} blocks were loaded.`]);
+    expect(read.notes).toEqual(['Skipped 1 block of a kind this version doesn’t know.', `Only the first ${MAX_BLOCKS} blocks were opened: a folio holds at most ${MAX_BLOCKS}.`]);
   });
 
   it('bad margins, rects and anchors fall back field by field, with one note; missing ones are defaults with none', () => {
@@ -609,8 +609,8 @@ describe('folio files (readFolioFile)', () => {
     if (!read.ok) throw new Error('not ok');
     expect(read.folio.margins).toEqual({ kind: 'custom', top: DEFAULT_MARGIN, bottom: DEFAULT_MARGIN, inner: 20, outer: 30 });
     expect(read.folio.blocks.map((b) => [b.anchor, b.rect])).toEqual(Array.from({ length: 4 }, () => ['text', 'textblock']));
-    expect(read.notes).toEqual(['5 settings couldn’t be used and were reset to the default.']);
-    expect(readFolioFile('{"v":1,"margins":"wide"}', lookup)).toMatchObject({ ok: true, notes: ['One setting couldn’t be used and was reset to the default.'] });
+    expect(read.notes).toEqual(['5 settings couldn’t be used and were set back to the default. Check the margins and each block’s box.']);
+    expect(readFolioFile('{"v":1,"margins":"wide"}', lookup)).toMatchObject({ ok: true, notes: ['One setting couldn’t be used and was set back to the default. Check the margins and each block’s box.'] });
     expect(readFolioFile('{"v":1,"margins":{"kind":"golden"}}', lookup)).toMatchObject({ ok: true, folio: emptyFolio() });
   });
 
