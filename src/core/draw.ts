@@ -91,6 +91,38 @@ export function transformShape(s: Shape, t: Transform): Shape {
   return { ...s, segs };
 }
 
+/**
+ * Bounding box of the shapes' points (path vertices and Bézier control
+ * points; a text shape's baseline start), after `t`; null when there are
+ * none. Stroke widths and glyph extents are not included.
+ */
+export function shapesBounds(shapes: readonly Shape[], t: Transform = IDENTITY): { x0: number; y0: number; x1: number; y1: number } | null {
+  let x0 = Infinity;
+  let y0 = Infinity;
+  let x1 = -Infinity;
+  let y1 = -Infinity;
+  const add = (x: number, y: number) => {
+    const [px, py] = applyPt(t, x, y);
+    x0 = Math.min(x0, px);
+    y0 = Math.min(y0, py);
+    x1 = Math.max(x1, px);
+    y1 = Math.max(y1, py);
+  };
+  for (const s of shapes) {
+    if (s.kind === 'text') add(s.x, s.y);
+    else
+      for (const g of s.segs) {
+        if (g.op === 'Z') continue;
+        if (g.op === 'C') {
+          add(g.x1, g.y1);
+          add(g.x2, g.y2);
+        }
+        add(g.x, g.y);
+      }
+  }
+  return x0 <= x1 ? { x0, y0, x1, y1 } : null;
+}
+
 // ---------- path builders ----------
 
 /** Closed polygon subpaths: M p0 L p1 … Z for each polygon. */

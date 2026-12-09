@@ -68,7 +68,6 @@ export const plait: IntrinsicBlock<PlaitBlockParams> = {
   shapes: (p) => plaitShapes(plaitParams(p), plaitStyle(p)),
   caption: (p, unit) => plaitLabel(p, unit, captionArea(p)),
   filename: (p, unit, ext) => plaitFilename(p, unit, ext, captionArea(p)),
-  statsLines: (_p, L, unit) => [PLAIT_COPY.grid(fmtU(L.gw, unit), fmtU(L.gh, unit))],
-  tooBig: (p, availW, availH, unit) =>
-    (p.sizeBy === 'area' ? PLAIT_COPY.tooBigArea : PLAIT_COPY.tooBig)(fmtU(availW, unit), fmtU(availH, unit)),
+  statsLines: (_p, box, unit) => [PLAIT_COPY.grid(fmtU(box.w, unit), fmtU(box.h, unit))],
+  tooBig: (p, avail, unit) => (p.sizeBy === 'area' ? PLAIT_COPY.tooBigArea : PLAIT_COPY.tooBig)(fmtU(avail.w, unit), fmtU(avail.h, unit)),
 };

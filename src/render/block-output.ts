@@ -45,10 +45,15 @@ export interface PdfDocOptions {
   orientation: 'portrait' | 'landscape';
 }
 
+/** A new one-page document of the page's size and orientation (`pw`, `ph`, `orient` in mm), from `create`. */
+export function newPageDoc<D>(L: { pw: number; ph: number; orient: 'portrait' | 'landscape' }, create: (opts: PdfDocOptions) => D): D {
+  return create({ unit: 'mm', format: [L.pw, L.ph].sort((x, y) => x - y), orientation: L.orient });
+}
+
 /** Draw the full page (block placed per layout, then caption + check bar) into a new document from `create`. */
 export function blockPdf<P, D extends PdfSink>(block: BlockType<P>, p: P, page: PageSettings, create: (opts: PdfDocOptions) => D): D {
   const L = blockLayout(block, p, page);
-  const doc = create({ unit: 'mm', format: [L.pw, L.ph].sort((x, y) => x - y), orientation: L.orient });
+  const doc = newPageDoc(L, create);
   const box = layoutBox(L);
   drawPdf(doc, block.shapes(p, box), scaleTranslate(L.scale, L.ox, L.oy));
   drawPdf(doc, pageDecorations(L, page.unit, footerCaption(block.caption(p, page.unit, box), L.scale)));

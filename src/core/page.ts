@@ -12,6 +12,9 @@ export const PAPERS = {
 } as const satisfies Record<string, readonly [number, number]>;
 
 export type Paper = keyof typeof PAPERS;
+
+/** Paper names as the page shows them (the paper select in index.html, captions). */
+export const PAPER_NAMES: Readonly<Record<Paper, string>> = { letter: 'Letter', a4: 'A4', legal: 'Legal', a3: 'A3', tabloid: 'Tabloid' };
 export type Orientation = 'portrait' | 'landscape';
 export type OrientChoice = Orientation | 'auto';
 export const ORIENTS = ['auto', 'portrait', 'landscape'] as const satisfies readonly OrientChoice[];
@@ -20,6 +23,9 @@ export const ORIENTS = ['auto', 'portrait', 'landscape'] as const satisfies read
 export const MARGIN = 10;
 /** Space reserved under the content for the caption + check bar, mm. */
 export const FOOTER = 14;
+
+/** Top of the footer band (caption + check bar), page mm: content must end above it. */
+export const footerTop = (ph: number): number => ph - MARGIN - FOOTER;
 
 export interface PageOptions {
   paper: Paper;

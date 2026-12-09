@@ -346,7 +346,7 @@ describe('nib and units', () => {
     const rand = mulberry32(23);
     for (let run = 0; run < 100; run++) {
       const p = randomParams(rand);
-      const L = { gw: 196, gh: 245 } as Parameters<typeof ruling.statsLines>[1];
+      const L = { w: 196, h: 245 };
       for (const unit of ['mm', 'in'] as const) {
         const [, x, pitch] = ruling.statsLines(p, L, unit);
         expect(x).toBe(`x-height <b>${withMm(p.nib * p.xNibs, unit)}</b>`);

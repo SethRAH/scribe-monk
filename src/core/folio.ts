@@ -1,0 +1,370 @@
+/**
+ * The folio: one page holding several blocks, each in its own rectangle.
+ * Pure model: types, margins and the text block, parsing a saved folio,
+ * placing its blocks on the sheet, and the placement checks. Output is in
+ * render/folio-output.ts.
+ *
+ * Generic: it never names a block. What a block does differently in a folio
+ * comes from its `inFolio` member (core/block.ts); which blocks exist comes
+ * from the caller (a lookup by type).
+ *
+ * All lengths mm. Rects with anchor 'text' are relative to the text block's
+ * top-left (so they move with the margins); 'page' rects are relative to the
+ * page's top-left (pieces in the margins). Rect 'textblock' is the text
+ * block itself, following margin changes.
+ */
+import type { BlockType, Box } from './block.ts';
+import { isOneOf } from './checks.ts';
+import { shapesBounds, type Shape } from './draw.ts';
+import { FOLIO_COPY } from './folio-copy.ts';
+import { fillPage, footerTop, FOOTER, MARGIN, PAPER_NAMES, PAPERS, printableArea, type Orientation, type PageSettings } from './page.ts';
+import { fmtU, type Unit } from './units.ts';
+
+export const ANCHORS = ['text', 'page'] as const;
+export type Anchor = (typeof ANCHORS)[number];
+
+/** A rectangle, mm: top-left x, y and size. */
+export interface Rect {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+
+export interface FolioBlock {
+  /** Unique within the folio; regenerated on load, never trusted from a file. */
+  id: string;
+  /** The block's `type`. */
+  type: string;
+  /** What a numeric rect is relative to. Ignored for 'textblock'. */
+  anchor: Anchor;
+  /** The block's box: the text block, or a rect relative to `anchor`. */
+  rect: 'textblock' | Rect;
+  /** The block's params, as its `parse` and `resolve` give them. */
+  params: unknown;
+}
+
+export const MARGIN_KINDS = ['canon', 'equal', 'custom'] as const;
+export type MarginKind = (typeof MARGIN_KINDS)[number];
+
+/**
+ * 'canon' (owner default): Van de Graaf on any paper: top and inner are a
+ * ninth of the page's height and width, bottom and outer two ninths. A single
+ * sheet is a recto, so inner is the left margin.
+ */
+export type Margins =
+  | { kind: 'canon' }
+  | { kind: 'equal'; m: number }
+  | { kind: 'custom'; top: number; bottom: number; inner: number; outer: number };
+
+export interface Folio {
+  margins: Margins;
+  /** List order is draw order. */
+  blocks: FolioBlock[];
+}
+
+/** Each margin in mm. Inner is the left (a single sheet is a recto). */
+export interface MarginsMm {
+  top: number;
+  bottom: number;
+  inner: number;
+  outer: number;
+}
+
+/** Most blocks a folio holds (also the cap on a loaded file). */
+export const MAX_BLOCKS = 30;
+/** Ink closer than this to the paper's edge is warned about, mm. */
+export const NEAR_EDGE = 5;
+/** Starting margin for 'equal' and 'custom' (and for an unusable saved value), mm: one inch, which clears the footer. */
+export const DEFAULT_MARGIN = 25.4;
+/** The least bottom margin: the text block must end above the footer, mm. */
+export const MIN_BOTTOM = MARGIN + FOOTER;
+
+/**
+ * The largest paper side, mm. A rect's size is at most this and its position
+ * within ± this: anything bigger can't be on any page, and would only cost
+ * time to draw (a loaded file is untrusted).
+ */
+export const RECT_LIMIT = Math.max(...Object.values(PAPERS).flat());
+
+/** A usable rect: finite position within ±RECT_LIMIT, size more than 0 and at most RECT_LIMIT. For parsing and (later) the rect fields. */
+export const isRect = (r: { x: unknown; y: unknown; w: unknown; h: unknown }): r is Rect =>
+  [r.x, r.y].every((v) => typeof v === 'number' && Math.abs(v) <= RECT_LIMIT) &&
+  [r.w, r.h].every((v) => typeof v === 'number' && v > 0 && v <= RECT_LIMIT);
+
+/** Tolerance for comparisons, mm (floating point only). */
+const EPS = 1e-9;
+
+export const emptyFolio = (): Folio => ({ margins: { kind: 'canon' }, blocks: [] });
+
+/** The blocks a folio can place, by type. */
+export type BlockLookup = (type: string) => BlockType<unknown> | undefined;
+export const lookupIn =
+  (blocks: readonly BlockType<unknown>[]): BlockLookup =>
+  (type) =>
+    blocks.find((b) => b.type === type);
+
+// ---------- sheet, margins, text block ----------
+
+/** The folio's sheet: paper and orientation from the page settings ('auto' = portrait); a folio is never scaled. */
+export function folioSheet(page: Pick<PageSettings, 'paper' | 'orient'>): { pw: number; ph: number; orient: Orientation } {
+  const { paper, orient } = fillPage({ paper: page.paper, orient: page.orient, fit: false });
+  const { pw, ph } = printableArea(paper, orient);
+  return { pw, ph, orient };
+}
+
+export function marginsMm(m: Margins, pw: number, ph: number): MarginsMm {
+  switch (m.kind) {
+    case 'canon':
+      return { top: ph / 9, bottom: (2 * ph) / 9, inner: pw / 9, outer: (2 * pw) / 9 };
+    case 'equal':
+      return { top: m.m, bottom: m.m, inner: m.m, outer: m.m };
+    case 'custom':
+      return { top: m.top, bottom: m.bottom, inner: m.inner, outer: m.outer };
+  }
+}
+
+/** The page minus the margins, page mm. */
+export const textBlockRect = (mm: MarginsMm, pw: number, ph: number): Rect => ({
+  x: mm.inner,
+  y: mm.top,
+  w: pw - mm.inner - mm.outer,
+  h: ph - mm.top - mm.bottom,
+});
+
+/** Problems with the margins on this sheet, empty when usable: each 0 or more, room left, text block ending above the footer. */
+export function validateMargins(m: Margins, pw: number, ph: number, unit: Unit): string[] {
+  const mm = marginsMm(m, pw, ph);
+  if (!Object.values(mm).every((v) => Number.isFinite(v) && v >= 0)) return [FOLIO_COPY.marginRange];
+  const tb = textBlockRect(mm, pw, ph);
+  if (!(tb.w > 0 && tb.h > 0)) return [FOLIO_COPY.noRoom];
+  if (tb.y + tb.h > footerTop(ph) + EPS) return [FOLIO_COPY.bottomOverFooter(MIN_BOTTOM, unit)];
+  return [];
+}
+
+// ---------- placing blocks ----------
+
+export interface PlacedBlock {
+  /** Position in `folio.blocks` (draw order). */
+  index: number;
+  fb: FolioBlock;
+  block: BlockType<unknown>;
+  /** Resolved params. */
+  params: unknown;
+  /** The block's rect on the page, page mm. */
+  rect: Rect;
+  /** What the block draws into: the rect's size for a fill block, its own size for an intrinsic one. */
+  box: Box;
+  /** Where the box's top-left is on the page, page mm (intrinsic: centred across the rect, at its top). */
+  x: number;
+  y: number;
+  /** The block's own validation errors; a block with errors draws nothing. */
+  errors: string[];
+  /** Drawing in the box's mm (see `InFolio.shapes`). */
+  shapes: Shape[];
+  /** Extent of the drawn points on the page, page mm, or null when nothing is drawn. */
+  ink: Rect | null;
+}
+
+export interface FolioLayout {
+  pw: number;
+  ph: number;
+  orient: Orientation;
+  /** Margins in mm; the bottom includes any growth from snapping. */
+  margins: MarginsMm;
+  /** The text block on the page, after snapping, page mm. */
+  text: Rect;
+  /** The block the text block's bottom snapped to, and how much the bottom margin grew, mm; null when none. */
+  snap: { index: number; grew: number } | null;
+  /** Margin errors (blocks are still placed, but nothing should be output). */
+  errors: string[];
+  /** Known blocks, in draw order. */
+  blocks: PlacedBlock[];
+}
+
+/** Does this block fill the text block and want to snap it (a fill block with `inFolio.snapHeight`)? */
+const snaps = (fb: FolioBlock, block: BlockType<unknown> | undefined): block is BlockType<unknown> =>
+  fb.rect === 'textblock' && block?.sizing === 'fill' && !!block.inFolio?.snapHeight;
+
+/**
+ * Lay the folio out on its sheet. When a block that snaps (one with
+ * `inFolio.snapHeight`) fills the text block, the first such block in draw
+ * order moves the text block's bottom up to the height it uses and the
+ * bottom margin grows by the rest; every 'textblock' rect follows.
+ */
+export function folioLayout(folio: Folio, page: Pick<PageSettings, 'paper' | 'orient' | 'unit'>, lookup: BlockLookup): FolioLayout {
+  const { pw, ph, orient } = folioSheet(page);
+  const margins = marginsMm(folio.margins, pw, ph);
+  const errors = validateMargins(folio.margins, pw, ph, page.unit);
+  let text = textBlockRect(margins, pw, ph);
+  let snap: FolioLayout['snap'] = null;
+
+  // The first block in draw order that wants to snap and can: valid, with a usable height.
+  if (!errors.length)
+    for (const [index, fb] of folio.blocks.entries()) {
+      const block = lookup(fb.type);
+      if (!snaps(fb, block)) continue;
+      const p = block.resolve(fb.params);
+      const h = block.validate(p, page.unit).length ? null : (block.inFolio?.snapHeight?.(p, { w: text.w, h: text.h }) ?? null);
+      if (h === null || !Number.isFinite(h) || !(h > 0) || h > text.h + EPS) continue;
+      const grew = Math.max(0, text.h - h);
+      text = { ...text, h: text.h - grew };
+      margins.bottom += grew;
+      snap = { index, grew };
+      break;
+    }
+
+  const blocks: PlacedBlock[] = [];
+  folio.blocks.forEach((fb, index) => {
+    const block = lookup(fb.type);
+    if (!block) return;
+    const params = block.resolve(fb.params);
+    const rect: Rect =
+      fb.rect === 'textblock'
+        ? { ...text }
+        : fb.anchor === 'text'
+          ? { x: text.x + fb.rect.x, y: text.y + fb.rect.y, w: fb.rect.w, h: fb.rect.h }
+          : { ...fb.rect };
+    const box: Box = block.sizing === 'fill' ? { w: rect.w, h: rect.h } : block.size(params);
+    const x = block.sizing === 'fill' ? rect.x : rect.x + (rect.w - box.w) / 2;
+    const y = rect.y;
+    const errs = block.validate(params, page.unit);
+    const shapes = errs.length ? [] : block.inFolio?.shapes ? block.inFolio.shapes(params, box) : block.shapes(params, box);
+    const b = shapesBounds(shapes, { a: 1, b: 0, c: 0, d: 1, e: x, f: y });
+    const ink = b && { x: b.x0, y: b.y0, w: b.x1 - b.x0, h: b.y1 - b.y0 };
+    blocks.push({ index, fb, block, params, rect, box, x, y, errors: errs, shapes, ink });
+  });
+
+  return { pw, ph, orient, margins, text, snap, errors, blocks };
+}
+
+// ---------- checks ----------
+
+/** Smallest rect holding both. */
+const union = (a: Rect, b: Rect | null): Rect => {
+  if (!b) return a;
+  const x = Math.min(a.x, b.x);
+  const y = Math.min(a.y, b.y);
+  return { x, y, w: Math.max(a.x + a.w, b.x + b.w) - x, h: Math.max(a.y + a.h, b.y + b.h) - y };
+};
+
+/** Overlap with positive area (touching edges is not overlap). */
+const overlaps = (a: Rect, b: Rect): boolean =>
+  Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x) > EPS && Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y) > EPS;
+
+/** "<its tab label> 2": the label and place in the list. */
+const nameOf = (pb: PlacedBlock): string => FOLIO_COPY.name(pb.index, pb.block.tab);
+
+/**
+ * Placement warnings (the folio still draws): a block larger than its rect;
+ * off the page; within NEAR_EDGE of the paper's edge; into the footer; two
+ * blocks overlapping; more than one block snapping the text block. Each
+ * block is measured by its rect and its ink together.
+ */
+export function folioWarnings(L: FolioLayout, unit: Unit): string[] {
+  const out: string[] = [];
+  const extent = L.blocks.map((pb) => union(pb.rect, pb.ink));
+  const foot = footerTop(L.ph);
+  L.blocks.forEach((pb, i) => {
+    const e = extent[i]!;
+    const name = nameOf(pb);
+    if (pb.block.sizing === 'intrinsic' && (pb.box.w > pb.rect.w + EPS || pb.box.h > pb.rect.h + EPS))
+      out.push(FOLIO_COPY.largerThanBox(name, fmtU(pb.rect.w, unit), fmtU(pb.rect.h, unit)));
+    if (e.x < -EPS || e.y < -EPS || e.x + e.w > L.pw + EPS || e.y + e.h > L.ph + EPS) out.push(FOLIO_COPY.offPage(name));
+    else if (e.x < NEAR_EDGE || e.y < NEAR_EDGE || e.x + e.w > L.pw - NEAR_EDGE || e.y + e.h > L.ph - NEAR_EDGE)
+      out.push(FOLIO_COPY.nearEdge(name, fmtU(NEAR_EDGE, unit)));
+    if (e.y + e.h > foot + EPS) out.push(FOLIO_COPY.overFooter(name));
+  });
+  for (let i = 0; i < L.blocks.length; i++)
+    for (let j = i + 1; j < L.blocks.length; j++)
+      if (overlaps(extent[i]!, extent[j]!)) out.push(FOLIO_COPY.overlap(nameOf(L.blocks[i]!), nameOf(L.blocks[j]!)));
+  if (L.blocks.filter((pb) => snaps(pb.fb, pb.block)).length > 1) {
+    const snapped = L.snap && L.blocks.find((pb) => pb.index === L.snap!.index);
+    out.push(snapped ? FOLIO_COPY.severalSnap(nameOf(snapped)) : FOLIO_COPY.severalNoSnap);
+  }
+  return out;
+}
+
+/** The footer caption: "Folio · Letter · canon margins · 2 blocks". */
+export function folioCaption(folio: Folio, page: Pick<PageSettings, 'paper' | 'unit'>, blockCount: number): string {
+  const m = folio.margins;
+  const margins = m.kind === 'canon' ? FOLIO_COPY.canon : m.kind === 'equal' ? FOLIO_COPY.equal(m.m, page.unit) : FOLIO_COPY.custom;
+  return FOLIO_COPY.caption(PAPER_NAMES[page.paper], margins, blockCount);
+}
+
+// ---------- saving and loading ----------
+
+export const FOLIO_VERSION = 1;
+
+const isObject = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
+const isFiniteNum = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
+const isMargin = (v: unknown): v is number => isFiniteNum(v) && v >= 0;
+const margin = (v: unknown): number => (isMargin(v) ? v : DEFAULT_MARGIN);
+
+function parseMargins(raw: unknown): Margins {
+  if (!isObject(raw)) return { kind: 'canon' };
+  const kind = isOneOf(MARGIN_KINDS)(raw.kind) ? raw.kind : 'canon';
+  switch (kind) {
+    case 'canon':
+      return { kind };
+    case 'equal':
+      return { kind, m: margin(raw.m) };
+    case 'custom':
+      return { kind, top: margin(raw.top), bottom: margin(raw.bottom), inner: margin(raw.inner), outer: margin(raw.outer) };
+  }
+}
+
+/** A usable numeric rect (`isRect`), copied field by field, or 'textblock' for anything else. */
+function parseRect(raw: unknown): FolioBlock['rect'] {
+  if (!isObject(raw)) return 'textblock';
+  const r = { x: raw.x, y: raw.y, w: raw.w, h: raw.h };
+  return isRect(r) ? { x: r.x, y: r.y, w: r.w, h: r.h } : 'textblock';
+}
+
+/** Ids for a loaded folio: never taken from the file. */
+export const blockId = (i: number): string => `b${i + 1}`;
+
+/**
+ * A folio from saved data (a parsed JSON value), field by field. Never
+ * throws: anything not a v1 object gives an empty folio. Blocks of an
+ * unknown type are dropped, at most MAX_BLOCKS are kept (each with a note),
+ * each block's params go through its own `parse` then `resolve`, and ids are
+ * regenerated.
+ */
+export function parseFolio(raw: unknown, lookup: BlockLookup): { folio: Folio; notes: string[] } {
+  if (!isObject(raw) || raw.v !== FOLIO_VERSION) return { folio: emptyFolio(), notes: [] };
+  const notes: string[] = [];
+  const blocks: FolioBlock[] = [];
+  let unknown = 0;
+  let capped = false;
+  for (const item of Array.isArray(raw.blocks) ? raw.blocks : []) {
+    const block = isObject(item) && typeof item.type === 'string' ? lookup(item.type) : undefined;
+    if (!isObject(item) || !block) {
+      unknown++;
+      continue;
+    }
+    if (blocks.length === MAX_BLOCKS) {
+      capped = true;
+      break;
+    }
+    blocks.push({
+      id: blockId(blocks.length),
+      type: block.type,
+      anchor: isOneOf(ANCHORS)(item.anchor) ? item.anchor : 'text',
+      rect: parseRect(item.rect),
+      params: block.resolve(block.parse(item.params)),
+    });
+  }
+  if (unknown) notes.push(FOLIO_COPY.unknownDropped(unknown));
+  if (capped) notes.push(FOLIO_COPY.tooMany(MAX_BLOCKS));
+  return { folio: { margins: parseMargins(raw.margins), blocks }, notes };
+}
+
+/** The folio as saved JSON: `{ v: 1, margins, blocks: [{ type, anchor, rect, params }] }` (ids are not saved). */
+export function serializeFolio(folio: Folio): string {
+  return JSON.stringify({
+    v: FOLIO_VERSION,
+    margins: folio.margins,
+    blocks: folio.blocks.map((b) => ({ type: b.type, anchor: b.anchor, rect: b.rect, params: b.params })),
+  });
+}

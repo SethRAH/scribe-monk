@@ -18,8 +18,8 @@ export const checkBarLength = (unit: Unit): number => (unit === 'in' ? 2 * MM_PE
 export const footerCaption = (caption: string, scale: number): string =>
   caption + (scale < 1 ? `  ·  SCALED TO ${(scale * 100).toFixed(1)}%` : '');
 
-/** Caption + check bar along the bottom margin, in page mm. */
-export function pageDecorations(L: Layout, unit: Unit, caption: string): Shape[] {
+/** Caption + check bar along the bottom margin, in page mm. Only the page height is read. */
+export function pageDecorations(L: Pick<Layout, 'ph'>, unit: Unit, caption: string): Shape[] {
   const by = L.ph - MARGIN - 3;
   const bar = checkBarLength(unit);
   return [
