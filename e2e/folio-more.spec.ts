@@ -638,6 +638,9 @@ test('switching tabs many times never stacks listeners: one edit is one redraw a
 
   // The plait tab still works, and its edits are single too (mounting it is one render).
   await tab(page, 'Plait grid').click();
+  // Wait for the mount itself: #stats still holds the text from the last visit, so it alone can pass before the page mounts.
+  await expect(tab(page, 'Plait grid')).toHaveAttribute('aria-current', 'page');
+  await expect(page.locator('#blockForm [data-f="cols"]')).toBeVisible();
   await expect(page.locator('#stats')).toHaveText('Grid 152.4 mm × 95.25 mm · page landscape');
   await counts();
   await page.locator('#blockForm [data-f="cols"]').fill('4');
