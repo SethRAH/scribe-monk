@@ -102,6 +102,12 @@ export function mountFolioPage(blocks: readonly Placeable[], seeds: Seeds): () =
   let selected: string | null = null;
   /** Why the last rect edit was not applied (the field keeps what was typed), or ''. */
   let rectError = '';
+  /**
+   * The folio was replaced (a sync from another tab, or an opened file): the rect fields show
+   * its rect on the next sync even if one has focus, so a bad value being typed can't outlive
+   * the error it had. (Every valid edit is already applied as it is typed, so none is lost.)
+   */
+  let reshowRect = false;
   let L: FolioLayout;
 
   const load = () => {
@@ -110,6 +116,7 @@ export function mountFolioPage(blocks: readonly Placeable[], seeds: Seeds): () =
     seq = folio.blocks.length; // loaded ids are b1…bn (core/folio.ts blockId)
     selected = folio.blocks[0]?.id ?? null;
     rectError = '';
+    reshowRect = true;
     return loaded.notes;
   };
   const notes = load();
@@ -246,7 +253,12 @@ export function mountFolioPage(blocks: readonly Placeable[], seeds: Seeds): () =
     const r = shownRect(pb);
     // Not typing in a rect field: the fields show the folio's rect again, so an error about a rect that was never applied is stale.
     if (!RECT_FIELDS.some((f) => $(f) === document.activeElement)) rectError = '';
-    for (const f of RECT_FIELDS) show(f, Number.isFinite(r[f]) ? fmt(r[f], page.unit) : '');
+    for (const f of RECT_FIELDS) {
+      const v = Number.isFinite(r[f]) ? fmt(r[f], page.unit) : '';
+      if (reshowRect) $(f).value = v;
+      else show(f, v);
+    }
+    reshowRect = false;
     $('rectNote').textContent = pb.fb.rect === 'textblock' ? FOLIO_UI.fillsText : '';
     $<HTMLButtonElement>('fillText').disabled = pb.fb.rect === 'textblock';
     if (mounted) mounted.view.sync(pb.params, { ...context(pb.fb.id), valid: pb.errors.length === 0 });
@@ -468,6 +480,7 @@ export function mountFolioPage(blocks: readonly Placeable[], seeds: Seeds): () =
     seq = folio.blocks.length; // ids are b1…bn again
     selected = folio.blocks[0]?.id ?? null;
     rectError = '';
+    reshowRect = true;
     mounted = null; // ids are new: remount the form
     commit();
     status([FOLIO_UI.opened(file.name), ...read.notes].join(' '));

@@ -432,20 +432,12 @@ test('two pages in one context: an open in A updates B through the storage event
 });
 
 /*
- * BUG (pre-existing, PR #10's storage handler; an open in another tab makes it
- * easy to hit): a sync from another tab clears B's rect error (load() sets
- * rectError = '') but leaves B's focused rect field showing the bad value it
- * was typing (sync never rewrites the active field). B then shows w = 0 with
- * no error, although the folio's w is 70: the error was cleared without the
- * fields showing the folio's rect again (CLAUDE.md, Folio tab).
- * Steps: tabs A and B on #/folio with one ruling at w 50; in B type 0 into
- * Width (the bad-box error shows; focus stays in Width); in A open a file whose
- * ruling has w 70. B: Width still reads 0, the error is gone.
- * (The same happens in one tab if a file is opened while Width keeps focus,
- * which only a script can do: clicking "Open folio file" moves focus.)
+ * A sync from another tab (here A opening a file) replaces B's folio while B's
+ * focused rect field holds a bad value: the error clears and the field shows
+ * the new folio's rect, so the field and the error always agree (fixed: was
+ * w still 0 with no error).
  */
-test("BUG: a rect error being typed in B is cleared by A's open while B's field still shows the bad value", async ({ context }) => {
-  test.fail();
+test("a rect error being typed in B is replaced by A's open: B's field shows the new folio's rect", async ({ context }) => {
   const a = await context.newPage();
   const b = await context.newPage();
   watch(a);
@@ -460,8 +452,6 @@ test("BUG: a rect error being typed in B is cleared by A's open while B's field 
   await expect(list(b)).toHaveCount(1);
   expect(JSON.parse((await stored(b))!).blocks[0].rect.w).toBe(70);
 
-  // Either B's field shows the folio's rect, or the error stays while it doesn't.
-  await expect
-    .poll(async () => (await fo(b, 'w').inputValue()) === '70' || (await fo(b, 'err').isVisible()), { timeout: 2000 })
-    .toBe(true);
+  await expect(fo(b, 'w')).toHaveValue('70');
+  await expect(fo(b, 'err')).toBeHidden();
 });
