@@ -140,7 +140,7 @@ export function mountFolioPage(blocks: readonly Placeable[], seeds: Seeds): () =
         ...folio,
         blocks: [...folio.blocks, { id, type: b.block.type, anchor: 'text', rect: 'textblock', params: b.block.resolve(b.block.defaults()) }],
       };
-      select(id);
+      select(id, true);
     });
     return el;
   });
@@ -183,10 +183,11 @@ export function mountFolioPage(blocks: readonly Placeable[], seeds: Seeds): () =
     mounted = { id, view };
   };
 
-  function select(id: string | null) {
+  /** Select a block; `save` when the folio itself changed too (add, delete), not for a plain selection. */
+  function select(id: string | null, save = false) {
     selected = id;
     rectError = '';
-    commit();
+    commit(save);
   }
 
   // ---------- sync ----------
@@ -241,13 +242,17 @@ export function mountFolioPage(blocks: readonly Placeable[], seeds: Seeds): () =
     const r = shownRect(pb);
     // Not typing in a rect field: the fields show the folio's rect again, so an error about a rect that was never applied is stale.
     if (!RECT_FIELDS.some((f) => $(f) === document.activeElement)) rectError = '';
-    for (const f of RECT_FIELDS) show(f, fmt(r[f], page.unit));
+    for (const f of RECT_FIELDS) show(f, Number.isFinite(r[f]) ? fmt(r[f], page.unit) : '');
     $('rectNote').textContent = pb.fb.rect === 'textblock' ? FOLIO_UI.fillsText : '';
     $<HTMLButtonElement>('fillText').disabled = pb.fb.rect === 'textblock';
     if (mounted) mounted.view.sync(pb.params, { ...context(pb.fb.id), valid: pb.errors.length === 0 });
   };
 
-  const render = () => {
+  /** A preview has been drawn from a valid layout since this mount. */
+  let drawn = false;
+
+  /** Show the layout; `save` writes it (only after the user's own edits, never on load or a sync from another tab). */
+  const render = (save: boolean) => {
     const errs = [
       ...L.errors,
       ...(rectError ? [rectError] : []),
@@ -271,22 +276,32 @@ export function mountFolioPage(blocks: readonly Placeable[], seeds: Seeds): () =
     if (pb && !pb.errors.length) parts.push(...(pb.block.inFolio?.statsLines ?? pb.block.statsLines)(pb.params, pb.box, page.unit));
     $('stats').innerHTML = parts.join(' · ');
 
-    $('paperBox').style.aspectRatio = `${L.pw} / ${L.ph}`;
-    $('preview').innerHTML = folioPreviewSvg(folio, L, page, pb ? pb.index : null);
+    // Margin errors: the layout may hold NaN, so keep the last valid preview (or none) beside the error.
+    if (!L.errors.length) {
+      $('paperBox').style.aspectRatio = `${L.pw} / ${L.ph}`;
+      $('preview').innerHTML = folioPreviewSvg(folio, L, page, pb ? pb.index : null);
+      drawn = true;
+    } else if (!drawn) $('preview').replaceChildren();
 
+    if (!save) return;
     savePagePrefs(page);
     if (!errs.length) saveFolio(folio);
   };
 
-  /** Apply a change: lay the folio out, then refresh the controls, the form and the preview. */
-  function commit() {
+  /**
+   * Apply a change: lay the folio out, then refresh the controls, the form and
+   * the preview, and (`save`, the default: a user edit) save it. Loading and
+   * syncing from another tab pass false, so opening the tab never rewrites
+   * storage (a newer version's blocks, or ones over the cap, stay there).
+   */
+  function commit(save = true) {
     if (!selectedBlock()) selected = folio.blocks[0]?.id ?? null;
     L = folioLayout(folio, page, lookup);
     syncPage();
     syncMargins();
     syncList();
     syncSelected();
-    render();
+    render(save);
   }
 
   // ---------- edits ----------
@@ -377,7 +392,7 @@ export function mountFolioPage(blocks: readonly Placeable[], seeds: Seeds): () =
     const i = folio.blocks.findIndex((b) => b.id === selected);
     if (i < 0) return;
     folio = { ...folio, blocks: folio.blocks.filter((_, j) => j !== i) };
-    select((folio.blocks[i] ?? folio.blocks[i - 1])?.id ?? null);
+    select((folio.blocks[i] ?? folio.blocks[i - 1])?.id ?? null, true);
   });
 
   // Another browser tab changed the shared page settings or the folio.
@@ -391,7 +406,7 @@ export function mountFolioPage(blocks: readonly Placeable[], seeds: Seeds): () =
         selected = folio.blocks[Math.max(0, at)]?.id ?? null;
         mounted = null; // ids are new: remount the form
       }
-      if (e.key === null || e.key === PAGE_STORAGE_KEY || e.key === FOLIO_STORAGE_KEY) commit();
+      if (e.key === null || e.key === PAGE_STORAGE_KEY || e.key === FOLIO_STORAGE_KEY) commit(false);
     },
     { signal },
   );
@@ -410,7 +425,7 @@ export function mountFolioPage(blocks: readonly Placeable[], seeds: Seeds): () =
     status(COPY.saved(name));
   });
 
-  commit();
+  commit(false); // loading only: nothing is written until the user edits
   status(notes.join(' '));
   return () => {
     off.abort();

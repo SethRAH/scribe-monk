@@ -206,8 +206,10 @@ sets `'textblock'`; changing the anchor keeps the block in place), then that blo
 form, mounted with `avail` = its rect (so the plait's fill button fills the rect). One
 form mounted at a time. Preview: `folioPreviewSvg` (outlines + labels); downloads:
 `folioSvg` / `folioPdf`, disabled on any error or with no blocks. Saved to
-`scribe-monk:folio:v1` (`serializeFolio`, loaded through `parseFolio`) when there are no
-errors; follows other browser tabs (`storage` event). Generic: names no block.
+`scribe-monk:folio:v1` (`serializeFolio`, loaded through `parseFolio`) after a user edit
+when there are no errors, never on load, selection or a sync from another tab (so
+opening the tab never drops a newer version's blocks from storage); follows other
+browser tabs (`storage` event). With margin errors the last valid preview stays. Generic: names no block.
 
 **Tools and routes.** `src/ui/tools.ts` lists each block with its form
 (`placeable(block, form)`) in tab order; `TOOLS` are their single-block tabs (and the

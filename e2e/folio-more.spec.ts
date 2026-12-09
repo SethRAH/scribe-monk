@@ -341,21 +341,21 @@ test('canon, equal and custom margins each change the text block, the stats and 
 });
 
 /**
- * BUG (PR #10, ui/folio-page.ts render → folioPreviewSvg): clearing a margin field gives a
- * NaN margin; the error is shown, but the preview is still drawn from the NaN layout, so the
- * text-block outline is `d="M23.989 31.044L167.922 31.044LNaN NaNLNaN NaNZ"` (custom) or
- * all NaN with the caption "margins NaN mm" (equal), and Chrome logs a console error
- * ("<path> attribute d: Expected number").
- * Steps: Folio tab, mm; Margins Custom; clear Bottom (or Margins Equal; clear Each margin).
- * (Downloads are disabled, so the files are fine.)
+ * Clearing a margin field gives a NaN margin: the error is shown and the last valid preview
+ * stays (never one drawn from the NaN layout: no NaN path data, no "margins NaN mm" caption,
+ * no console error). Downloads are off.
  */
 for (const [kind, f] of [['Custom', 'bottom'], ['Equal', 'm']] as const)
-  test.fail(`BUG: a cleared margin field puts NaN in the preview (console error): ${kind}`, async ({ page }) => {
+  test(`a cleared margin field shows the error and never puts NaN in the preview: ${kind}`, async ({ page }) => {
     await openFolio(page);
     await fo(page, 'marginKind').getByRole('button', { name: kind }).click();
     await fo(page, f).fill('');
     await expect(fo(page, 'err')).toHaveText(C.marginRange);
-    expect(await previewSvg(page)).not.toContain('NaN');
+    const svg = await previewSvg(page);
+    expect(svg).not.toContain('NaN');
+    expect(svg).toContain('<svg'); // the last valid preview, still there
+    await expect(fo(page, f)).toHaveValue('');
+    await expect(dlSvg(page)).toBeDisabled();
   });
 
 // ---------------------------------------------------------------- warnings
@@ -498,17 +498,17 @@ test("an invalid state is not persisted: a block's own error, a bad rect, a bad 
 
 test('garbage, partial and over-cap data in scribe-monk:folio:v1 falls back safely', async ({ page }) => {
   const empty = UI.empty;
-  // Not JSON, wrong shapes, wrong version: an empty canon folio, saved back clean.
+  // Not JSON, wrong shapes, wrong version: an empty canon folio. Opening the tab writes nothing back.
   for (const raw of ['not json', '{', 'null', '42', '"folio"', '[]', '[{"type":"ruling"}]', '{"v":2,"blocks":[{"type":"ruling"}]}', '{"v":1,"blocks":"x"}', '{"v":1,"blocks":{"0":{"type":"ruling"}}}', '{"v":1,"margins":[1,2]}']) {
     await openFolio(page, raw);
     await expect(fo(page, 'list'), raw).toHaveText(empty);
     await expect(fo(page, 'marginKind').getByRole('button', { name: 'Canon' }), raw).toHaveAttribute('aria-pressed', 'true');
     await expect(fo(page, 'err'), raw).toBeHidden();
-    expect(await storedJson(page), raw).toEqual({ v: 1, margins: { kind: 'canon' }, blocks: [] });
+    expect(await stored(page), raw).toBe(raw);
   }
 
   // Partial blocks: a type alone is the defaults filling the text block; bad fields fall back field by field.
-  await openFolio(page, {
+  const partial = {
     v: 1,
     margins: { kind: 'equal', m: 'wide' },
     blocks: [
@@ -519,7 +519,8 @@ test('garbage, partial and over-cap data in scribe-monk:folio:v1 falls back safe
       'junk',
       null,
     ],
-  });
+  };
+  await openFolio(page, partial);
   await expect(list(page)).toHaveText(['Ruling lines 1', 'Plait grid 2', 'Ruling lines 3']);
   await expect(fo(page, 'status')).toHaveText(C.unknownDropped(3));
   await expect(fo(page, 'm')).toHaveValue('25.4');
@@ -534,7 +535,10 @@ test('garbage, partial and over-cap data in scribe-monk:folio:v1 falls back safe
   await expect(fo(page, 'x')).toHaveValue('10');
   await expect(field(page, 'nib')).not.toHaveValue('-1');
   await expect(page.locator('img')).toHaveCount(0);
-  // Ids are regenerated on load and not saved: the hostile one is gone.
+  // Loading and selecting write nothing; the first edit saves the parsed folio. Ids are regenerated, not saved: the hostile one is gone.
+  expect(await stored(page)).toBe(JSON.stringify(partial));
+  await fo(page, 'marginKind').getByRole('button', { name: 'Canon' }).click();
+  await expect.poll(async () => (await storedJson(page)).margins).toEqual({ kind: 'canon' });
   expect(await stored(page)).not.toContain('onerror');
   expect((await storedJson(page)).blocks).toHaveLength(3);
 
@@ -543,7 +547,9 @@ test('garbage, partial and over-cap data in scribe-monk:folio:v1 falls back safe
   await expect(list(page)).toHaveCount(30);
   await expect(fo(page, 'status')).toHaveText(C.tooMany(30));
   await expect(page.getByRole('button', { name: 'Add ruling lines' })).toBeDisabled();
-  expect((await storedJson(page)).blocks).toHaveLength(30);
+  expect((await storedJson(page)).blocks).toHaveLength(40); // untouched until an edit
+  await fo(page, 'marginKind').getByRole('button', { name: 'Equal' }).click();
+  await expect.poll(async () => (await storedJson(page)).blocks.length).toBe(30);
 
   // Huge numbers and a __proto__ key: no NaN in the preview, nothing polluted.
   await openFolio(
@@ -554,6 +560,24 @@ test('garbage, partial and over-cap data in scribe-monk:folio:v1 falls back safe
   expect(await previewSvg(page)).not.toMatch(/NaN|Infinity/);
   expect(await page.evaluate(() => ({} as Record<string, unknown>).polluted)).toBeUndefined();
   await expect(fo(page, 'top')).toHaveValue('25.4');
+});
+
+test('opening the Folio tab never rewrites storage: a block of an unknown type stays until an edit', async ({ page }) => {
+  const saved = JSON.stringify({ v: 1, margins: { kind: 'canon' }, blocks: [{ type: 'initial', anchor: 'text', rect: 'textblock', params: {} }, ruling(30, 40)] });
+  await openFolio(page, saved);
+  await expect(list(page)).toHaveText(['Ruling lines 1']);
+  await expect(fo(page, 'status')).toHaveText(C.unknownDropped(1));
+  expect(await stored(page)).toBe(saved);
+  // Selecting, switching tabs and coming back, and reloading are not edits.
+  await list(page).nth(0).click();
+  await tab(page, 'Plait grid').click();
+  await tab(page, 'Folio').click();
+  await page.reload();
+  await expect(list(page)).toHaveText(['Ruling lines 1']);
+  expect(await stored(page)).toBe(saved);
+  // The first edit saves what the tab holds.
+  await fo(page, 'h').fill('5');
+  await expect.poll(async () => (await storedJson(page)).blocks).toEqual([{ type: 'ruling', anchor: 'page', rect: { x: 30, y: 40, w: 50, h: 5 }, params: expect.anything() }]);
 });
 
 // ---------------------------------------------------------------- tab switching
