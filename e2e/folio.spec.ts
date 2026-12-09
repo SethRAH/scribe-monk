@@ -186,7 +186,7 @@ test('a rect error clears once the rect fields show the folio again (e.g. after 
   await freshFolio(page);
   await page.getByRole('button', { name: 'Add ruling lines' }).click();
   await fo(page, 'w').fill('0');
-  await expect(fo(page, 'err')).toContainText('A box needs a width and height more than 0');
+  await expect(fo(page, 'err')).toContainText('That box can’t be used: width and height must be more than 0');
   await fo(page, 'marginKind').getByRole('button', { name: 'Equal' }).click();
   await expect(fo(page, 'w')).toHaveValue('6.5');
   await expect(fo(page, 'err')).toBeHidden();
