@@ -400,8 +400,10 @@ export type FolioFileProblem = 'tooBig' | 'notJson' | 'notFolio';
 /**
  * A folio from a file's text: the same path as storage (`parseFolio`: field
  * by field, unknown blocks dropped, at most MAX_BLOCKS, ids regenerated),
- * but a file that is too big, not JSON or not a v1 folio object is a
- * problem rather than an empty folio, so a failed open changes nothing.
+ * but a file that is too big, not JSON, or not a v1 folio object with a
+ * blocks list is a problem rather than an empty folio, so a failed open
+ * changes nothing. (Storage is more forgiving: a non-list blocks value there
+ * is a setting reset, with a note.)
  */
 export function readFolioFile(
   text: string,
@@ -415,7 +417,9 @@ export function readFolioFile(
   } catch {
     return { ok: false, problem: 'notJson' };
   }
-  if (!isObject(data) || data.v !== FOLIO_VERSION) return { ok: false, problem: 'notFolio' };
+  // A folio file always has a blocks list (serializeFolio writes one, even empty): without it, it is some other
+  // v1 file (a tool's record, say) and must not replace the page as an empty folio.
+  if (!isObject(data) || data.v !== FOLIO_VERSION || !Array.isArray(data.blocks)) return { ok: false, problem: 'notFolio' };
   const { folio, notes } = parseFolio(data, lookup);
   return { ok: true, folio, notes };
 }

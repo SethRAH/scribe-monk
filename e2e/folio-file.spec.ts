@@ -115,6 +115,16 @@ test('an oversize file or a file that is not JSON shows a note and changes nothi
   await expect(fo(page, 'status')).toHaveText('That file isn’t a folio file, or it was saved by a newer version of this site, so it wasn’t opened. Nothing changed. Choose a file made with “Save folio file”.');
   await unchanged();
 
+  // A v1 file with no blocks list (here a ruling tab's saved record): not a folio, so the page is not emptied.
+  await page.goto('./#/ruling');
+  await expect(page.locator('#blockForm [data-f="nib"]')).toBeVisible();
+  const record = await page.evaluate(() => localStorage.getItem('scribe-monk:ruling:v1'));
+  await page.goto('./#/folio');
+  await expect(list(page)).toHaveText(before.list);
+  await open(page, 'ruling.json', record!);
+  await expect(fo(page, 'status')).toHaveText('That file isn’t a folio file, or it was saved by a newer version of this site, so it wasn’t opened. Nothing changed. Choose a file made with “Save folio file”.');
+  await unchanged();
+
   // Hostile text in a note is shown as text, never as HTML.
   await open(page, '<img src=x onerror=alert(1)>.json', '{"v":1,"blocks":[{"type":"dragon"}]}');
   await expect(fo(page, 'status')).toHaveText('Opened <img src=x onerror=alert(1)>.json. It uses the paper, orientation and units set here. Skipped 1 block of a kind this version doesn’t know.');

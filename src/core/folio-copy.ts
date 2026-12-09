@@ -40,7 +40,7 @@ export const FOLIO_COPY = {
   unknownDropped: (n: number) => `Skipped ${blocks(n)} of a kind this version doesn’t know.`,
   fieldsReset: (n: number) =>
     `${n === 1 ? 'One setting' : `${n} settings`} couldn’t be used and ${n === 1 ? 'was' : 'were'} set back to the default. Check the margins and each block’s box.`,
-  tooMany: (max: number) => `Only the first ${max} blocks were opened: a folio holds at most ${max}.`,
+  tooMany: (max: number) => `Only the first ${max} blocks were kept: a folio holds at most ${max}.`,
 } as const;
 
 /**
