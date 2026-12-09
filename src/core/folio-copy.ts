@@ -38,6 +38,7 @@ export const FOLIO_COPY = {
 
   // ---- load notes ----
   unknownDropped: (n: number) => `Skipped ${blocks(n)} of a kind this version doesn’t know.`,
+  fieldsReset: (n: number) => `${n === 1 ? 'One setting' : `${n} settings`} couldn’t be used and ${n === 1 ? 'was' : 'were'} reset to the default.`,
   tooMany: (max: number) => `Only the first ${max} blocks were loaded.`,
 } as const;
 
@@ -75,6 +76,8 @@ export const FOLIO_UI = {
     remove: 'Delete block',
     dlPdf: 'Download PDF',
     dlSvg: 'Download SVG',
+    saveFile: 'Save folio file',
+    openFile: 'Open folio file',
     hint: 'The PDF prints at true size with a 50 mm / 2 in check bar at the bottom. Print at “Actual size” / 100%, not “Fit to page”. The outlines show the text block (dashed) and each block’s box; they are not printed. The folio is saved in this browser whenever it has no errors.',
   },
   orients: { auto: 'Auto (portrait)', portrait: 'Portrait', landscape: 'Landscape' },
@@ -93,5 +96,13 @@ export const FOLIO_UI = {
   blockError: (name: string, err: string) => `${name}: ${err}`,
   stats: (pw: string, ph: string, tw: string, th: string) => `Page <b>${pw} × ${ph}</b> · text block <b>${tw} × ${th}</b>`,
   grew: (by: string) => `bottom margin grown by ${by} to end on whole lines`,
+  // ---- folio files (Save / Open folio file) ----
+  fileProblems: {
+    tooBig: (maxKb: number) => `That file is too big to be a folio (over ${maxKb} KB), so it wasn’t opened. Nothing changed.`,
+    notJson: 'That file isn’t a folio file (it isn’t JSON), so it wasn’t opened. Nothing changed.',
+    notFolio: 'That file isn’t a folio file from this site, so it wasn’t opened. Nothing changed.',
+    unreadable: 'That file couldn’t be read. Nothing changed.',
+  },
+  opened: (name: string) => `Opened ${name}.`,
   filename: (paper: string, n: number, ext: string) => `folio-${paper}-${n}-${n === 1 ? 'block' : 'blocks'}.${ext}`,
 } as const;

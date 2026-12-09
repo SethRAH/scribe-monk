@@ -168,6 +168,11 @@ The folio is saved in this browser whenever it has no errors, separately
 from the Plait grid and Ruling lines tabs: editing a block in the folio never
 changes that tool's own settings, and the other way round.
 
+**Save folio file** downloads the folio as a small `.json` file, to keep or
+move to another browser; **Open folio file** loads one back (it replaces the
+folio on the page). A file that is too big (over 256 KB) or isn't a folio
+file is refused, and nothing changes.
+
 ## Printing: use 100% / "Actual size"
 
 Print the PDF at **100% / "Actual size"** — turn off "Fit to page", "Shrink
@@ -201,8 +206,7 @@ that serves from the root).
 
 ## Roadmap
 
-Next for the folio: save and open a folio as a file, then an initial-letter
-box (an option of the ruling lines). See [`dev-log/`](dev-log/) for decisions so far.
+Next for the folio: an initial-letter box (an option of the ruling lines). See [`dev-log/`](dev-log/) for decisions so far.
 
 ## Licence
 
