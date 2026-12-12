@@ -308,16 +308,17 @@ test('a sync from another tab announces nothing in either tab, and keeps the lis
   await expectSaid(a, []);
 });
 
-// Known bug (also on main, not from PR #14): syncList disables every add button once the folio holds
-// MAX_BLOCKS, including the focused one, and nothing moves focus, so it falls to <body> (WCAG 2.4.3).
-// Pinned with test.fail: when it is fixed this test passes, the run fails, and test.fail should go.
+// Was a bug (also on main): syncList disables every add button once the folio holds MAX_BLOCKS, including
+// the focused one, so focus fell to <body> (WCAG 2.4.3). Focus now goes to the new block's list entry.
 test('adding the last block allowed: focus does not fall to <body> when the add button disables itself', async ({ page }) => {
-  test.fail(true, 'known: focus falls to <body> after adding block MAX_BLOCKS');
   await openFolio(page, { v: 1, blocks: Array.from({ length: MAX_BLOCKS - 1 }, (_, i) => rul(10, 5 + i * 8)) });
   await press(addBtn(page, 'ruling'));
   await expect(list(page)).toHaveCount(MAX_BLOCKS);
   await expect(addBtn(page, 'ruling')).toBeDisabled();
   await expectFocusSane(page, `after adding block ${MAX_BLOCKS}`);
+  // The new block is the top layer: the first entry, selected and focused.
+  await expect(list(page).nth(0)).toHaveAttribute('aria-current', 'true');
+  await expect(list(page).nth(0)).toBeFocused();
 });
 
 // ---------- output byte-identity with main ----------

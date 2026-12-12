@@ -88,15 +88,9 @@ const STATES: Record<string, (page: Page) => Promise<void>> = {
  * Violations already present on this branch (axe-core 4.14.1), each pinned below by its own test.fail.
  * Key: `${state} | ${mode}` → the rule and why. Only this rule is filtered from that state's main test.
  */
-// target-size (WCAG 2.2 SC 2.5.8, serious): the plait form's cord-ratio slider,
-// `input[data-f="ratioRange"]`, is 290 × 16 px (24 × 24 px or 24 px spacing needed). It is shown
-// wherever the plait form is: the plait tab and the folio with a plait selected, in both modes.
-const RATIO_RANGE = { rule: 'target-size', why: 'input[data-f="ratioRange"] is 16 px tall' };
-const KNOWN: Record<string, { rule: string; why: string }[]> = Object.fromEntries(
-  ['plait: first load', 'plait: validation error', 'plait: too-big warning', 'folio: plait + ruling, one selected, warning shown'].flatMap((s) =>
-    MODES.map((m) => [`${s} | ${m}`, [RATIO_RANGE]]),
-  ),
-);
+// None now. (target-size on the plait form's cord-ratio slider, 290 × 16 px, was fixed: every range input
+// is 24 px tall.) Add an entry here, `${state} | ${mode}` → [{ rule, why }], only with a pinning reason.
+const KNOWN: Record<string, { rule: string; why: string }[]> = {};
 
 interface Violation {
   id: string;

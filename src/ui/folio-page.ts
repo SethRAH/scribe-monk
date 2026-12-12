@@ -177,6 +177,8 @@ export function mountFolioPage(blocks: readonly Placeable[], seeds: Seeds): () =
         blocks: [...folio.blocks, { id, type: b.block.type, anchor: 'text', rect: 'textblock', params: b.block.resolve(b.block.defaults()) }],
       };
       select(id, true);
+      // The last block allowed disables every add button, this one included: focus the new block's entry rather than losing it.
+      if (el.disabled) focusSelectedEntry();
     });
     return el;
   });

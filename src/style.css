@@ -23,7 +23,7 @@ label{display:block;font-size:13px}
 label span{display:block;color:var(--muted);font-size:12px;margin-bottom:3px}
 input[type=number],select{width:100%;padding:8px 9px;border:1px solid var(--line);border-radius:8px;
   background:var(--bg);color:var(--ink);font:inherit;font-variant-numeric:tabular-nums}
-input[type=range]{width:100%;accent-color:var(--accent)}
+input[type=range]{width:100%;height:24px;accent-color:var(--accent)} /* height: a 24 px hit area (WCAG 2.5.8); the track is drawn centred, as before */
 .check{display:flex;align-items:center;gap:8px;margin:6px 0;font-size:14px}
 .check input{accent-color:var(--accent);width:17px;height:17px}
 .seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
