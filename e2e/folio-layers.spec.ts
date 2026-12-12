@@ -305,3 +305,40 @@ test('selection in screen order: load, file open and a sync past the end select 
   await expect(fo(page, 'blockForm').locator('*')).toHaveCount(0);
   expect((await storedJson(page)).blocks).toEqual([]);
 });
+
+test('a sync into a folio with nothing selected selects the top layer (not the bottom one)', async ({ page, context }) => {
+  // Tab A: an empty folio, so nothing is selected.
+  await openFolio(page, { v: 1, blocks: [] });
+  await expect(fo(page, 'list')).toHaveText(UI.empty);
+  await expect(fo(page, 'selected')).toBeHidden();
+  // Tab B writes two blocks in one save (one storage event in A).
+  const b = await context.newPage();
+  await b.goto('./#/folio');
+  await b.evaluate((k) => localStorage.setItem(k, JSON.stringify({ v: 1, blocks: [{ type: 'ruling' }, { type: 'plait' }] })), FOLIO);
+  // Tab A follows and selects the top layer.
+  await expect(list(page)).toHaveText(['Plait grid 2', 'Ruling lines 1']);
+  await expect(list(page).nth(0)).toHaveAttribute('aria-pressed', 'true');
+  await expect(fo(page, 'selName')).toHaveText('Plait grid 2');
+  await expect(field(page, 'cols')).toBeVisible();
+  await b.close();
+});
+
+test('keyboard: a move button that disables itself at an end hands focus to the other one', async ({ page }) => {
+  await openFolio(page, { v: 1, blocks: [ruling(30, 40), ruling(30, 100), ruling(30, 160)] });
+  await entry(page, 'Ruling lines 2').click();
+  // Up from the middle: now the top layer; Move up is off, so focus moves to Move down (not to the page body).
+  await up(page).focus();
+  await page.keyboard.press('Enter');
+  await expect(fo(page, 'selName')).toHaveText('Ruling lines 3');
+  await expect(up(page)).toBeDisabled();
+  await expect(down(page)).toBeFocused();
+  // The keyboard keeps working from there: down twice, to the bottom; then focus is on Move up.
+  await page.keyboard.press('Enter');
+  await expect(fo(page, 'selName')).toHaveText('Ruling lines 2');
+  await expect(down(page)).toBeFocused(); // not at an end: focus stays put
+  await page.keyboard.press('Enter');
+  await expect(fo(page, 'selName')).toHaveText('Ruling lines 1');
+  await expect(down(page)).toBeDisabled();
+  await expect(up(page)).toBeFocused();
+  expect((await storedJson(page)).blocks.map((bl) => (bl.rect as Box).y)).toEqual([100, 40, 160]);
+});
