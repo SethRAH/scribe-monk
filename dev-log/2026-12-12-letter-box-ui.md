@@ -9,11 +9,11 @@ The letter box (model in PR 1, #16) gets its tab and its place in the folio
   `scribe-monk:initial:v1`): lines, start line, top (waistline / ascender
   line), bottom (baseline / descender line), width (square or set), hang, gap
   in nib widths, outline; its own nib and Hand (Uncial / Insular / custom, as
-  the Ruling tab). The tool page validates before it calls shapes, caption or
+  on the Ruling lines tab). The tool page validates before it calls shapes, caption or
   stats; the geometry also refuses a start line or line count that isn't a
   whole number of at least 1, so unvalidated params never throw.
 - **Free is a param** (`free`, default off; parsed field by field, so older
-  saves read it as off; the folio format stays v1). Free, `place` returns the
+  saves read it as off; the folio format stays v1). When free, `place` returns the
   stored rect with `free: true`, and the folio treats the box as free without
   any placing warning (`Placing.chosen`). The checkbox is in the letter box's
   form and shows only in a folio.
@@ -23,8 +23,9 @@ The letter box (model in PR 1, #16) gets its tab and its place in the folio
   never 'textblock'; Fill text block is off; a note says "Follows <name>"
   (its place in the list now, so it changes with reorders and deletes) or
   "Free", then the block's own folio stats (the outline's size plus the gap),
-  read-only. While it follows, the rect note says the box is where it looks for
-  ruled lines; free, the fields are the plain box. The rect fields and the
+  read-only. While it follows, the note under the box fields says they are where
+  it looks for ruled lines (and where Free will keep it); the fields keep their
+  labels. Free, they are the plain box. The rect fields and the
   anchor change use the stored rect; `avail` and the preview outline the placed one.
 - **Older open tabs:** a tab still open on the previous version drops the
   unknown `initial` blocks with its usual note and, after an edit there, saves

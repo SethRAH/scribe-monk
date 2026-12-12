@@ -110,25 +110,28 @@ as a number of ruled lines, with the lines beside it, so you can see how the
 initial sits against the text before you write.
 
 1. Set **Lines it spans** (2 by default) and the **Start line** its top sits on.
-2. Choose where the top sits (**the waistline**, or the ascender line) and
-   where the bottom sits (**the baseline**, or the descender line).
-3. Keep it **Square**, or give it a set width. **Hangs into the margin**
+2. Choose where the top sits (**The waistline** by default, or the ascender
+   line) and where the bottom sits (**The baseline**, or the descender line).
+3. Keep it **Square**, or give it **A set width**. **Hangs into the margin**
    moves it left, out of the lines; the **Gap to its right** (in nib widths)
    keeps the text clear of it.
 4. Set the nib and **Hand** as on the Ruling lines tab: the lines beside the
    box are ruled with them. Turn the outline off for a blank space.
 5. **Download PDF** and print it at 100%.
 
-The page rules the box's lines and two more, cut away under the box and its
-gap. If they don't fit, the stats line says so and the downloads are off.
+The page rules every line down to the box's last, and two more, cut away
+under the box and its gap. If they don't fit, the stats line says so and the
+downloads are off.
 
 In a folio, put a letter box above a ruling block (a higher layer), with its
 box over the lines it should sit on: it takes its size and place from that
 ruling's lines, nib and line style, and hides the lines under it and its gap.
 Its box fields are then where it looks for ruled lines, and the note under
-them says which block it follows and its size. Turn on **Free** to keep it at
-its own box instead. Over a plait, it hides whole tiles, so the hole can be up
-to a tile larger than the box.
+them says which block it follows ("Follows Ruling lines 1", by its place in
+the list) and the size it takes. **Fill text block** is off for a letter box.
+Turn on **Free**, in its own settings, to keep it where you put its box
+instead. Over a plait, it hides whole tiles, so the hole can be up to a tile
+larger than the box.
 
 ## Folio
 

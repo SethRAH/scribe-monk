@@ -35,7 +35,7 @@ export const INITIAL_COPY = {
     set: 'A set width',
     gapNibs: 'Gap to its right, in nib widths',
     outline: 'Draw the box’s outline (off: leave it blank)',
-    free: 'Free: keep it at its own box, even over ruled lines',
+    free: 'Free: keep it where you put its box, even over ruled lines',
     preset: 'Hand',
     presetCustom: 'Custom',
     nibLegend: 'Nib',
@@ -56,7 +56,7 @@ export const INITIAL_COPY = {
   /** Under the pen fields, by where the form is. */
   penNote: {
     page: 'The lines beside the box are ruled with this nib and these heights.',
-    folio: 'Over ruled lines the box uses their nib (for the gap) and line style; these settings are for a free box.',
+    folio: 'Over ruled lines, the box takes their nib (for the gap) and their line style; when it’s free, it uses its own.',
   },
 
   // ---- validation ----

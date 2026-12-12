@@ -120,8 +120,9 @@ export const FOLIO_UI = {
     [`${name} deleted.`, ...(now ? [`${now} is now selected.`] : []), left === 0 ? 'No blocks left.' : `${left} ${left === 1 ? 'block' : 'blocks'} left.`].join(' '),
   /** A block that sizes itself to ruled lines below it (`inFolio.place`), by what it does now. */
   follows: (lines: string) => `Follows ${lines}: its size and place come from those ruled lines.`,
-  free: 'Free: it stays at its own box.',
-  looksIn: 'This box is where it looks for ruled lines: put it over the lines it should sit on. Its size comes from the lines.',
+  free: 'Free: it stays where you put its box.',
+  looksIn:
+    'This box is where it looks for ruled lines: put it over the lines it should sit on, and it takes its size from them. Turn on Free to keep it at this box instead.',
   fillsText: 'This block fills the text block and moves with the margins. Type a position or size to place it yourself.',
   badRect:
     'That box can’t be used: width and height must be more than 0, and no value can be larger than the largest paper. The block stays where it was until it’s fixed.',
