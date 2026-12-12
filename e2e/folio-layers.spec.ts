@@ -251,3 +251,57 @@ test('a move re-evaluates the snap: the first ruling in draw order filling the t
   await expect.poll(stats).toBe(before);
   expect((await storedJson(page)).blocks.map((b) => b.params.nib)).toEqual([5, 2]);
 });
+
+test('selection in screen order: load, file open and a sync past the end select the top layer; delete selects the layer below, else above; deleting the last selects nothing', async ({ page, context }) => {
+  const selected = () => fo(page, 'list').locator('button[aria-pressed="true"]');
+
+  // Load: the top layer (first entry).
+  await openFolio(page, { v: 1, blocks: [ruling(30, 40), ruling(30, 100), ruling(30, 160)] });
+  await expect(selected()).toHaveCount(1);
+  await expect(list(page).nth(0)).toHaveAttribute('aria-pressed', 'true');
+  await expect(fo(page, 'selName')).toHaveText('Ruling lines 3');
+
+  // File open (a folio with blocks asks first): the top layer of the opened folio.
+  await entry(page, 'Ruling lines 1').click();
+  page.once('dialog', (d) => void d.accept());
+  const file = { v: 1, blocks: [ruling(30, 50), ruling(30, 110), ruling(30, 170), ruling(30, 200)] };
+  await fo(page, 'fileInput').setInputFiles({ name: 'four.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(file)) });
+  await expect(list(page)).toHaveText(['Ruling lines 4', 'Ruling lines 3', 'Ruling lines 2', 'Ruling lines 1']);
+  await expect(selected()).toHaveCount(1);
+  await expect(list(page).nth(0)).toHaveAttribute('aria-pressed', 'true');
+  await expect(fo(page, 'y')).toHaveValue('200');
+
+  // A sync from another tab that leaves the selection past the end: the top layer.
+  await expect(list(page).nth(0)).toHaveAttribute('aria-pressed', 'true'); // draw index 3
+  const other = await context.newPage();
+  await other.goto('./#/folio');
+  await expect(list(other)).toHaveCount(4);
+  await entry(other, 'Ruling lines 1').click();
+  await fo(other, 'remove').click(); // other tab: 3 blocks left, saved
+  await expect(list(page)).toHaveCount(3);
+  await expect(selected()).toHaveCount(1);
+  await expect(list(page).nth(0)).toHaveAttribute('aria-pressed', 'true');
+  await expect(fo(page, 'selName')).toHaveText('Ruling lines 3');
+  await other.close();
+
+  // Delete in the middle: the next entry down the list (the layer below).
+  await entry(page, 'Ruling lines 2').click(); // y 170
+  await fo(page, 'remove').click();
+  await expect(list(page)).toHaveText(['Ruling lines 2', 'Ruling lines 1']);
+  await expect(entry(page, 'Ruling lines 1')).toHaveAttribute('aria-pressed', 'true');
+  await expect(fo(page, 'y')).toHaveValue('110');
+
+  // Delete the bottom one: there is none below, so the one above.
+  await fo(page, 'remove').click();
+  await expect(list(page)).toHaveText(['Ruling lines 1']);
+  await expect(entry(page, 'Ruling lines 1')).toHaveAttribute('aria-pressed', 'true');
+  await expect(fo(page, 'y')).toHaveValue('200');
+
+  // Delete the last block: nothing selected, no selection panel, no form.
+  await fo(page, 'remove').click();
+  await expect(list(page)).toHaveCount(0);
+  await expect(fo(page, 'list')).toHaveText(UI.empty);
+  await expect(fo(page, 'selected')).toBeHidden();
+  await expect(fo(page, 'blockForm').locator('*')).toHaveCount(0);
+  expect((await storedJson(page)).blocks).toEqual([]);
+});
