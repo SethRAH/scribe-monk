@@ -42,3 +42,42 @@ export const placeable = <P>(block: BlockType<P>, form: BlockForm<P>): Placeable
   block: block as BlockType<unknown>,
   form: form as unknown as BlockForm<unknown>,
 });
+
+/** Text for a plain number field: up to 3 dp, trailing zeros trimmed (empty when not a number). */
+export const num = (v: number): string => (Number.isFinite(v) ? `${+v.toFixed(3)}` : '');
+
+/** The DOM helpers every block form uses, all inside its own container (no ids). */
+export interface FormKit {
+  /** The field `[data-f="…"]` inside the container (throws when missing). */
+  $<T extends HTMLElement = HTMLInputElement>(f: string): T;
+  /** Show a value, but never rewrite the field the user is typing in. */
+  show(f: string, v: string): void;
+  option(value: string, text: string): HTMLOptionElement;
+  /** Fill every `[data-l]` label inside the container from `labels`. */
+  fillLabels(labels: Readonly<Record<string, string>>): void;
+}
+
+/** Clone `template#<templateId>` into `container`, and the helpers to find and show its fields. */
+export function formKit(container: HTMLElement, templateId: string): FormKit {
+  const tpl = document.getElementById(templateId);
+  if (!(tpl instanceof HTMLTemplateElement)) throw new Error(`template#${templateId} missing`);
+  container.append(tpl.content.cloneNode(true));
+  const $ = <T extends HTMLElement = HTMLInputElement>(f: string): T => {
+    const el = container.querySelector<T>(`[data-f="${f}"]`);
+    if (!el) throw new Error(`[data-f="${f}"] missing`);
+    return el;
+  };
+  return {
+    $,
+    show(f, v) {
+      const el = $(f);
+      if (el !== document.activeElement && el.value !== v) el.value = v;
+    },
+    option: (value, text) => Object.assign(document.createElement('option'), { value, textContent: text }),
+    fillLabels(labels) {
+      container.querySelectorAll<HTMLElement>('[data-l]').forEach((el) => {
+        el.textContent = labels[el.dataset.l ?? ''] ?? '';
+      });
+    },
+  };
+}

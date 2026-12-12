@@ -118,6 +118,16 @@ export const FOLIO_UI = {
   /** Spoken after a delete: the deleted block's name, the one now selected (names below it were renumbered), and how many are left. */
   deleted: (name: string, now: string | null, left: number) =>
     [`${name} deleted.`, ...(now ? [`${now} is now selected.`] : []), left === 0 ? 'No blocks left.' : `${left} ${left === 1 ? 'block' : 'blocks'} left.`].join(' '),
+  /** A block that sizes itself to ruled lines below it (`inFolio.place`), by what it does now. */
+  follows: (lines: string) => `Follows ${lines}: its size and place come from those ruled lines.`,
+  free: 'Free: it stays where you put its box.',
+  /** Spoken when an edit of the block (its form, as Free, or its rect or anchor) changes what it follows: the note's news. */
+  placeNow: (name: string, lines: string | null) =>
+    lines ? `${name} now follows ${lines}.` : `${name} is now free: it stays where you put its box.`,
+  looksIn:
+    'This box is where it looks for ruled lines: put it over the lines it should sit on, and it takes its size from them. Turn on Free to keep it at this box instead.',
+  /** Why Fill text block is off for a block that sizes itself to ruled lines (beside the button, and its description). */
+  noFillText: 'Fill text block is off for this block: it takes its size from the ruled lines under it.',
   fillsText: 'This block fills the text block and moves with the margins. Type a position or size to place it yourself.',
   badRect:
     'That box can’t be used: width and height must be more than 0, and no value can be larger than the largest paper. The block stays where it was until it’s fixed.',

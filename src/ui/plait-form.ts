@@ -21,27 +21,14 @@ import {
   type SizeBy,
 } from '../core/sizing.ts';
 import { fmtU, fromUnit, toUnit } from '../core/units.ts';
-import type { BlockForm } from './block-form.ts';
+import { formKit, type BlockForm } from './block-form.ts';
 
 const FIELDS = [...LENGTH_FIELDS, ...COUNT_FIELDS, 'cordPct'] as const;
 
 export const plaitForm: BlockForm<PlaitBlockParams> = {
   mount(container, host) {
-    const tpl = document.getElementById('form-plait');
-    if (!(tpl instanceof HTMLTemplateElement)) throw new Error('template#form-plait missing');
-    container.append(tpl.content.cloneNode(true));
-
-    const $ = <T extends HTMLElement = HTMLInputElement>(f: string): T => {
-      const el = container.querySelector<T>(`[data-f="${f}"]`);
-      if (!el) throw new Error(`[data-f="${f}"] missing`);
-      return el;
-    };
+    const { $, show } = formKit(container, 'form-plait');
     const segButtons = (f: string) => container.querySelectorAll<HTMLButtonElement>(`[data-f="${f}"] button`);
-    /** Show a value, but never rewrite the field the user is typing in. */
-    const show = (f: string, v: string) => {
-      const el = $(f);
-      if (el !== document.activeElement && el.value !== v) el.value = v;
-    };
     const pressed = (f: string, v: string) => segButtons(f).forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === v)));
 
     // ---------- edits ----------

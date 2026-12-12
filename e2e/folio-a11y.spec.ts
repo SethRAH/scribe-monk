@@ -6,6 +6,7 @@
  */
 import { expect, test, type Page } from '@playwright/test';
 import { FOLIO_COPY as C, FOLIO_UI as UI } from '../src/core/folio-copy.ts';
+import { initial } from '../src/blocks/initial.ts';
 import { TAB, addBtn, down, fo, list, openFile, openFolio, remove, up } from './folio-layers-helpers.ts';
 
 const rul = (x: number, y: number) => ({ type: 'ruling', anchor: 'page', rect: { x, y, w: 20, h: 3 }, params: { nib: 2 } });
@@ -165,4 +166,46 @@ test('a message the same as the last one is cleared and set again, so it is read
   await expect.poll(() => said(page)).toEqual([bad, bad, first, UI.moved(name(1), 'down', name(0), 2, 2), first]);
   const moves = (await log(page)).filter((e) => e.startsWith('status:')).slice(-6);
   expect(moves.filter((e) => e === 'status:')).toHaveLength(3); // one clear before each of the three
+});
+
+test('a block that follows ruled lines announces what it now follows when Free is toggled or its box moves off the lines', async ({ page }) => {
+  await openFolio(page, {
+    v: 1,
+    blocks: [
+      { type: 'ruling', anchor: 'text', rect: 'textblock' },
+      { type: 'initial', anchor: 'text', rect: { x: 2, y: 2, w: 30, h: 30 } },
+    ],
+  });
+  const box = C.name(1, initial.tab);
+  const lines = name(0);
+  await expect(fo(page, 'placeNote')).toContainText(UI.follows(lines));
+  await watchStatus(page);
+  const free = fo(page, 'blockForm').locator('[data-f="free"]');
+
+  // Free on, then off: each change of the note is said in the status line, the one live region.
+  await free.check();
+  await expect(fo(page, 'placeNote')).toContainText(UI.free);
+  await expect(status(page)).toHaveText(UI.placeNow(box, null));
+  await free.uncheck();
+  await expect(fo(page, 'placeNote')).toContainText(UI.follows(lines));
+  await expect(status(page)).toHaveText(UI.placeNow(box, lines));
+
+  // Moving its box off the lines (below the text block) frees it too; back on, it follows again.
+  await fo(page, 'y').fill('240');
+  await expect(fo(page, 'placeNote')).toContainText(UI.free);
+  await expect(status(page)).toHaveText(UI.placeNow(box, null));
+  await fo(page, 'y').fill('2');
+  await expect(fo(page, 'placeNote')).toContainText(UI.follows(lines));
+  await expect(status(page)).toHaveText(UI.placeNow(box, lines));
+
+  // An edit that keeps what it follows says nothing new; nor does selecting, or editing a block without place.
+  const before = await said(page);
+  await fo(page, 'x').fill('3');
+  await list(page).nth(1).click();
+  await fo(page, 'blockForm').locator('[data-f="nib"]').fill('3');
+  await list(page).nth(0).click();
+  await expect(fo(page, 'placeNote')).toContainText(UI.follows(lines));
+  await page.waitForTimeout(400); // past the announcement delay
+  expect(await said(page)).toEqual(before);
+  expect(before).toEqual([UI.placeNow(box, null), UI.placeNow(box, lines), UI.placeNow(box, null), UI.placeNow(box, lines)]);
 });

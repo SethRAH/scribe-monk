@@ -523,7 +523,7 @@ test('garbage, partial and over-cap data in scribe-monk:folio:v1 falls back safe
       { type: 'ruling' },
       { type: 'plait', anchor: 'sideways', rect: { x: 1, y: 2, w: -3, h: 4 }, params: { cols: 'many', rows: 3 } },
       { type: 'ruling', anchor: 'page', rect: { x: 10, y: 20, w: 30, h: 40 }, params: { nib: -1 }, id: '<img src=x onerror=alert(1)>' },
-      { type: 'initial' },
+      { type: 'not-a-block-yet' },
       'junk',
       null,
     ],
@@ -573,7 +573,7 @@ test('garbage, partial and over-cap data in scribe-monk:folio:v1 falls back safe
 });
 
 test('opening the Folio tab never rewrites storage: a block of an unknown type stays until an edit', async ({ page }) => {
-  const saved = JSON.stringify({ v: 1, margins: { kind: 'canon' }, blocks: [{ type: 'initial', anchor: 'text', rect: 'textblock', params: {} }, ruling(30, 40)] });
+  const saved = JSON.stringify({ v: 1, margins: { kind: 'canon' }, blocks: [{ type: 'not-a-block-yet', anchor: 'text', rect: 'textblock', params: {} }, ruling(30, 40)] });
   await openFolio(page, saved);
   await expect(list(page)).toHaveText(['Ruling lines 1']);
   await expect(fo(page, 'status')).toHaveText(C.unknownDropped(1));
