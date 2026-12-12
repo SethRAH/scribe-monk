@@ -150,6 +150,7 @@ describe('rulingShapes', () => {
 
   it('every point of every shape lies inside the box', () => {
     const rand = rng(7);
+    const bad: string[] = [];
     for (let run = 0; run < 200; run++) {
       const p: RulingParams = {
         ...all,
@@ -162,14 +163,12 @@ describe('rulingShapes', () => {
         lineStyle: rand() < 0.5 ? 'thin' : 'bold',
       };
       const b = { w: 100 + rand() * 300, h: rand() * 400 };
+      // Every point checked; violations collected and asserted once (one expect per
+      // coordinate made this time out under full parallel runs).
       for (const s of rulingShapes(p, b))
-        for (const [x, y] of points(s)) {
-          expect(x).toBeGreaterThanOrEqual(-EPS);
-          expect(y).toBeGreaterThanOrEqual(-EPS);
-          expect(x).toBeLessThanOrEqual(b.w + EPS);
-          expect(y).toBeLessThanOrEqual(b.h + EPS);
-        }
+        for (const [x, y] of points(s)) if (!(x >= -EPS && y >= -EPS && x <= b.w + EPS && y <= b.h + EPS)) bad.push(`run ${run} (${x}, ${y}) in ${b.w}×${b.h}`);
     }
+    expect(bad).toEqual([]);
   });
 
   it('ladder box: blank, 3 nib widths wide, ascender to descender of the first line; lines start one nib after it', () => {

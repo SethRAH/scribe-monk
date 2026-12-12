@@ -110,16 +110,20 @@ describe('never writes NaN or Infinity back to settings', () => {
   });
 
   it('starting from valid settings, any one hostile edit leaves every field finite', () => {
+    // Same 400 × 8 × 20 edits; non-finite fields are collected and asserted once
+    // (one expect per field made this time out under full parallel runs).
     const r = rng(11);
     const editable = ['tw', 'th', 'cols', 'rows', 'cord', 'areaW', 'areaH', 'cordRatio'] as const;
+    const found: string[] = [];
     for (let i = 0; i < 400; i++) {
       const base = validSettings(r);
       for (const k of editable)
         for (const bad of NASTY) {
           const out = resolveSettings({ ...base, [k]: bad });
-          for (const f of NUMERIC) if (f !== k) expect(Number.isFinite(out[f]), `${k}=${bad} → ${f}`).toBe(true);
+          for (const f of NUMERIC) if (f !== k && !Number.isFinite(out[f])) found.push(`${k}=${bad} → ${f}`);
         }
     }
+    expect(found).toEqual([]);
   });
 
   it('the mode switches and fill printable never introduce NaN either', () => {

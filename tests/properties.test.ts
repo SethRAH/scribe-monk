@@ -36,28 +36,30 @@ function cordDistance(x: number, y: number, W: number, H: number): number {
 
 describe('plait geometry properties', () => {
   it('every gap vertex is at least cord/2 from every cord centre line', () => {
+    // Every vertex of every run is checked; violations are collected and asserted once
+    // (one expect per vertex made this time out under full parallel runs).
     const rand = rng(1);
+    const bad: string[] = [];
     for (let n = 0; n < RUNS; n++) {
       const p = randomParams(rand);
       for (const g of buildGaps(p))
-        for (const [x, y] of g) expect(cordDistance(x, y, p.tw, p.th)).toBeGreaterThanOrEqual(p.cord / 2 - EPS);
+        for (const [x, y] of g) if (!(cordDistance(x, y, p.tw, p.th) >= p.cord / 2 - EPS)) bad.push(`${JSON.stringify(p)} (${x}, ${y})`);
     }
+    expect(bad).toEqual([]);
   });
 
   it('every gap vertex lies inside the grid rectangle', () => {
+    // Every vertex checked, violations asserted once (see above).
     const rand = rng(2);
+    const bad: string[] = [];
     for (let n = 0; n < RUNS; n++) {
       const p = randomParams(rand);
       const gw = p.tw * p.cols,
         gh = p.th * p.rows;
       for (const g of buildGaps(p))
-        for (const [x, y] of g) {
-          expect(x).toBeGreaterThanOrEqual(-EPS);
-          expect(y).toBeGreaterThanOrEqual(-EPS);
-          expect(x).toBeLessThanOrEqual(gw + EPS);
-          expect(y).toBeLessThanOrEqual(gh + EPS);
-        }
+        for (const [x, y] of g) if (!(x >= -EPS && y >= -EPS && x <= gw + EPS && y <= gh + EPS)) bad.push(`${JSON.stringify(p)} (${x}, ${y})`);
     }
+    expect(bad).toEqual([]);
   });
 
   it('cord >= maxCord gives no gaps', () => {

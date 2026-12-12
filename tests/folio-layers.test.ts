@@ -316,7 +316,10 @@ describe('plait: whole tiles hidden', () => {
   });
 
   it('random covers: no drawn point inside a hidden tile; each visible tile’s gaps cover the same area as today', () => {
+    // Every point and tile of every run is checked; failures are collected and asserted once
+    // (an expect per point took this near the 5 s timeout under full parallel runs).
     const rand = mulberry32(42);
+    const bad: string[] = [];
     for (let n = 0; n < 150; n++) {
       const p: PlaitParams = { tw: 3 + rand() * 12, th: 3 + rand() * 12, cols: 1 + Math.floor(rand() * 7), rows: 1 + Math.floor(rand() * 7), cord: 0 };
       p.cord = rand() * 0.9 * Math.min(p.tw, p.th) * 0.7;
@@ -339,7 +342,7 @@ describe('plait: whole tiles hidden', () => {
         );
       };
       for (const [x0, y0, x1, y1] of segsOf(shapes))
-        for (const t of [0, 0.25, 0.5, 0.75, 1]) expect(inHidden(x0 + (x1 - x0) * t, y0 + (y1 - y0) * t)).toBe(false);
+        for (const t of [0, 0.25, 0.5, 0.75, 1]) if (inHidden(x0 + (x1 - x0) * t, y0 + (y1 - y0) * t)) bad.push(`run ${n}: ink in a hidden tile`);
       const gapPath = shapes.find((s) => s.kind === 'path' && s.style.fill) as PathShape | undefined;
       const now = gapPath ? polysOf(gapPath.segs) : [];
       const before = buildGaps(p);
@@ -347,9 +350,11 @@ describe('plait: whole tiles hidden', () => {
         for (let i = 0; i < p.cols; i++) {
           const r = [i * p.tw, j * p.th, (i + 1) * p.tw, (j + 1) * p.th] as const;
           const want = hidden[j * p.cols + i] ? 0 : areaIn(before, ...r);
-          expect(areaIn(now, ...r)).toBeCloseTo(want, 6);
+          const got = areaIn(now, ...r);
+          if (!(Math.abs(got - want) < 5e-7)) bad.push(`run ${n}: tile ${i},${j} gap area ${got}, want ${want}`);
         }
     }
+    expect(bad).toEqual([]);
   });
 
   it('corner gaps are rebuilt from their visible quadrants: 3 → a pentagon, 2 diagonal → two triangles, never a bow-tie', () => {
