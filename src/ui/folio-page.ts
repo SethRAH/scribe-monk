@@ -227,8 +227,8 @@ export function mountFolioPage(blocks: readonly Placeable[], seeds: Seeds): () =
   /** A placed block's rect relative to its anchor (what the fields show), mm. */
   const shownRect = (pb: PlacedBlock): Rect =>
     pb.fb.anchor === 'page' && pb.fb.rect !== 'textblock'
-      ? { ...pb.rect }
-      : { x: pb.rect.x - L.text.x, y: pb.rect.y - L.text.y, w: pb.rect.w, h: pb.rect.h };
+      ? { ...pb.stored }
+      : { x: pb.stored.x - L.text.x, y: pb.stored.y - L.text.y, w: pb.stored.w, h: pb.stored.h };
 
   const syncList = () => {
     const list = $('list');
@@ -407,7 +407,7 @@ export function mountFolioPage(blocks: readonly Placeable[], seeds: Seeds): () =
     const anchor = $<HTMLSelectElement>('anchor').value as Anchor;
     // (The select is disabled for a 'textblock' rect, whose anchor is always 'text'.)
     // Keep the block where it is on the page: re-measure its rect from the new origin.
-    const r = anchor === 'page' ? { ...pb.rect } : { ...pb.rect, x: pb.rect.x - L.text.x, y: pb.rect.y - L.text.y };
+    const r = anchor === 'page' ? { ...pb.stored } : { ...pb.stored, x: pb.stored.x - L.text.x, y: pb.stored.y - L.text.y };
     update(pb.fb.id, isRect(r) ? { anchor, rect: r } : { anchor });
     commit();
   });

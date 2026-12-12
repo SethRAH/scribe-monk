@@ -1,6 +1,6 @@
 /**
  * The block contract. A block is one kind of drawing a page can place (see
- * src/blocks/; an initial-letter box is next). A block knows
+ * src/blocks/). A block knows
  * its own parameters, size, shapes and wording. Everything about the page
  * around it (unit, paper, orientation, scale-to-fit, preview, check bar,
  * downloads, saving) is generic: see ui/tool-page.ts and render/block-output.ts,
@@ -100,6 +100,57 @@ export interface InFolio<P> {
    * overlap instead.
    */
   hide?(p: P, box: Box, covers: readonly CoverRect[], shapes: readonly Shape[]): Hidden | null;
+  /**
+   * Lower side of placing (a block other blocks can be sized to): the lines
+   * this block rules in `box`, box mm, or null when it rules none. Each line's
+   * four heights (y, top to bottom), where they run across (x0..x1), and the
+   * pen and line style they were ruled with.
+   */
+  guides?(p: P, box: Box): Guides | null;
+  /**
+   * Upper side of placing: where the block goes, given the user's rect
+   * (`stored`, page mm) and the lines of the nearest block below it that has
+   * `guides` and lies under that rect (page mm), or null when there is none.
+   * Returns the rect to use (page mm; with null guides, `stored`), the params
+   * to draw with (`shapes` runs on them), and any warnings in the block's own
+   * words (the folio adds the block's name). Only the folio calls it.
+   */
+  place?(p: P, stored: Rect, guides: Guides | null): Placed<P>;
+}
+
+/** A rectangle, mm: top-left x, y and size. */
+export interface Rect {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+
+/** One ruled line's four heights, y in mm, top to bottom. */
+export interface GuideLine {
+  asc: number;
+  waist: number;
+  base: number;
+  desc: number;
+}
+
+/** Ruled lines another block can be sized to (`InFolio.guides`). */
+export interface Guides {
+  lines: readonly GuideLine[];
+  /** Where the lines run across, mm. */
+  x0: number;
+  x1: number;
+  /** The pen width they were ruled for, mm. */
+  nib: number;
+  /** The line style they are drawn in (the lower block's own name for it). */
+  lineStyle: string;
+}
+
+/** What `InFolio.place` returns. */
+export interface Placed<P> {
+  rect: Rect;
+  params: P;
+  warnings?: string[];
 }
 
 /** A block whose size comes from its own params. */

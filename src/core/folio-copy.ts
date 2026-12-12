@@ -32,6 +32,17 @@ export const FOLIO_COPY = {
   overFooter: (name: string) => `${name} runs into the caption and check bar at the foot of the page. Move it up, or make it shorter.`,
   hidden: (name: string) => `${name} is completely hidden by the blocks above it. Move it up a layer, or move it or the blocks above it.`,
   overlap: (a: string, b: string) => `${a} and ${b} overlap. If you didn’t mean them to, move or resize one.`,
+  // ---- placing (a block sized to the lines of a block below it) ----
+  placeBelow: (name: string, lines: string) =>
+    `${name} is under ${lines}, so it can’t sit on its lines. Move ${name} above ${lines}.`,
+  placeFree: (name: string) =>
+    `${name} isn’t over a block with ruled lines, so it stays where its box is. Put its box over one to size it to the lines.`,
+  placeUnusable: (name: string, lines: string) =>
+    `${lines} under ${name} has no lines to follow (fix its settings, or make it larger), so ${name} stays where its box is.`,
+  placeUnfit: (name: string) => `${name} can’t be sized to the lines under it (it would be too large), so it stays where its box is.`,
+  placeCovered: (mid: string, name: string, lines: string) =>
+    `${mid} lies between ${name} and the lines it follows (${lines}), and covers them there. Move ${mid} down a layer, or move it.`,
+  blockSays: (name: string, what: string) => `${name}: ${what}`,
   severalSnap: (name: string) =>
     `More than one block fills the text block; the text block ends on ${name}’s lines. To change that, give the others a box of their own.`,
   severalNoSnap:
