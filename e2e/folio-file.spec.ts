@@ -7,6 +7,7 @@
  */
 import { readFile } from 'node:fs/promises';
 import { expect, test, type Page } from '@playwright/test';
+import { FOLIO_UI } from '../src/core/folio-copy.ts';
 
 const FOLIO = 'scribe-monk:folio:v1';
 
@@ -143,6 +144,8 @@ test('opening a file over a folio with blocks asks first: dismiss changes nothin
   await freshFolio(page);
   await page.getByRole('button', { name: 'Add ruling lines' }).click();
   await page.getByRole('button', { name: 'Add plait grid' }).click();
+  // The add's announcement is set a moment later: wait for it, so the snapshot below is the settled status.
+  await expect(fo(page, 'status')).toHaveText(FOLIO_UI.added('Plait grid 2'));
   await fo(page, 'list').click({ position: { x: 1, y: 1 } });
   const before = { stored: await stored(page), preview: await preview(page), list: await list(page).allTextContents(), status: await fo(page, 'status').textContent() };
   const file = JSON.stringify({ v: 1, margins: { kind: 'canon' }, blocks: [{ type: 'ruling', anchor: 'page', rect: { x: 30, y: 40, w: 50, h: 3 } }] });
