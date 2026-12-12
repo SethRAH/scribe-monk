@@ -18,6 +18,7 @@ import { isOneOf } from './checks.ts';
 import { shapesBounds, type Shape } from './draw.ts';
 import { FOLIO_COPY } from './folio-copy.ts';
 import { EPS } from './geom.ts';
+import { cutShapes } from './hide.ts';
 import { fillPage, footerTop, FOOTER, MARGIN, PAPER_NAMES, PAPERS, printableArea, type Orientation, type PageSettings } from './page.ts';
 import { fmtU, type Unit } from './units.ts';
 
@@ -372,6 +373,23 @@ export function folioLayout(folio: Folio, page: Pick<PageSettings, 'paper' | 'or
 const overlaps = (a: Rect, b: Rect): boolean =>
   Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x) > EPS && Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y) > EPS;
 
+/** Blocks with lines above the block at `i` (in the list), lying under its stored rect. */
+const wrongWayUp = (L: FolioLayout, i: number): PlacedBlock[] =>
+  L.blocks.slice(i + 1).filter((up) => up.block.inFolio?.guides && overlaps(up.rect, L.blocks[i]!.stored));
+
+/** Does `mid`'s cover hide any of `lower`'s own drawing inside `rect` (page mm)? */
+function hidesLinesIn(lower: PlacedBlock, mid: PlacedBlock, rect: Rect): boolean {
+  if (!mid.cover || lower.errors.length) return false;
+  const c = mid.cover;
+  const x = Math.max(c.x, rect.x);
+  const y = Math.max(c.y, rect.y);
+  const w = Math.min(c.x + c.w, rect.x + rect.w) - x;
+  const h = Math.min(c.y + c.h, rect.y + rect.h) - y;
+  if (!(w > EPS && h > EPS)) return false;
+  const drawn = lower.block.inFolio?.shapes ? lower.block.inFolio.shapes(lower.params, lower.box) : lower.block.shapes(lower.params, lower.box);
+  return cutShapes(drawn, [{ x: x - lower.x, y: y - lower.y, w, h }]) !== null;
+}
+
 /** "<its tab label> 2": the label and place in the list. */
 const nameOf = (pb: PlacedBlock): string => FOLIO_COPY.name(pb.index, pb.block.tab);
 
@@ -410,8 +428,9 @@ export function folioWarnings(L: FolioLayout, unit: Unit): string[] {
     const name = nameOf(pb);
     const followed = byIndex(pl.follows);
     const unusable = byIndex(pl.unusable);
-    // A block with lines above it, under its stored rect: it is the wrong way up (said instead of the overlap warning).
-    const aboveIt = L.blocks.slice(i + 1).filter((up) => up.block.inFolio?.guides && overlaps(up.rect, pb.stored));
+    // Free, with a block with lines above it, under its stored rect: it is the wrong way up (said instead of the
+    // overlap warning). A box that follows lines lower down is where it should be.
+    const aboveIt = followed ? [] : wrongWayUp(L, i);
     for (const up of aboveIt) out.push(FOLIO_COPY.placeBelow(name, nameOf(up)));
     if (pl.unfit) out.push(FOLIO_COPY.placeUnfit(name));
     else if (unusable) out.push(FOLIO_COPY.placeUnusable(name, nameOf(unusable)));
@@ -421,7 +440,7 @@ export function folioWarnings(L: FolioLayout, unit: Unit): string[] {
     if (followed)
       for (let m = L.blocks.indexOf(followed) + 1; m < i; m++) {
         const mid = L.blocks[m]!;
-        if (!mid.errors.length && overlaps(extent[m]!, pb.rect)) out.push(FOLIO_COPY.placeCovered(nameOf(mid), name, nameOf(followed)));
+        if (!mid.errors.length && hidesLinesIn(followed, mid, pb.rect)) out.push(FOLIO_COPY.placeCovered(nameOf(mid), name, nameOf(followed)));
       }
   });
   // Layers: a lower block that can hide (`inFolio.hide`) is meant to be overlapped; one that can't is drawn whole, so warn
@@ -429,7 +448,7 @@ export function folioWarnings(L: FolioLayout, unit: Unit): string[] {
   for (let i = 0; i < L.blocks.length; i++)
     for (let j = i + 1; j < L.blocks.length; j++) {
       const [lo, up] = [L.blocks[i]!, L.blocks[j]!];
-      if (lo.block.inFolio?.place && up.block.inFolio?.guides && overlaps(up.rect, lo.stored)) continue;
+      if (lo.place && lo.place.follows === null && !lo.errors.length && wrongWayUp(L, i).includes(up)) continue;
       if (!lo.block.inFolio?.hide && overlaps(extent[i]!, extent[j]!)) out.push(FOLIO_COPY.overlap(nameOf(lo), nameOf(up)));
     }
   if (L.blocks.filter((pb) => snaps(pb.fb, pb.block)).length > 1) {

@@ -46,7 +46,7 @@ until then nothing in the UI reaches it.
   in the block's own words); a block between it and its lines that covers
   them where it sits.
 - **Bounds against hostile files:** width at most `RECT_LIMIT`, hang at most
-  100 mm, 1–20 lines, start line 1–500, gap 0–10 nib widths. A placed rect
+  100 mm, 1–20 lines, start line 1–2000, gap 0–10 nib widths. A placed rect
   that still fails `isRect` falls back to the stored rect.
 - **Format stays v1.** An older open tab drops the unknown type with its usual
   note and re-saves without it (accepted in the plan).

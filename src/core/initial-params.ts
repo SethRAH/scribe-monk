@@ -68,7 +68,7 @@ export const INITIAL_DEFAULTS: Readonly<InitialParams> = {
 /** Allowed ranges of its own fields, inclusive. `int`: whole numbers only; `minExclusive`: more than `min`. */
 export const RANGES = {
   lines: { min: 1, max: 20, int: true },
-  startLine: { min: 1, max: 500, int: true },
+  startLine: { min: 1, max: 2000, int: true },
   // At most the largest paper side, so a file can't ask for a box no page could hold.
   width: { min: 0, max: RECT_LIMIT, minExclusive: true },
   hang: { min: 0, max: 100 },

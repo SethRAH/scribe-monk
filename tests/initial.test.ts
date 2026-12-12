@@ -152,7 +152,7 @@ describe('letter box block contract', () => {
   it('hostile params are refused by parse and named by validate', () => {
     const hostile: Record<string, unknown[]> = {
       lines: [0, 1.5, 21, -1, NaN, Infinity, '2', null],
-      startLine: [0, 2.5, 501, NaN, 1e300],
+      startLine: [0, 2.5, 2001, NaN, 1e300],
       top: ['base', '', 0],
       bottom: ['waist', null],
       widthMode: ['round'],
@@ -173,6 +173,9 @@ describe('letter box block contract', () => {
         expect(initial.validate({ ...I, [k]: v } as InitialParams, 'mm').length, `${k} = ${String(v)}`).toBeGreaterThan(0);
       }
     expect(parseInitialParams({ ...I, width: RECT_LIMIT }).width).toBe(RECT_LIMIT);
+    // Start line 1..2000 (as the plan; the ruling never draws more than MAX_LINES = 2000).
+    expect(parseInitialParams({ ...I, startLine: 2000 }).startLine).toBe(2000);
+    expect(initial.validate({ ...I, startLine: 2000 }, 'mm')).toEqual([]);
   });
 
   it('shapes stay inside [0, box]; caption and filename', () => {
@@ -488,7 +491,28 @@ describe('letter box in a folio: free, clamped and warned', () => {
     expect(folioWarnings(L, 'mm')).toContain(FOLIO_COPY.placeCovered(plaitName, name(2), rname(0)));
     // Elsewhere on the page: no warning.
     const far = lay(folio([fb('ruling', 'textblock'), fb('plait', { x: 80, y: 120, w: 30, h: 30 }), fb('initial', corner)]));
-    expect(folioWarnings(far, 'mm').filter((w) => w.includes('lies between'))).toEqual([]);
+    expect(folioWarnings(far, 'mm')).not.toContain(FOLIO_COPY.placeCovered(plaitName, name(2), rname(0)));
+  });
+
+  it('a block between that overlaps the box only where the ruling has no lines is not warned about', () => {
+    // The box hangs into the margin; a ruling there (not under its stored rect) overlaps that part only.
+    const mid = fb('ruling', { x: -11, y: 0, w: 8, h: 30 });
+    const L = lay(folio([fb('ruling', 'textblock'), mid, fb('initial', corner, ip({ hang: 10 }))]));
+    const box = byType(L, 'initial')[0]!;
+    expect(box.place!.follows).toBe(0);
+    expect(L.blocks[1]!.cover!.x + L.blocks[1]!.cover!.w).toBeGreaterThan(box.rect.x);
+    expect(folioWarnings(L, 'mm')).not.toContain(FOLIO_COPY.placeCovered(FOLIO_COPY.name(1, ruling.tab), name(2), rname(0)));
+    // Moved over the lines beside it, the same block is warned about.
+    const over2 = lay(folio([fb('ruling', 'textblock'), fb('plait', { x: 4, y: 0, w: 8, h: 60 }), fb('initial', corner)]));
+    expect(folioWarnings(over2, 'mm')).toContain(FOLIO_COPY.placeCovered(FOLIO_COPY.name(1, plait.tab), name(2), rname(0)));
+  });
+
+  it('following a ruling lower down: no "move it above" for another ruling over it (the overlap warning instead)', () => {
+    const L = lay(folio([fb('ruling', 'textblock'), fb('initial', corner), fb('ruling', { x: 0, y: 0, w: 60, h: 60 })]));
+    expect(byType(L, 'initial')[0]!.place!.follows).toBe(0);
+    const w = folioWarnings(L, 'mm');
+    expect(w).not.toContain(FOLIO_COPY.placeBelow(name(1), rname(2)));
+    expect(w).toContain(FOLIO_COPY.overlap(name(1), rname(2)));
   });
 
   it('a page-anchored ruling: a margin change moves the stored rect, the box stays on the same lines', () => {
