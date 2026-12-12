@@ -3,10 +3,10 @@
  * folio-a11y.spec.ts: the list's invariants after every kind of action (a
  * seeded keyboard walk), focus after select / move / delete / add (never on
  * <body>, never on a detached element), Tab order from the list to the move
- * and delete buttons and the block form, exactly one status update per move
- * or delete (each message the status line is set to, counted with a
+ * and delete buttons and the block form, exactly one status update per move,
+ * delete or add (each message the status line is set to, counted with a
  * MutationObserver, so a repeated identical text is still seen), none on
- * selection, add or a sync from another tab, and output
+ * selection or a sync from another tab, and output
  * byte-identity with main's fixture through list edits.
  *
  * Chrome's accessibility tree (CDP) exposes no "current" property, so the
@@ -180,7 +180,7 @@ test('a seeded keyboard walk: list semantics, focus and announcements after ever
       await press(addBtn(page, type));
       sel = n;
       await expectListSemantics(page, sel, step);
-      await expectSaid(page, [], step);
+      await expectSaid(page, [UI.added(nameOf(n, type))], step);
       await expect(addBtn(page, type), step).toBeFocused();
     }
     await expectFocusSane(page, step);
@@ -275,7 +275,7 @@ test('repeated identical announcements are still made: the status line changes e
   const del = UI.deleted(nameOf(1, 'ruling'), nameOf(0, 'ruling'), 1);
   await expectSaid(page, [del]);
   await press(addBtn(page, 'ruling'));
-  await expectSaid(page, []);
+  await expectSaid(page, [UI.added(nameOf(1, 'ruling'))]);
   await press(remove(page));
   await expectSaid(page, [del]);
 });

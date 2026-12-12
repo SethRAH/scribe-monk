@@ -101,6 +101,8 @@ export const FOLIO_UI = {
   /** Spoken after a move: the old name, then the new one (names count from the bottom) and its place from the top. */
   moved: (was: string, dir: 'up' | 'down', now: string, pos: number, n: number) =>
     `${was} moved ${dir} a layer. It’s now ${now}, ${pos === 1 ? 'the top layer' : pos === n ? 'the bottom layer' : `${pos} of ${n} from the top`}.`,
+  /** Spoken after an add: the new block is the top layer and selected (focus stays on the add button, so nothing else says so). */
+  added: (name: string) => `${name} added as the top layer and selected.`,
   /** Spoken after a delete: the deleted block's name, the one now selected (names below it were renumbered), and how many are left. */
   deleted: (name: string, now: string | null, left: number) =>
     [`${name} deleted.`, ...(now ? [`${now} is now selected.`] : []), left === 0 ? 'No blocks left.' : `${left} ${left === 1 ? 'block' : 'blocks'} left.`].join(' '),

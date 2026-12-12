@@ -36,3 +36,8 @@ current item.
   message the same as the last one is read again, and the focus move a delete
   makes is announced before the status rather than cutting it off. A newer
   message or unmounting cancels a pending one. Still one live region.
+- **Adds are announced** too (`FOLIO_UI.added`: "Plait grid 2 added as the top
+  layer and selected."), since focus stays on the Add button.
+- A sync from another browser tab while focus is in the list re-focuses the
+  selected entry (the list is rebuilt) without an announcement: the change
+  came from elsewhere, and the status line is kept for this tab's own actions.

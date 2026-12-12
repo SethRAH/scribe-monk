@@ -77,6 +77,19 @@ test('a move is announced in the status line; focus stays on the move button', a
   await expect(current(page)).toHaveCount(1);
 });
 
+test('an add is announced: the new block is the top layer and selected; focus stays on the add button', async ({ page }) => {
+  await openFolio(page, { v: 1, blocks: [rul(10, 20)] });
+  await addBtn(page, 'plait').click();
+  await expect(status(page)).toHaveText(UI.added(plaitName(1)));
+  await expect(status(page)).toHaveText(`${plaitName(1)} added as the top layer and selected.`);
+  await expect(list(page).nth(0)).toHaveText(plaitName(1));
+  await expect(list(page).nth(0)).toHaveAttribute('aria-current', 'true');
+  await expect(addBtn(page, 'plait')).toBeFocused();
+  // A second add of the same kind: a new name, announced again.
+  await addBtn(page, 'ruling').click();
+  await expect(status(page)).toHaveText(UI.added(name(2)));
+});
+
 test('a delete is announced; focus goes to the newly selected entry, then to an add button when none is left', async ({ page }) => {
   await openFolio(page, { v: 1, blocks: [rul(10, 20), rul(20, 40)] });
   await remove(page).click(); // the top layer, "Ruling lines 2"
