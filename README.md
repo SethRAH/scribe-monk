@@ -168,6 +168,12 @@ the bottom layer), so names change when blocks move. Moving a block can also
 change which ruling block sets where the text block ends: it is the lowest
 one that fills it. Saved folios and folio files keep the order.
 
+With a screen reader, the list is called “Blocks, top layer first” and the
+selected block is read as the current one. After a move or a delete the page
+says what changed, for example “Ruling lines 1 moved up a layer. It’s now
+Ruling lines 2, 2 of 3 from the top.” or “Ruling lines 2 deleted. 1 block
+left.”
+
 ### Filling the text block
 
 **Fill text block** makes the selected block's box the text block, so it

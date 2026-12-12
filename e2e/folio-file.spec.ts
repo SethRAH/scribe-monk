@@ -7,6 +7,7 @@
  */
 import { readFile } from 'node:fs/promises';
 import { expect, test, type Page } from '@playwright/test';
+import { FOLIO_UI } from '../src/core/folio-copy.ts';
 
 const FOLIO = 'scribe-monk:folio:v1';
 
@@ -77,7 +78,7 @@ test('save a folio with two blocks, then open the file in a fresh browser: same 
   await open(fresh, 'my folio.json', text);
   await expect(fo(fresh, 'status')).toHaveText('Opened my folio.json. It uses the paper, orientation and units set here.');
   await expect(list(fresh)).toHaveText(before.list);
-  await expect(list(fresh).nth(0)).toHaveAttribute('aria-pressed', 'true');
+  await expect(list(fresh).nth(0)).toHaveAttribute('aria-current', 'true');
   await expect(field(fresh, 'cols')).toHaveValue('5');
   expect(await preview(fresh)).toBe(before.preview);
   await entry(fresh, 'Ruling lines 1').click();
@@ -143,6 +144,8 @@ test('opening a file over a folio with blocks asks first: dismiss changes nothin
   await freshFolio(page);
   await page.getByRole('button', { name: 'Add ruling lines' }).click();
   await page.getByRole('button', { name: 'Add plait grid' }).click();
+  // The add's announcement is set a moment later: wait for it, so the snapshot below is the settled status.
+  await expect(fo(page, 'status')).toHaveText(FOLIO_UI.added('Plait grid 2'));
   await fo(page, 'list').click({ position: { x: 1, y: 1 } });
   const before = { stored: await stored(page), preview: await preview(page), list: await list(page).allTextContents(), status: await fo(page, 'status').textContent() };
   const file = JSON.stringify({ v: 1, margins: { kind: 'canon' }, blocks: [{ type: 'ruling', anchor: 'page', rect: { x: 30, y: 40, w: 50, h: 3 } }] });

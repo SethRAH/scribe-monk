@@ -172,7 +172,7 @@ test(`round trip through the real download and file chooser: a ${MAX_BLOCKS}-blo
   // Assert
   await expect(fo(fresh, 'status')).toHaveText(UI.opened(file.name));
   await expect(list(fresh)).toHaveText(before.list);
-  await expect(list(fresh).nth(0)).toHaveAttribute('aria-pressed', 'true');
+  await expect(list(fresh).nth(0)).toHaveAttribute('aria-current', 'true');
   expect(await preview(fresh)).toBe(before.preview);
   expect(await stored(fresh)).toBe(file.bytes.toString('utf8'));
   // The saved file is a fixed point: Save again in the fresh browser gives the same bytes.
@@ -322,7 +322,7 @@ test('cancelling the file chooser, or a change with no file, changes nothing (st
 
   await expect(fo(page, 'status')).toHaveText(UI.fileProblems.notJson);
   expect(await snapshot(page)).toEqual(before);
-  await expect(list(page).nth(1)).toHaveAttribute('aria-pressed', 'true');
+  await expect(list(page).nth(1)).toHaveAttribute('aria-current', 'true');
   expect(await folioWrites(page)).toBe(writes);
 
   // The same file can be chosen twice in a row (the input is cleared after each open).
@@ -395,7 +395,7 @@ test('two pages in one context: an open in A updates B through the storage event
   await b.goto('./#/folio');
   await expect(list(b)).toHaveCount(3);
   await entry(b, 'Ruling lines 3').click(); // B selects the third block (the top layer)
-  await expect(entry(b, 'Ruling lines 3')).toHaveAttribute('aria-pressed', 'true');
+  await expect(entry(b, 'Ruling lines 3')).toHaveAttribute('aria-current', 'true');
   const bStatus = await fo(b, 'status').textContent();
   const bWrites = await folioWrites(b);
   const aWrites = await folioWrites(a);
@@ -409,8 +409,8 @@ test('two pages in one context: an open in A updates B through the storage event
   await expect(list(b)).toHaveText(['Plait grid 2', 'Ruling lines 1']);
   await expect(fo(b, 'top')).toHaveValue('20');
   // B's selection was index 2, now past the end: exactly one block is selected (the top layer), and its form is mounted.
-  await expect(fo(b, 'list').locator('button[aria-pressed="true"]')).toHaveCount(1);
-  await expect(list(b).nth(0)).toHaveAttribute('aria-pressed', 'true');
+  await expect(fo(b, 'list').locator('button[aria-current="true"]')).toHaveCount(1);
+  await expect(list(b).nth(0)).toHaveAttribute('aria-current', 'true');
   await expect(fo(b, 'selName')).toHaveText('Plait grid 2');
   await expect(fo(b, 'blockForm').locator('[data-f]').first()).toBeVisible();
   await expect(fo(b, 'err')).toBeHidden();
@@ -430,7 +430,7 @@ test('two pages in one context: an open in A updates B through the storage event
   await entry(b, 'Plait grid 2').click();
   await setFile(a, 'three.json', JSON.stringify({ v: 1, blocks: [ruling(30, 40), { type: 'plait', anchor: 'page', rect: { x: 30, y: 80, w: 60, h: 60 } }, ruling(30, 200)] }));
   await expect(list(b)).toHaveCount(3);
-  await expect(entry(b, 'Plait grid 2')).toHaveAttribute('aria-pressed', 'true');
+  await expect(entry(b, 'Plait grid 2')).toHaveAttribute('aria-current', 'true');
   await expect(fo(b, 'x')).toHaveValue('30');
   await expect(fo(b, 'y')).toHaveValue('80');
   expect(await folioWrites(b)).toBe(bWrites);

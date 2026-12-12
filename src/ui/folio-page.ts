@@ -61,6 +61,8 @@ export const folioTool = (blocks: readonly Placeable[]): Tool => ({
   mount: (seeds) => mountFolioPage(blocks, seeds),
 });
 
+/** How long the status line stays empty before a message is set (see `say`). */
+const ANNOUNCE_DELAY_MS = 150;
 const RECT_FIELDS = ['x', 'y', 'w', 'h'] as const;
 const CUSTOM_FIELDS = ['top', 'bottom', 'inner', 'outer'] as const;
 
@@ -89,6 +91,22 @@ export function mountFolioPage(blocks: readonly Placeable[], seeds: Seeds): () =
     $(f)
       .querySelectorAll<HTMLButtonElement>('button')
       .forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === v)));
+  /**
+   * The status line: the folio's one polite live region (role="status"), plain text only. Cleared at once,
+   * then set after ANNOUNCE_DELAY_MS: a message the same as the last one is read again, and a focus move
+   * made just before (a delete) is announced first rather than cutting the status off. A newer message,
+   * or unmounting, cancels one still pending.
+   */
+  let pending: ReturnType<typeof setTimeout> | undefined;
+  const say = (t: string) => {
+    clearTimeout(pending);
+    const el = $('status');
+    el.textContent = '';
+    if (t)
+      pending = setTimeout(() => {
+        if (!signal.aborted) el.textContent = t;
+      }, ANNOUNCE_DELAY_MS);
+  };
   const option = (value: string, text: string) => Object.assign(document.createElement('option'), { value, textContent: text });
   const button = (text: string, v?: string) => {
     const b = Object.assign(document.createElement('button'), { type: 'button', textContent: text });
@@ -147,6 +165,7 @@ export function mountFolioPage(blocks: readonly Placeable[], seeds: Seeds): () =
   $<HTMLSelectElement>('paper').replaceChildren(...(Object.keys(PAPERS) as Paper[]).map((p) => option(p, PAPER_NAMES[p])));
   $<HTMLSelectElement>('orient').replaceChildren(...ORIENTS.map((o) => option(o, FOLIO_UI.orients[o])));
   $<HTMLSelectElement>('anchor').replaceChildren(...ANCHORS.map((a) => option(a, FOLIO_UI.anchors[a])));
+  $('list').setAttribute('aria-label', FOLIO_UI.listName);
   $('marginKind').replaceChildren(...MARGIN_KINDS.map((k) => button(labels[k] ?? k, k)));
   const adds = blocks.map((b) => {
     const el = button(FOLIO_UI.add(b.block.tab));
@@ -158,6 +177,10 @@ export function mountFolioPage(blocks: readonly Placeable[], seeds: Seeds): () =
         blocks: [...folio.blocks, { id, type: b.block.type, anchor: 'text', rect: 'textblock', params: b.block.resolve(b.block.defaults()) }],
       };
       select(id, true);
+      // The last block allowed disables every add button, this one included: focus the new block's entry rather than losing it.
+      if (el.disabled) focusSelectedEntry();
+      const pb = placedOf(id);
+      if (pb) say(FOLIO_UI.added(FOLIO_COPY.name(pb.index, pb.block.tab)));
     });
     return el;
   });
@@ -232,20 +255,35 @@ export function mountFolioPage(blocks: readonly Placeable[], seeds: Seeds): () =
 
   const syncList = () => {
     const list = $('list');
+    // Rebuilding the entries drops the focused one: if focus was in the list, put it back on the selected entry.
+    const hadFocus = list.contains(document.activeElement);
+    const item = (child: HTMLElement) => {
+      const li = document.createElement('li');
+      li.append(child);
+      return li;
+    };
     if (!L.blocks.length) {
       const empty = Object.assign(document.createElement('div'), { className: 'note', textContent: FOLIO_UI.empty });
-      list.replaceChildren(empty);
+      list.replaceChildren(item(empty));
     } else
-      // Top layer first: the reverse of the draw (and storage) order.
+      // Top layer first: the reverse of the draw (and storage) order. Plain buttons in a list; the selected one
+      // is the current item (aria-current), not a pressed toggle.
       list.replaceChildren(
         ...[...L.blocks].reverse().map((pb) => {
           const b = button(FOLIO_COPY.name(pb.index, pb.block.tab));
-          b.setAttribute('aria-pressed', String(pb.fb.id === selected));
+          if (pb.fb.id === selected) b.setAttribute('aria-current', 'true');
           b.addEventListener('click', () => select(pb.fb.id));
-          return b;
+          return item(b);
         }),
       );
+    if (hadFocus) focusSelectedEntry();
     for (const b of adds) b.disabled = folio.blocks.length >= MAX_BLOCKS;
+  };
+
+  /** Focus the selected block's list entry; with no blocks, the first add button. */
+  const focusSelectedEntry = () => {
+    const entry = $('list').querySelector<HTMLButtonElement>('button[aria-current="true"]');
+    (entry ?? adds.find((b) => !b.disabled))?.focus();
   };
 
   const syncSelected = () => {
@@ -424,8 +462,21 @@ export function mountFolioPage(blocks: readonly Placeable[], seeds: Seeds): () =
     if (i < 0 || j < 0 || j >= folio.blocks.length) return;
     const blocks = [...folio.blocks];
     [blocks[i], blocks[j]] = [blocks[j]!, blocks[i]!];
+    const before = placedOf(selected);
     folio = { ...folio, blocks };
     commit(); // lays out again: which block snaps the text block (the first in draw order) may change
+    const after = placedOf(selected);
+    // The list entry changed name and place: say so (the focus stays on the move button, so nothing else would).
+    if (before && after)
+      say(
+        FOLIO_UI.moved(
+          FOLIO_COPY.name(before.index, before.block.tab),
+          by === 1 ? 'up' : 'down',
+          FOLIO_COPY.name(after.index, after.block.tab),
+          folio.blocks.length - j,
+          folio.blocks.length,
+        ),
+      );
     // At an end the pressed button disables itself: keep keyboard focus on the other one rather than losing it.
     const [pressedBtn, other] = by === 1 ? [$<HTMLButtonElement>('moveUp'), $<HTMLButtonElement>('moveDown')] : [$<HTMLButtonElement>('moveDown'), $<HTMLButtonElement>('moveUp')];
     if (pressedBtn.disabled && document.activeElement !== other) other.focus();
@@ -434,10 +485,16 @@ export function mountFolioPage(blocks: readonly Placeable[], seeds: Seeds): () =
   on($('moveDown'), 'click', () => move(-1));
   on($('remove'), 'click', () => {
     const i = selectedIndex();
-    if (i < 0) return;
+    const gone = placedOf(selected);
+    if (i < 0 || !gone) return;
     folio = { ...folio, blocks: folio.blocks.filter((_, j) => j !== i) };
     // The next one down the list on screen (the layer below), else the one above (the list is top layer first).
     select((folio.blocks[i - 1] ?? folio.blocks[i])?.id ?? null, true);
+    // The Delete button may be gone (no blocks left) and the entry is: focus the newly selected entry, else an add button.
+    focusSelectedEntry();
+    // Names count from the bottom, so the blocks below were renumbered: name the one now selected too.
+    const now = placedOf(selected);
+    say(FOLIO_UI.deleted(FOLIO_COPY.name(gone.index, gone.block.tab), now ? FOLIO_COPY.name(now.index, now.block.tab) : null, folio.blocks.length));
   });
 
   // Another browser tab changed the shared page settings or the folio.
@@ -458,24 +515,21 @@ export function mountFolioPage(blocks: readonly Placeable[], seeds: Seeds): () =
   );
 
   // ---------- downloads ----------
-  const status = (t: string) => {
-    $('status').textContent = t;
-  };
   const filename = (ext: string) => FOLIO_UI.filename(page.paper, folio.blocks.length, ext);
   on($('dlPdf'), 'click', () => {
-    void downloadPdf(filename('pdf'), (JsPDF) => folioPdf(folio, L, page, (opts) => new JsPDF(opts)), signal, status);
+    void downloadPdf(filename('pdf'), (JsPDF) => folioPdf(folio, L, page, (opts) => new JsPDF(opts)), signal, say);
   });
   on($('dlSvg'), 'click', () => {
     const name = filename('svg');
     downloadFile(name, folioSvg(folio, L, page, 'file'), 'image/svg+xml');
-    status(COPY.saved(name));
+    say(COPY.saved(name));
   });
 
   // ---------- folio files ----------
   on($('saveFile'), 'click', () => {
     const name = filename('json');
     downloadFile(name, serializeFolio(folio), 'application/json');
-    status(COPY.saved(name));
+    say(COPY.saved(name));
   });
   const input = $('fileInput');
   on($('openFile'), 'click', () => input.click());
@@ -493,17 +547,17 @@ export function mountFolioPage(blocks: readonly Placeable[], seeds: Seeds): () =
    */
   async function openFile(file: File) {
     const problems = FOLIO_UI.fileProblems;
-    if (folioFileTooBig(file.size)) return status(problems.tooBig(MAX_FOLIO_FILE_BYTES / 1024));
+    if (folioFileTooBig(file.size)) return say(problems.tooBig(MAX_FOLIO_FILE_BYTES / 1024));
     let text: string;
     try {
       text = await file.text();
     } catch {
-      if (!signal.aborted) status(problems.unreadable);
+      if (!signal.aborted) say(problems.unreadable);
       return;
     }
     if (signal.aborted) return; // the user switched tabs while it was read
     const read = readFolioFile(text, lookup);
-    if (!read.ok) return status(read.problem === 'tooBig' ? problems.tooBig(MAX_FOLIO_FILE_BYTES / 1024) : problems[read.problem]);
+    if (!read.ok) return say(read.problem === 'tooBig' ? problems.tooBig(MAX_FOLIO_FILE_BYTES / 1024) : problems[read.problem]);
     // Owner decision: a folio with blocks is only replaced after asking (a refused file never asks; cancel changes nothing).
     if (folio.blocks.length && !window.confirm(FOLIO_UI.confirmReplace(folio.blocks.length, file.name))) return;
     folio = read.folio;
@@ -513,14 +567,14 @@ export function mountFolioPage(blocks: readonly Placeable[], seeds: Seeds): () =
     reshowRect = true;
     mounted = null; // ids are new: remount the form
     commit();
-    status([FOLIO_UI.opened(file.name), ...read.notes].join(' '));
+    say([FOLIO_UI.opened(file.name), ...read.notes].join(' '));
   }
 
   commit(false); // loading only: nothing is written until the user edits
-  status(notes.join(' '));
+  say(notes.join(' '));
   return () => {
     off.abort();
     formBox.replaceChildren();
-    status('');
+    say('');
   };
 }
