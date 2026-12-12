@@ -257,15 +257,19 @@ describe('letter box: its own page', () => {
     expect(onEdges(segsOf(shapes.slice(0, -1)), o)).toEqual([]);
   });
 
-  it('no fit: no shapes, and the stats say why', () => {
+  it('no fit: no shapes (so the page disables both downloads), and the stats say plainly that the lines don’t fit on the page', () => {
+    expect(INITIAL_COPY.noFit).toMatch(/don’t fit on the page/);
+    expect(INITIAL_COPY.noFit).toMatch(/nothing to download/);
     for (const [p, b] of [
       [ip({ nib: 25, xNibs: 20, lines: 20 }), box],
       [I, { w: 10, h: 260 }],
       [I, { w: 190, h: 20 }],
       [I, { w: NaN, h: 260 }],
     ] as const) {
+      // Empty shapes from a fill block are what the tool page reads to disable PDF and SVG (tool-page.ts); the tab's own check is PR 2.
       expect(initial.shapes(p, b)).toEqual([]);
       expect(initial.statsLines(p, b, 'mm')).toEqual([INITIAL_COPY.noFit]);
+      expect(initial.statsLines(p, b, 'mm')[0]).toContain('don’t fit on the page');
     }
   });
 });

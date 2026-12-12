@@ -49,7 +49,8 @@ export const INITIAL_COPY = {
   ],
   /** In a folio: the outline's size and the gap beside it (trusted HTML from numbers only). */
   folioStats: (w: number, h: number, gap: number, unit: Unit) => `box <b>${fmtU(w, unit)} × ${fmtU(h, unit)}</b> plus a gap of ${withMm(gap, unit)}`,
-  noFit: '<b>The lines don’t fit</b> — try a smaller nib, fewer lines or a narrower box',
+  /** Its own page when the lines or the box don't fit (the page then disables the downloads). */
+  noFit: '<b>The lines and the box don’t fit on the page</b>, so there is nothing to download. Try a smaller nib, fewer lines, a narrower box or a larger paper.',
   caption: (w: number, h: number, first: number, last: number, nib: number, x: number, unit: Unit) =>
     `Letter box  ·  ${fmtU(w, unit)} × ${fmtU(h, unit)}  ·  ${span(first, last)}  ·  nib ${fmtU(nib, 'mm')}  ·  x ${nw(x)} nw`,
   filename: (lines: number, nib: number, ext: string) => `letter-box-${lines}-${lines === 1 ? 'line' : 'lines'}-nib${+nib.toFixed(2)}mm.${ext}`,
