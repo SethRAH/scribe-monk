@@ -216,8 +216,12 @@ block's params with its own `parse`.
 `index.html` elements marked `data-shell="folio"`, fields found by `data-fo` inside them
 (no ids; never the tool page's ids, never the block forms' `data-f`), labels (`data-l`)
 from `FOLIO_UI` in `core/folio-copy.ts`. Shared page settings (unit, paper,
-orientation; no scale to fit). Margins (canon / equal / custom), the block list (add any
-`Placeable`, select, delete; new blocks fill the text block with the block's defaults),
+orientation; no scale to fit). Margins (canon / equal / custom), the block list (shown **top layer first**, a reversed view
+of storage and draw order; add any `Placeable`, select, delete, **Move up / Move down** (`moveUp` /
+`moveDown`, up = a higher layer, drawn later; each disabled at its end; the selection follows; a move
+is a user edit, saved, and the layout re-evaluates the snap); loading or opening a file selects the
+top layer; deleting selects the next one down the list, else the one above; new blocks fill the text
+block with the block's defaults),
 the selected block's anchor and rect (`x, y, w, h` in the page unit, relative to the
 anchor; checked with `isRect`, a bad rect is an error and not applied, cleared once the fields show the folio's rect again; "Fill text block"
 sets `'textblock'`; changing the anchor keeps the block in place), then that block's own
@@ -311,6 +315,8 @@ generators; don't add shape kinds without a reason.
   `e2e/ruling.spec.ts` — tabs, the ruling page, presets, per-tool settings, shared unit/paper, two-tab sync.
   `e2e/folio.spec.ts` — the Folio tab: shells, add/select/delete, rect and anchor, margins, a form filling its rect, downloads, reload.
   `e2e/folio-file.spec.ts` — save a folio file, open it in a fresh browser (same preview and storage); oversize / not-JSON files change nothing.
+  `e2e/folio-layers.spec.ts` — layers in the UI: the owner's example (page-filling plait under an offset ruling, then
+  reordered) checked in the SVG download, list order, Move up/down at the ends, selection following, snap, reload.
 - `tests/layout.test.ts`, `tests/settings.test.ts`, `tests/draw.test.ts` — layout
   math, settings validation, the IR/transform seam.
 

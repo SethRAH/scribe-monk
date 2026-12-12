@@ -35,6 +35,8 @@ test.afterEach(() => {
 const fo = (page: Page, f: string) => page.locator(`main[data-shell="folio"] [data-fo="${f}"]`);
 const field = (page: Page, f: string) => fo(page, 'blockForm').locator(`[data-f="${f}"]`);
 const list = (page: Page) => fo(page, 'list').getByRole('button');
+/** A block's entry in the list, by its name (the list shows the top layer first). */
+const entry = (page: Page, name: string) => fo(page, 'list').getByRole('button', { name, exact: true });
 const tab = (page: Page, name: string) => page.locator('#tools').getByRole('link', { name });
 const add = (page: Page, what: 'plait grid' | 'ruling lines') => page.getByRole('button', { name: `Add ${what}` }).click();
 const dlSvg = (page: Page) => page.getByRole('button', { name: 'Download SVG' });
@@ -65,32 +67,32 @@ const ruling = (x: number, y: number, w = 50, h = 3, anchor = 'page') => ({ type
 
 // ---------------------------------------------------------------- add, select, delete
 
-test('delete: the selected block in the middle selects the next; the last selects the one before; the only one empties the folio', async ({ page }) => {
+test('delete: the selected block in the middle selects the next one down the list (the layer below); the bottom one selects the one above; the only one empties the folio', async ({ page }) => {
   await openFolio(page);
   await expect(fo(page, 'list')).toHaveText(UI.empty);
   await expect(fo(page, 'selected')).toBeHidden();
   await add(page, 'ruling lines');
   await add(page, 'plait grid');
   await add(page, 'ruling lines');
-  await expect(list(page)).toHaveText(['Ruling lines 1', 'Plait grid 2', 'Ruling lines 3']);
+  await expect(list(page)).toHaveText(['Ruling lines 3', 'Plait grid 2', 'Ruling lines 1']); // top layer first
   // One form mounted at a time: the selected block's (the ruling's nib field, no plait fields).
   await expect(field(page, 'nib')).toHaveCount(1);
   await expect(field(page, 'cols')).toHaveCount(0);
 
-  // Select the middle one (the plait) and delete it: the next (now 2nd) is selected, and its form is mounted.
-  await list(page).nth(1).click();
+  // Select the middle one (the plait) and delete it: the next one down the list (the layer below) is selected, and its form is mounted.
+  await entry(page, 'Plait grid 2').click();
   await expect(field(page, 'cols')).toHaveCount(1);
   await expect(fo(page, 'selName')).toHaveText('Plait grid 2');
   await fo(page, 'remove').click();
-  await expect(list(page)).toHaveText(['Ruling lines 1', 'Ruling lines 2']);
-  await expect(list(page).nth(1)).toHaveAttribute('aria-pressed', 'true');
-  await expect(list(page).nth(0)).toHaveAttribute('aria-pressed', 'false');
-  await expect(fo(page, 'selName')).toHaveText('Ruling lines 2');
+  await expect(list(page)).toHaveText(['Ruling lines 2', 'Ruling lines 1']);
+  await expect(entry(page, 'Ruling lines 1')).toHaveAttribute('aria-pressed', 'true');
+  await expect(entry(page, 'Ruling lines 2')).toHaveAttribute('aria-pressed', 'false');
+  await expect(fo(page, 'selName')).toHaveText('Ruling lines 1');
   await expect(field(page, 'cols')).toHaveCount(0);
   await expect(field(page, 'nib')).toHaveCount(1);
   expect((await storedJson(page)).blocks.map((b) => b.type)).toEqual(['ruling', 'ruling']);
 
-  // Delete the last (selected): the one before is selected.
+  // Delete the bottom one (selected): the one above is selected.
   await fo(page, 'remove').click();
   await expect(list(page)).toHaveText(['Ruling lines 1']);
   await expect(list(page).nth(0)).toHaveAttribute('aria-pressed', 'true');
@@ -113,11 +115,12 @@ test('delete: the selected block in the middle selects the next; the last select
 
 test('selecting a block shows its own rect, form and preview highlight; the add buttons stop at 30 blocks', async ({ page }) => {
   await openFolio(page, { v: 1, blocks: [ruling(30, 40), ruling(30, 100, 60, 3, 'text')] });
-  await expect(list(page)).toHaveText(['Ruling lines 1', 'Ruling lines 2']);
+  await expect(list(page)).toHaveText(['Ruling lines 2', 'Ruling lines 1']);
+  await entry(page, 'Ruling lines 1').click();
   await expect(fo(page, 'anchor')).toHaveValue('page');
   await expect(fo(page, 'x')).toHaveValue('30');
   await expect(fo(page, 'y')).toHaveValue('40');
-  await list(page).nth(1).click();
+  await entry(page, 'Ruling lines 2').click();
   await expect(fo(page, 'anchor')).toHaveValue('text');
   await expect(fo(page, 'x')).toHaveValue('30');
   await expect(fo(page, 'y')).toHaveValue('100');
@@ -188,6 +191,7 @@ test('rect fields: valid edits move the block and save; invalid ones are an erro
 
 test('anchor: page → text keeps the block in place; text-anchored blocks follow the margins, page-anchored ones do not', async ({ page }) => {
   await openFolio(page, { v: 1, blocks: [ruling(50, 60), ruling(10, 10, 50, 3, 'text')] });
+  await entry(page, 'Ruling lines 1').click();
   // Page → text: re-measured from the canon text block (23.99, 31.04).
   await fo(page, 'anchor').selectOption('text');
   await expect(fo(page, 'x')).toHaveValue('26.01');
@@ -389,7 +393,7 @@ test('every placement warning is shown in the UI', async ({ page }) => {
 
   // And through the UI: moving a block over all of another warns, moving it away clears it.
   await openFolio(page, { v: 1, blocks: [ruling(30, 40, 50, 30), ruling(20, 100, 70, 80)] });
-  await list(page).nth(1).click();
+  await entry(page, 'Ruling lines 2').click();
   await fo(page, 'y').fill('20');
   await expect(warn).toHaveText(C.hidden('Ruling lines 1'));
   await fo(page, 'y').fill('100');
@@ -410,7 +414,7 @@ test('downloads: no preview outlines, no NaN; the PDF is a real one-page file', 
     margins: { kind: 'equal', m: 25.4 },
     blocks: [{ type: 'ruling' }, { type: 'plait', anchor: 'page', rect: { x: 30, y: 200, w: 150, h: 40 }, params: { sizeBy: 'area', areaW: 150, areaH: 40 } }],
   });
-  await expect(list(page)).toHaveText(['Ruling lines 1', 'Plait grid 2']);
+  await expect(list(page)).toHaveText(['Plait grid 2', 'Ruling lines 1']);
   const preview = await previewSvg(page);
   // The preview has the outlines: the dashed text block, the box colours, the labels.
   for (const s of ['stroke-dasharray="2 1.5"', '#2f5d50', '#4678aa', 'Ruling lines 1', 'Plait grid 2']) expect(preview).toContain(s);
@@ -454,7 +458,7 @@ test('reload restores the folio exactly: stored bytes, list, fields, form and pr
   await fo(page, 'h').fill('45');
   await fo(page, 'anchor').selectOption('page');
   await field(page, 'cols').fill('3');
-  await list(page).nth(0).click();
+  await entry(page, 'Ruling lines 1').click();
   await field(page, 'nib').fill('3.5');
   await page.locator('main[data-shell="folio"]').click({ position: { x: 1, y: 1 } }); // blur
   const state = async () => ({
@@ -470,9 +474,11 @@ test('reload restores the folio exactly: stored bytes, list, fields, form and pr
   expect(JSON.parse(before.stored!).blocks[1].params.cols).toBe(3);
   await page.reload();
   await expect(list(page)).toHaveText(before.list);
+  await entry(page, 'Ruling lines 1').click(); // a reload selects the top layer; select the one the user had
+  await page.locator('main[data-shell="folio"]').click({ position: { x: 1, y: 1 } }); // blur
   expect(await state()).toEqual(before);
   // The second block's form too.
-  await list(page).nth(1).click();
+  await entry(page, 'Plait grid 2').click();
   await expect(field(page, 'cols')).toHaveValue('3');
   await expect(fo(page, 'anchor')).toHaveValue('page');
   await expect(fo(page, 'h')).toHaveValue('45');
@@ -523,17 +529,18 @@ test('garbage, partial and over-cap data in scribe-monk:folio:v1 falls back safe
     ],
   };
   await openFolio(page, partial);
-  await expect(list(page)).toHaveText(['Ruling lines 1', 'Plait grid 2', 'Ruling lines 3']);
+  await expect(list(page)).toHaveText(['Ruling lines 3', 'Plait grid 2', 'Ruling lines 1']);
   // Bad margin, anchor and rect: one note for the settings reset to their defaults.
   await expect(fo(page, 'status')).toHaveText(`${C.unknownDropped(3)} ${C.fieldsReset(3)}`);
   await expect(fo(page, 'm')).toHaveValue('25.4');
+  await entry(page, 'Ruling lines 1').click();
   await expect(fo(page, 'rectNote')).toHaveText(UI.fillsText);
-  await list(page).nth(1).click();
+  await entry(page, 'Plait grid 2').click();
   await expect(fo(page, 'anchor')).toHaveValue('text');
   await expect(fo(page, 'rectNote')).toHaveText(UI.fillsText);
   await expect(field(page, 'cols')).toHaveValue('8');
   await expect(field(page, 'rows')).toHaveValue('3');
-  await list(page).nth(2).click();
+  await entry(page, 'Ruling lines 3').click();
   await expect(fo(page, 'anchor')).toHaveValue('page');
   await expect(fo(page, 'x')).toHaveValue('10');
   await expect(field(page, 'nib')).not.toHaveValue('-1');
@@ -559,7 +566,7 @@ test('garbage, partial and over-cap data in scribe-monk:folio:v1 falls back safe
     page,
     '{"v":1,"margins":{"kind":"custom","top":1e400,"bottom":30,"inner":20,"outer":20},"blocks":[{"type":"ruling","anchor":"page","rect":{"x":1e308,"y":0,"w":1e308,"h":100}},{"type":"plait","params":{"__proto__":{"polluted":1},"tw":1e308}}],"__proto__":{"polluted":1}}',
   );
-  await expect(list(page)).toHaveText(['Ruling lines 1', 'Plait grid 2']);
+  await expect(list(page)).toHaveText(['Plait grid 2', 'Ruling lines 1']);
   expect(await previewSvg(page)).not.toMatch(/NaN|Infinity/);
   expect(await page.evaluate(() => ({} as Record<string, unknown>).polluted)).toBeUndefined();
   await expect(fo(page, 'top')).toHaveValue('25.4');

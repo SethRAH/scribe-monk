@@ -78,6 +78,8 @@ const folioWrites = (page: Page) => page.evaluate(() => (window as unknown as { 
 
 const fo = (page: Page, f: string) => page.locator(`main[data-shell="folio"] [data-fo="${f}"]`);
 const list = (page: Page) => fo(page, 'list').getByRole('button');
+/** A block's entry in the list, by its name (the list shows the top layer first). */
+const entry = (page: Page, name: string) => fo(page, 'list').getByRole('button', { name, exact: true });
 const stored = (page: Page) => page.evaluate((k) => localStorage.getItem(k), FOLIO);
 const preview = (page: Page) => fo(page, 'preview').innerHTML();
 const saveBtn = (page: Page) => page.getByRole('button', { name: UI.labels.saveFile });
@@ -289,7 +291,7 @@ test('hostile HTML/script text in the file name and every string field shows as 
   // Assert: the note is the exact text (name + unknown block + 3 reset settings: margins kind, anchor, rect).
   await expect(fo(page, 'status')).toHaveText([UI.opened(name), C.unknownDropped(1), C.fieldsReset(3)].join(' '));
   expect(await fo(page, 'status').evaluate((el) => el.children.length)).toBe(0);
-  await expect(list(page)).toHaveText(['Ruling lines 1', 'Plait grid 2']); // labels from the blocks, never the file
+  await expect(list(page)).toHaveText(['Plait grid 2', 'Ruling lines 1']); // labels from the blocks, never the file; top layer first
   expect(await elements()).toEqual(base);
   expect(await page.evaluate(() => (window as unknown as { __pwned?: number }).__pwned)).toBeUndefined();
   const saved = (await stored(page))!;
@@ -359,10 +361,12 @@ test('opening while the folio has a margin error or a bad rect: the file replace
   expect(saved.blocks.map((b: { rect: unknown }) => b.rect)).toEqual([{ x: 30, y: 100, w: 60, h: 20 }, 'textblock']);
 
   // A bad rect typed into the selected block (not applied): opening clears it and shows the file's rect.
+  await entry(page, 'Ruling lines 1').click();
   await fo(page, 'w').fill('0');
   await expect(fo(page, 'err')).toHaveText(UI.badRect);
   await chooseFile(page, { name: 'fix.json', buffer: Buffer.from(body) });
   await expect(fo(page, 'err')).toBeHidden();
+  await entry(page, 'Ruling lines 1').click();
   await expect(fo(page, 'w')).toHaveValue('60');
   await expect(saveBtn(page)).toBeEnabled();
 });
@@ -390,8 +394,8 @@ test('two pages in one context: an open in A updates B through the storage event
   await openFolio(a, { v: 1, blocks: [ruling(30, 40), ruling(30, 100), ruling(30, 150)] });
   await b.goto('./#/folio');
   await expect(list(b)).toHaveCount(3);
-  await list(b).nth(2).click(); // B selects the third block
-  await expect(list(b).nth(2)).toHaveAttribute('aria-pressed', 'true');
+  await entry(b, 'Ruling lines 3').click(); // B selects the third block (the top layer)
+  await expect(entry(b, 'Ruling lines 3')).toHaveAttribute('aria-pressed', 'true');
   const bStatus = await fo(b, 'status').textContent();
   const bWrites = await folioWrites(b);
   const aWrites = await folioWrites(a);
@@ -402,15 +406,15 @@ test('two pages in one context: an open in A updates B through the storage event
   await expect(fo(a, 'status')).toHaveText(`${UI.opened('shared.json')} ${C.unknownDropped(1)}`);
 
   // Assert: B follows.
-  await expect(list(b)).toHaveText(['Ruling lines 1', 'Plait grid 2']);
+  await expect(list(b)).toHaveText(['Plait grid 2', 'Ruling lines 1']);
   await expect(fo(b, 'top')).toHaveValue('20');
-  // B's selection was index 2, now past the end: exactly one block is selected, and its form is mounted.
+  // B's selection was index 2, now past the end: exactly one block is selected (the top layer), and its form is mounted.
   await expect(fo(b, 'list').locator('button[aria-pressed="true"]')).toHaveCount(1);
   await expect(list(b).nth(0)).toHaveAttribute('aria-pressed', 'true');
-  await expect(fo(b, 'selName')).toHaveText('Ruling lines 1');
+  await expect(fo(b, 'selName')).toHaveText('Plait grid 2');
   await expect(fo(b, 'blockForm').locator('[data-f]').first()).toBeVisible();
   await expect(fo(b, 'err')).toBeHidden();
-  // Same picture (both have the first block selected).
+  // Same picture (both have the top layer selected).
   expect(await preview(b)).toBe(await preview(a));
   // B's status is its own (no "Opened …" from A), and B wrote nothing: no loop.
   await expect(fo(b, 'status')).toHaveText(bStatus ?? '');
@@ -423,10 +427,10 @@ test('two pages in one context: an open in A updates B through the storage event
   expect(await stored(b)).toBe(await stored(a));
 
   // B's selection inside range is kept: B selects block 2, A opens a 3-block file, B stays on block 2.
-  await list(b).nth(1).click();
+  await entry(b, 'Plait grid 2').click();
   await setFile(a, 'three.json', JSON.stringify({ v: 1, blocks: [ruling(30, 40), { type: 'plait', anchor: 'page', rect: { x: 30, y: 80, w: 60, h: 60 } }, ruling(30, 200)] }));
   await expect(list(b)).toHaveCount(3);
-  await expect(list(b).nth(1)).toHaveAttribute('aria-pressed', 'true');
+  await expect(entry(b, 'Plait grid 2')).toHaveAttribute('aria-pressed', 'true');
   await expect(fo(b, 'x')).toHaveValue('30');
   await expect(fo(b, 'y')).toHaveValue('80');
   expect(await folioWrites(b)).toBe(bWrites);
