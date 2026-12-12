@@ -206,6 +206,11 @@ test('a new letter box starts at the text block’s top-left, square on 2 lines;
   await expect(fo(page, 'fillTextNote')).toBeVisible();
   await expect(fo(page, 'fillTextNote')).toHaveText(UI.noFillText);
   await expect(fo(page, 'fillText')).toHaveAccessibleDescription(UI.noFillText);
+  // Linked by aria-describedby to the note's generated id (not aria-description, a draft).
+  const noteId = await fo(page, 'fillTextNote').getAttribute('id');
+  expect(noteId).toMatch(/^folio-fill-text-note-\d+$/);
+  await expect(fo(page, 'fillText')).toHaveAttribute('aria-describedby', noteId!);
+  await expect(fo(page, 'fillText')).not.toHaveAttribute('aria-description');
   await expect(fo(page, 'x')).toHaveValue('0');
   await expect(fo(page, 'placeNote')).toContainText(UI.follows(name(0, ruling.tab)));
   await expect(fo(page, 'rectNote')).toHaveText(UI.looksIn);
@@ -214,7 +219,9 @@ test('a new letter box starts at the text block’s top-left, square on 2 lines;
   // Another block: no reason shown, no description.
   await list(page).nth(1).click();
   await expect(fo(page, 'fillTextNote')).toBeHidden();
-  await expect(fo(page, 'fillText')).not.toHaveAttribute('aria-description');
+  await expect(fo(page, 'fillText')).not.toHaveAttribute('aria-describedby');
+  await expect(fo(page, 'fillTextNote')).not.toHaveAttribute('id');
+  await expect(fo(page, 'fillText')).toHaveAccessibleDescription('');
 });
 
 test('the owner’s example: page-filling plait, offset ruling, letter box at the ruling’s top-left', async ({ page }) => {

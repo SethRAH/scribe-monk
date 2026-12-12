@@ -236,7 +236,8 @@ of storage and draw order; a `<ul>` named `FOLIO_UI.listName`, the selected entr
 `moveDown`, up = a higher layer, drawn later; each disabled at its end; the selection follows; a move
 is a user edit, saved, and the layout re-evaluates the snap); loading or opening a file selects the
 top layer; deleting selects the next one down the list, else the one above; new blocks fill the text
-block with the block's defaults, except a block with `place`: its `defaultRect`, and Fill text block is off;
+block with the block's defaults, except a block with `place`: its `defaultRect`, and Fill text block is off
+(the reason, `FOLIO_UI.noFillText`, in `fillTextNote`, linked by `aria-describedby` to an id generated only while it shows);
 the `placeNote` says "Follows <name>" / "Free" plus its folio stats, read-only),
 the selected block's anchor and rect (`x, y, w, h` in the page unit, relative to the
 anchor; checked with `isRect`, a bad rect is an error and not applied, cleared once the fields show the folio's rect again; "Fill text block"

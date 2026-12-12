@@ -63,6 +63,8 @@ export const folioTool = (blocks: readonly Placeable[]): Tool => ({
 
 /** How long the status line stays empty before a message is set (see `say`). */
 const ANNOUNCE_DELAY_MS = 150;
+/** Generated ids for the Fill text block reason (the shell itself has none; one is set only while the reason shows). */
+let noteIds = 0;
 const RECT_FIELDS = ['x', 'y', 'w', 'h'] as const;
 const CUSTOM_FIELDS = ['top', 'bottom', 'inner', 'outer'] as const;
 
@@ -327,10 +329,18 @@ export function mountFolioPage(blocks: readonly Placeable[], seeds: Seeds): () =
     fill.disabled = pb.fb.rect === 'textblock' || !!pb.block.inFolio?.place;
     // Off because the block sizes itself to ruled lines: say why, beside the button and as its description.
     const why = pb.block.inFolio?.place ? FOLIO_UI.noFillText : '';
-    $('fillTextNote').textContent = why;
-    $('fillTextNote').hidden = !why;
-    if (why) fill.setAttribute('aria-description', why);
-    else fill.removeAttribute('aria-description');
+    const note = $('fillTextNote');
+    note.textContent = why;
+    note.hidden = !why;
+    // Linked with aria-describedby (aria-description is still a draft). The id is generated and set only while the
+    // reason shows, so the shell keeps no ids otherwise.
+    if (why) {
+      note.id ||= `folio-fill-text-note-${++noteIds}`;
+      fill.setAttribute('aria-describedby', note.id);
+    } else {
+      fill.removeAttribute('aria-describedby');
+      note.removeAttribute('id');
+    }
     // Up = a higher layer (drawn later); each is off at its end of the list.
     const at = selectedIndex();
     $<HTMLButtonElement>('moveUp').disabled = at === folio.blocks.length - 1;
