@@ -30,6 +30,7 @@ export const FOLIO_COPY = {
   nearEdge: (name: string, edge: string) =>
     `${name} is within ${edge} of the paper’s edge, where many printers can’t print. Move it further in.`,
   overFooter: (name: string) => `${name} runs into the caption and check bar at the foot of the page. Move it up, or make it shorter.`,
+  hidden: (name: string) => `${name} is completely hidden by the blocks above it. Move it, or move the blocks above it.`,
   overlap: (a: string, b: string) => `${a} and ${b} overlap. If you didn’t mean them to, move or resize one.`,
   severalSnap: (name: string) =>
     `More than one block fills the text block; the text block ends on ${name}’s lines. To change that, give the others a box of their own.`,

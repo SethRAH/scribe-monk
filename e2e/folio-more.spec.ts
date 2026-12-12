@@ -363,7 +363,9 @@ for (const [kind, f] of [['Custom', 'bottom'], ['Equal', 'm']] as const)
 test('every placement warning is shown in the UI', async ({ page }) => {
   const warn = fo(page, 'warn');
   const cases: [string, unknown[], string[]][] = [
-    ['overlap', [ruling(30, 40), ruling(40, 41)], [C.overlap('Ruling lines 1', 'Ruling lines 2')]],
+    // Layers: a lower block that hides what is under the upper one is meant to be overlapped.
+    ['partial overlap (layers)', [ruling(30, 40), ruling(40, 41)], []],
+    ['completely hidden', [ruling(30, 40, 50, 30), ruling(20, 20, 70, 80)], [C.hidden('Ruling lines 1')]],
     ['touching is not overlap', [ruling(30, 40), ruling(80, 40)], []],
     ['off the page', [ruling(-10, 40)], [C.offPage('Ruling lines 1')]],
     ['near the edge', [ruling(2, 40)], [C.nearEdge('Ruling lines 1', '5 mm')]],
@@ -371,7 +373,7 @@ test('every placement warning is shown in the UI', async ({ page }) => {
     [
       'several snapping',
       [{ type: 'ruling' }, { type: 'ruling' }],
-      [C.overlap('Ruling lines 1', 'Ruling lines 2'), C.severalSnap('Ruling lines 1')],
+      [C.severalSnap('Ruling lines 1')],
     ],
     ['larger than its box', [{ type: 'plait', anchor: 'page', rect: { x: 30, y: 30, w: 150, h: 50 } }], [C.largerThanBox('Plait grid 1', '150 mm', '50 mm')]],
   ];
@@ -385,11 +387,11 @@ test('every placement warning is shown in the UI', async ({ page }) => {
     await expect(dlSvg(page), name).toBeEnabled();
   }
 
-  // And through the UI: moving a block onto another warns, moving it away clears it.
-  await openFolio(page, { v: 1, blocks: [ruling(30, 40), ruling(30, 100)] });
+  // And through the UI: moving a block over all of another warns, moving it away clears it.
+  await openFolio(page, { v: 1, blocks: [ruling(30, 40, 50, 30), ruling(20, 100, 70, 80)] });
   await list(page).nth(1).click();
-  await fo(page, 'y').fill('41');
-  await expect(warn).toHaveText(C.overlap('Ruling lines 1', 'Ruling lines 2'));
+  await fo(page, 'y').fill('20');
+  await expect(warn).toHaveText(C.hidden('Ruling lines 1'));
   await fo(page, 'y').fill('100');
   await expect(warn).toBeHidden();
   // Off the page, in inches too.

@@ -15,6 +15,7 @@
  * box, so the page never special-cases a block.
  */
 import type { Shape } from './draw.ts';
+import type { CoverRect, Hidden } from './hide.ts';
 import type { Unit } from './units.ts';
 
 /** A size in mm. */
@@ -86,6 +87,17 @@ export interface InFolio<P> {
    * the text block, the folio moves the text block's bottom up to it.
    */
   snapHeight?(p: P, box: Box): number | null;
+  /**
+   * Layers: the folio draws blocks in list order, and each block above this
+   * one covers it (its rect plus anything it draws outside the rect). The
+   * drawing (as `inFolio.shapes`) with what lies under `covers` removed, box
+   * mm, as pure geometry (no clip paths); `all` when nothing is left
+   * visible. Called only with covers (each meets the drawing's extent, in
+   * this block's box mm). Covers that hide nothing must give the same
+   * shapes. A block without `hide` is drawn whole, and the folio warns
+   * about the overlap instead.
+   */
+  hide?(p: P, box: Box, covers: readonly CoverRect[]): Hidden;
 }
 
 /** A block whose size comes from its own params. */

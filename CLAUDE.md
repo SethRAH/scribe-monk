@@ -61,6 +61,8 @@ All geometry is in **millimetres**; inches are a display unit only (`src/core/un
   - `ruling-copy.ts` — **all** the ruling's wording, form labels included (the form fills
     `data-l` slots in `template#form-ruling` from it).
   - `draw.ts` — the drawing IR (below), transforms, `shapesBounds` (ink extent).
+  - `hide.ts` — folio layers as pure geometry: `CoverRect`, `Hidden`, `cutShapes` (cuts straight
+    path segments at covers' edges, keeps dash phase, drops text inside a cover; curves kept whole).
   - `folio.ts` — the folio (one page, several blocks; generic, names no block): `Folio`/`FolioBlock`
     types, margins (`canon` default, `equal`, `custom`) and the text block, `folioLayout` (places
     blocks, snaps the text block), `folioWarnings`, `folioCaption`, `parseFolio`/`serializeFolio`, `readFolioFile` (folio files).
@@ -119,8 +121,13 @@ page. Every method except `parse`/`resolve` takes *resolved* params.
 - `inFolio?` — what the block does differently when placed in a folio, each
   member optional: `shapes(p, box)` (may reach outside the box, e.g. the
   ruling's extenders), `statsLines`, and for fill blocks `snapHeight(p, box)`
-  (the height it really uses; a block filling the text block snaps it). The
-  ruling's: text-block fit, no nib ladder, snap to the last baseline. Only the
+  (the height it really uses; a block filling the text block snaps it), and
+  `hide(p, box, covers)` → `{ shapes, all }` (layers: the drawing with what lies
+  under the upper blocks' covers removed, box mm, no clip paths; covers that hide
+  nothing give the same shapes; `all` = nothing left visible). The
+  ruling's: text-block fit, no nib ladder, snap to the last baseline, lines cut at
+  the covers (`cutShapes`). The plait's `hide`: whole tiles (`plaitHide`,
+  `HIDE_MIN_OVERLAP` 0.5 mm in both directions, in `core/plait.ts`). Only the
   folio calls it, never by block name; single-block pages never do (tested).
 
 **Page settings vs block params.** `PageSettings` (`core/page.ts`: `unit`,
@@ -186,11 +193,19 @@ baseline (bottom margin grows). Rects are bounded (`isRect`: position within
 ±`RECT_LIMIT`, size in (0, `RECT_LIMIT`], the largest paper side), and
 `slantLines` caps at `MAX_SLANT_LINES`, so a loaded file can't hang the tab. A fill
 block draws into its rect; an intrinsic block keeps its own size, centred across its
-rect, at its top (its form's `avail` will be the rect). Placement problems are
-**warnings**, measured on rect ∪ ink: larger than its rect, off the page, within
-`NEAR_EDGE` (5 mm) of the edge, into the footer, overlapping, more than one block
-snapping. Output: blocks in list order, then one caption ("Folio · paper · margins ·
-n blocks") + check bar; no clipping. `parseFolio(raw, lookup)` never throws, drops
+rect, at its top (its form's `avail` will be the rect). **Layers** (plan-bot
+`scribe-monk-folio-layers.md`): list order is draw order, the last on top. Each block
+without errors has a **cover**, `union(rect, ink after its own hiding)`; `folioLayout`
+goes from the top down, hands each lower block the covers above it that reach its
+rect ∪ ink (moved into its box mm, not cut to it) through `inFolio.hide`, then adds
+its cover (`PlacedBlock.cover`, `layered`, `hidden`). A block without `hide` is drawn
+whole. Storage and draw order are unchanged; with nothing hidden the output is
+byte-identical (`tests/fixtures/folio-output-main.json`, from main's code). Placement
+problems are **warnings**, measured on rect ∪ ink (after hiding): larger than its rect,
+off the page, within `NEAR_EDGE` (5 mm) of the edge, into the footer, completely hidden
+by the blocks above, overlapping (only when the lower block has no `hide`), more than
+one block snapping. Output: blocks in list order, then one caption ("Folio · paper · margins ·
+n blocks") + check bar; no clip paths (hiding is geometry). `parseFolio(raw, lookup)` never throws, drops
 unknown types (with a note), caps at `MAX_BLOCKS` (30), regenerates ids, parses each
 block's params with its own `parse`.
 
@@ -283,6 +298,9 @@ generators; don't add shape kinds without a reason.
   slant clipping, ladder), params/presets, ruling contract, fill layout (auto = portrait, fit ignored, top-aligned).
 - `tests/folio.test.ts` — folio margins/text block, ruling text-block fit and snapping, placing, warnings,
   `parseFolio`, output cross-checked against the single-block PDF; folio modules name no block.
+- `tests/folio-layers.test.ts` — layers: byte-identity with main where nothing is hidden, `cutShapes`
+  (cut ends, edges kept, dash phase, curves, text), plait tiles (0.49 / 0.51 mm, no ink in a hidden tile,
+  gaps of visible tiles unchanged, corner pieces, border rings), ruling cuts, covers incl. ink, order swap, warnings.
 - `tests/page-prefs.test.ts` — shared page settings: seeding from old plait saves (whole re-save corpus), shared key wins,
   plait mirrors it on its saves only, routes.
 - `tests/plait-settings.ts` — helper: the pre-block whole-record API (`Settings`, `parseSettings`, `plaitSvg`, …) as thin joins over the new modules.
