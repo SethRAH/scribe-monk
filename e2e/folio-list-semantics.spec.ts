@@ -4,8 +4,9 @@
  * seeded keyboard walk), focus after select / move / delete / add (never on
  * <body>, never on a detached element), Tab order from the list to the move
  * and delete buttons and the block form, exactly one status update per move
- * or delete (counted with a MutationObserver, so a repeated identical text is
- * still seen), none on selection, add or a sync from another tab, and output
+ * or delete (each message the status line is set to, counted with a
+ * MutationObserver, so a repeated identical text is still seen), none on
+ * selection, add or a sync from another tab, and output
  * byte-identity with main's fixture through list edits.
  *
  * Chrome's accessibility tree (CDP) exposes no "current" property, so the
@@ -49,26 +50,33 @@ const pl = (x: number, y: number) => ({ type: 'plait', anchor: 'page', rect: { x
 const blockList = (page: Page) => page.getByRole('list', { name: UI.listName, exact: true });
 const currentEntry = (page: Page) => fo(page, 'list').locator('button[aria-current="true"]');
 
-/** Count status-line updates: each DOM change to the status line is one record, with the text after it. */
+/**
+ * Record the status line's messages: every DOM change to it, kept when it leaves text in the line (the
+ * page clears the line, then sets the message after a short delay so a repeat is read again; the clears
+ * are not messages).
+ */
 async function watchStatus(page: Page) {
   await page.evaluate(() => {
     const el = document.querySelector('main[data-shell="folio"] [data-fo="status"]')!;
     const w = window as unknown as { __said: string[] };
     w.__said = [];
     new MutationObserver((recs) => {
-      for (const _ of recs) w.__said.push(el.textContent ?? '');
+      for (const _ of recs) if (el.textContent) w.__said.push(el.textContent);
     }).observe(el, { childList: true, characterData: true, subtree: true });
   });
 }
-/** Status updates since the last call (after the observer's microtask has run). */
-async function said(page: Page): Promise<string[]> {
-  return page.evaluate(async () => {
-    await new Promise((r) => setTimeout(r, 0));
-    const w = window as unknown as { __said: string[] };
-    const out = w.__said;
-    w.__said = [];
-    return out;
-  });
+const peek = (page: Page) => page.evaluate(() => (window as unknown as { __said: string[] }).__said);
+/** Longer than the page's announce delay (150 ms), so a message that was going to come has come. */
+const SETTLE_MS = 400;
+/**
+ * The messages set since the last call are exactly `want` (none: after waiting longer than the announce
+ * delay); then start counting again.
+ */
+async function expectSaid(page: Page, want: string[], step = '') {
+  if (want.length) await expect.poll(() => peek(page), { message: step }).toEqual(want);
+  await page.waitForTimeout(want.length ? 50 : SETTLE_MS);
+  expect(await peek(page), step).toEqual(want);
+  await page.evaluate(() => ((window as unknown as { __said: string[] }).__said = []));
 }
 
 /** Where focus is: never <body>, never detached. Returns a short description. */
@@ -117,6 +125,7 @@ const press = async (l: Locator) => {
 };
 
 test('a seeded keyboard walk: list semantics, focus and announcements after every select, move, delete and add', async ({ page }) => {
+  test.setTimeout(120_000);
   await openFolio(page, { v: 1, blocks: [rul(10, 20), pl(20, 60), rul(30, 120), rul(40, 160)] });
   await watchStatus(page);
   let sel: number | null = 3; // loading selects the top layer
@@ -144,7 +153,7 @@ test('a seeded keyboard walk: list semantics, focus and announcements after ever
       sel = n - 1 - k;
       await expectListSemantics(page, sel, step);
       await expect(list(page).nth(k), step).toBeFocused();
-      expect(await said(page), step).toEqual([]);
+      await expectSaid(page, [], step);
     } else if (op === 'up' || op === 'down') {
       const before = nameOf(sel!, blocks[sel!]!.type);
       const j: number = sel! + (op === 'up' ? 1 : -1);
@@ -152,7 +161,7 @@ test('a seeded keyboard walk: list semantics, focus and announcements after ever
       const after = await storedBlocks(page);
       sel = j;
       await expectListSemantics(page, sel, step);
-      expect(await said(page), step).toEqual([UI.moved(before, op, nameOf(j, after[j]!.type), n - j, n)]);
+      await expectSaid(page, [UI.moved(before, op, nameOf(j, after[j]!.type), n - j, n)], step);
       // Focus stays on the pressed button, or the other one when the pressed one disabled itself at an end.
       const atEnd = op === 'up' ? j === n - 1 : j === 0;
       await expect(atEnd ? (op === 'up' ? down(page) : up(page)) : op === 'up' ? up(page) : down(page), step).toBeFocused();
@@ -162,7 +171,8 @@ test('a seeded keyboard walk: list semantics, focus and announcements after ever
       // The next one down the list (the layer below), else the one above.
       sel = n === 1 ? null : sel! > 0 ? sel! - 1 : 0;
       await expectListSemantics(page, sel, step);
-      expect(await said(page), step).toEqual([UI.deleted(gone, n - 1)]);
+      const left = await storedBlocks(page);
+      await expectSaid(page, [UI.deleted(gone, sel === null ? null : nameOf(sel, left[sel]!.type), n - 1)], step);
       if (sel === null) await expect(addBtn(page, 'plait'), step).toBeFocused();
       else await expect(currentEntry(page), step).toBeFocused();
     } else {
@@ -170,7 +180,7 @@ test('a seeded keyboard walk: list semantics, focus and announcements after ever
       await press(addBtn(page, type));
       sel = n;
       await expectListSemantics(page, sel, step);
-      expect(await said(page), step).toEqual([]);
+      await expectSaid(page, [], step);
       await expect(addBtn(page, type), step).toBeFocused();
     }
     await expectFocusSane(page, step);
@@ -185,14 +195,14 @@ test('delete top, middle, bottom, then the last: the next one down is selected a
   const xs = async () => (await storedBlocks(page)).map((b) => (b.rect as { x: number }).x);
   // Top (stored 4, x 50): the one below (stored 3) is selected.
   await press(remove(page));
-  expect(await said(page)).toEqual([UI.deleted(nameOf(4, 'ruling'), 4)]);
+  await expectSaid(page, [UI.deleted(nameOf(4, 'ruling'), nameOf(3, 'ruling'), 4)]);
   expect(await xs()).toEqual([10, 20, 30, 40]);
   await expectListSemantics(page, 3, 'after top');
   await expect(currentEntry(page)).toBeFocused();
   // Middle (list position 1 = stored 2, x 30): stored 1 (x 20) is selected.
   await press(list(page).nth(1));
   await press(remove(page));
-  expect(await said(page)).toEqual([UI.deleted(nameOf(2, 'ruling'), 3)]);
+  await expectSaid(page, [UI.deleted(nameOf(2, 'ruling'), nameOf(1, 'ruling'), 3)]);
   expect(await xs()).toEqual([10, 20, 40]);
   await expectListSemantics(page, 1, 'after middle');
   await expect(currentEntry(page)).toBeFocused();
@@ -200,15 +210,16 @@ test('delete top, middle, bottom, then the last: the next one down is selected a
   // Bottom (stored 0, x 10): nothing below, so the one above (now stored 0, x 20).
   await press(list(page).nth(2));
   await press(remove(page));
-  expect(await said(page)).toEqual([UI.deleted(nameOf(0, 'ruling'), 2)]);
+  await expectSaid(page, [UI.deleted(nameOf(0, 'ruling'), nameOf(0, 'ruling'), 2)]);
   expect(await xs()).toEqual([20, 40]);
   await expectListSemantics(page, 0, 'after bottom');
   await expect(currentEntry(page)).toBeFocused();
   await expectFocusSane(page, 'after bottom');
   // Down to none: the last delete focuses the first enabled add button.
   await press(remove(page));
+  await expectSaid(page, [UI.deleted(nameOf(0, 'ruling'), nameOf(0, 'ruling'), 1)]);
   await press(remove(page));
-  expect(await said(page)).toEqual([UI.deleted(nameOf(0, 'ruling'), 1), UI.deleted(nameOf(0, 'ruling'), 0)]);
+  await expectSaid(page, [UI.deleted(nameOf(0, 'ruling'), null, 0)]);
   await expectListSemantics(page, null, 'empty');
   await expect(addBtn(page, 'plait')).toBeFocused();
 });
@@ -254,19 +265,19 @@ test('repeated identical announcements are still made: the status line changes e
   const text = UI.moved(nameOf(0, 'ruling'), 'up', nameOf(1, 'ruling'), 1, 2);
   await press(list(page).nth(1));
   await press(up(page));
-  expect(await said(page)).toEqual([text]);
+  await expectSaid(page, [text]);
   await press(list(page).nth(1));
   await press(up(page));
-  expect(await said(page)).toEqual([text]); // one DOM update, same text
+  await expectSaid(page, [text]); // set once more, the same text
   await expect(fo(page, 'status')).toHaveText(text);
   // Delete, add, delete: the same deleted text twice, each time one update.
   await press(remove(page));
-  const del = UI.deleted(nameOf(1, 'ruling'), 1);
-  expect(await said(page)).toEqual([del]);
+  const del = UI.deleted(nameOf(1, 'ruling'), nameOf(0, 'ruling'), 1);
+  await expectSaid(page, [del]);
   await press(addBtn(page, 'ruling'));
-  expect(await said(page)).toEqual([]);
+  await expectSaid(page, []);
   await press(remove(page));
-  expect(await said(page)).toEqual([del]);
+  await expectSaid(page, [del]);
 });
 
 test('a sync from another tab announces nothing in either tab, and keeps the list semantics', async ({ context }) => {
@@ -279,21 +290,22 @@ test('a sync from another tab announces nothing in either tab, and keeps the lis
   await watchStatus(b);
   await press(list(a).nth(2));
   await press(up(a));
-  expect(await said(a)).toEqual([UI.moved(nameOf(0, 'ruling'), 'up', nameOf(1, 'ruling'), 2, 3)]);
+  await expectSaid(a, [UI.moved(nameOf(0, 'ruling'), 'up', nameOf(1, 'ruling'), 2, 3)]);
   // B follows (its top-layer selection is the same storage index) without a word.
   await expect(list(b)).toHaveText((await storedBlocks(a)).map((bl, i) => nameOf(i, bl.type)).reverse());
   await expectListSemantics(b, 2, 'b after the move');
-  expect(await said(b)).toEqual([]);
+  await expectSaid(b, []);
   await press(remove(a));
-  expect(await said(a)).toEqual([UI.deleted(nameOf(1, 'ruling'), 2)]);
+  await expectSaid(a, [UI.deleted(nameOf(1, 'ruling'), nameOf(0, 'ruling'), 2)]);
   await expect(list(b)).toHaveCount(2);
   await expectListSemantics(b, 1, 'b after the delete');
-  expect(await said(b)).toEqual([]);
+  await expectSaid(b, []);
   // B's own move is announced once in B, nothing in A.
   await press(down(b));
-  expect(await said(b)).toHaveLength(1);
+  await expect.poll(() => peek(b)).toHaveLength(1);
+  await expectSaid(b, await peek(b));
   await expect(list(a).nth(1)).toHaveText(nameOf(0, 'ruling'));
-  expect(await said(a)).toEqual([]);
+  await expectSaid(a, []);
 });
 
 // Known bug (also on main, not from PR #14): syncList disables every add button once the folio holds
