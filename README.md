@@ -98,10 +98,37 @@ alternating left and right, to check that the ruled heights match your pen.
 
 ### Shared page settings
 
-Units, paper size, orientation and scale to fit are shared by both tools
+Units, paper size, orientation and scale to fit are shared by all the tools
 (and units, paper size and orientation by the Folio tab): change them on one
 tab and the others follow. Each tool remembers its own settings in this
 browser.
+
+## Letter box
+
+The **Letter box** tab marks the space for an initial letter: a box as tall
+as a number of ruled lines, with the lines beside it, so you can see how the
+initial sits against the text before you write.
+
+1. Set **Lines it spans** (2 by default) and the **Start line** its top sits on.
+2. Choose where the top sits (**the waistline**, or the ascender line) and
+   where the bottom sits (**the baseline**, or the descender line).
+3. Keep it **Square**, or give it a set width. **Hangs into the margin**
+   moves it left, out of the lines; the **Gap to its right** (in nib widths)
+   keeps the text clear of it.
+4. Set the nib and **Hand** as on the Ruling lines tab: the lines beside the
+   box are ruled with them. Turn the outline off for a blank space.
+5. **Download PDF** and print it at 100%.
+
+The page rules the box's lines and two more, cut away under the box and its
+gap. If they don't fit, the stats line says so and the downloads are off.
+
+In a folio, put a letter box above a ruling block (a higher layer), with its
+box over the lines it should sit on: it takes its size and place from that
+ruling's lines, nib and line style, and hides the lines under it and its gap.
+Its box fields are then where it looks for ruled lines, and the note under
+them says which block it follows and its size. Turn on **Free** to keep it at
+its own box instead. Over a plait, it hides whole tiles, so the hole can be up
+to a tile larger than the box.
 
 ## Folio
 
@@ -189,7 +216,7 @@ much.
 vector app. Both have one caption and check bar at the foot of the page.
 
 The folio is saved in this browser whenever it has no errors, separately
-from the Plait grid and Ruling lines tabs: editing a block in the folio never
+from the Plait grid, Ruling lines and Letter box tabs: editing a block in the folio never
 changes that tool's own settings, and the other way round.
 
 **Save folio file** downloads the folio as a small `.json` file. It is a
@@ -203,7 +230,9 @@ and any block that fills the text block, change size with the page.
 and (unless it has errors) the folio saved in this browser too, so save a
 file of the current folio first if you want to keep it. If the page already
 has blocks, it asks before replacing them. Blocks this version
-doesn't know are skipped, at most 30 blocks are opened, and any margin or box
+doesn't know are skipped (a browser tab still open on an older version of the
+site skips a letter box the same way, and saves the folio without it after
+an edit there), at most 30 blocks are opened, and any margin or box
 that can't be used is set back to its default; a note says so. A file that is
 too big (over 256 KB), isn't a folio file, or was saved by a newer version
 isn't opened, and nothing changes.
@@ -241,7 +270,7 @@ that serves from the root).
 
 ## Roadmap
 
-Next for the folio: an initial-letter box, a top-layer block that sizes itself to a number of the ruling lines beneath it. See [`dev-log/`](dev-log/) for decisions so far.
+See [`dev-log/`](dev-log/) for decisions so far.
 
 ## Licence
 

@@ -1,9 +1,9 @@
 # Scribe Monk
 
 A static site of printable guides for scribes (calligraphy / illumination).
-Two tools so far, on tabs: the **Celtic plait grid**, ported from a
-single-file Claude-artifact prototype (`prototype/Celtic Plait Grid.html`), and
-**ruling lines** for lettering.
+Three tools so far, on tabs: the **Celtic plait grid**, ported from a
+single-file Claude-artifact prototype (`prototype/Celtic Plait Grid.html`),
+**ruling lines** for lettering, and the **letter box** (an initial's space); plus the **Folio** tab.
 Live at https://sethrah.github.io/scribe-monk/. Next goal: a "folio page"
 that places several blocks (plaits, then ruling lines for lettering) on one
 page — see `dev-log/`.
@@ -83,14 +83,14 @@ All geometry is in **millimetres**; inches are a display unit only (`src/core/un
   → unmount), `folio-page.ts` (the Folio tab, `mountFolioPage`), `router.ts` (tabs + hashchange,
   shells, `tool(block, form)`), `tools.ts` (the block list — the one place that names every
   block; `TOOLS`, `TABS`), `block-form.ts` (form contract, `Placeable`), `plait-form.ts` /
-  `ruling-form.ts` (from `template#form-<type>`), `storage.ts` (localStorage), `download.ts`
+  `ruling-form.ts` / `initial-form.ts` (from `template#form-<type>`), `storage.ts` (localStorage), `download.ts`
   (Blob + `<a download>`, `downloadPdf`). Entry: `src/main.ts`.
   Generic modules must not name a block (`tests/block.test.ts` checks).
 
 ### Blocks
 
 A **block** is one kind of drawing a page can place (the plait, ruling lines and
-the letter box; the letter box has no tab or form yet: PR 2 adds it to `tools.ts`). The page around it — unit, paper, orientation,
+the letter box). The page around it — unit, paper, orientation,
 scale to fit, preview, stats/errors/warnings, caption + check bar, downloads,
 saving — is generic and knows no block by name.
 
@@ -134,7 +134,9 @@ page. Every method except `parse`/`resolve` takes *resolved* params.
   `all` = nothing left visible); `guides(p, box)` → `Guides` `{ lines: {asc, waist, base, desc}[], x0, x1, nib,
   lineStyle }` | null (lower side: lines another block can be sized to; the ruling's text-block lines); `place(p,
   stored, guides | null)` → `{ rect, params, warnings? }` (upper side, page mm: the letter box sizes itself to the
-  lines; null guides → `stored`; warnings in its own words, the folio adds its name). The
+  lines; null guides → `stored`; warnings in its own words, the folio adds its name; `free: true` = free by its
+own choice, no placing warnings), `defaultRect(p, text)` (blocks with `place`: a new block's rect, text-anchored,
+never 'textblock'). The
   ruling's: text-block fit, no nib ladder, snap to the last baseline, lines cut at
   the covers (`cutShapes`). The plait's `hide`: whole tiles (`plaitHide`,
   `HIDE_MIN_OVERLAP` 0.5 mm in both directions, in `core/plait.ts`). Only the
@@ -234,7 +236,8 @@ of storage and draw order; a `<ul>` named `FOLIO_UI.listName`, the selected entr
 `moveDown`, up = a higher layer, drawn later; each disabled at its end; the selection follows; a move
 is a user edit, saved, and the layout re-evaluates the snap); loading or opening a file selects the
 top layer; deleting selects the next one down the list, else the one above; new blocks fill the text
-block with the block's defaults),
+block with the block's defaults, except a block with `place`: its `defaultRect`, and Fill text block is off;
+the `placeNote` says "Follows <name>" / "Free" plus its folio stats, read-only),
 the selected block's anchor and rect (`x, y, w, h` in the page unit, relative to the
 anchor; checked with `isRect`, a bad rect is an error and not applied, cleared once the fields show the folio's rect again; "Fill text block"
 sets `'textblock'`; changing the anchor keeps the block in place), then that block's own
@@ -331,6 +334,8 @@ generators; don't add shape kinds without a reason.
   `e2e/ruling.spec.ts` — tabs, the ruling page, presets, per-tool settings, shared unit/paper, two-tab sync.
   `e2e/folio.spec.ts` — the Folio tab: shells, add/select/delete, rect and anchor, margins, a form filling its rect, downloads, reload.
   `e2e/folio-file.spec.ts` — save a folio file, open it in a fresh browser (same preview and storage); oversize / not-JSON files change nothing.
+  `e2e/letter-box.spec.ts` — the Letter box tab (no fit, sync) and in the folio (owner's example, hanging box,
+  Follows note after reorder/delete, Free, anchor change keeps the stored rect).
   `e2e/folio-layers.spec.ts` — layers in the UI: the owner's example (page-filling plait under an offset ruling, then
   reordered) checked in the SVG download, list order, Move up a layer / Move down a layer at the ends, selection following, snap, reload.
 - `tests/layout.test.ts`, `tests/settings.test.ts`, `tests/draw.test.ts` — layout
@@ -346,7 +351,7 @@ the test, not a fixture refresh.
 
 ## Saved settings
 
-Keys: **`scribe-monk:plait:v1`**, **`scribe-monk:ruling:v1`**, **`scribe-monk:initial:v1`** (from PR 2), **`scribe-monk:folio:v1`**
+Keys: **`scribe-monk:plait:v1`**, **`scribe-monk:ruling:v1`**, **`scribe-monk:initial:v1`**, **`scribe-monk:folio:v1`**
 (the Folio tab, `serializeFolio` JSON), and the shared **`scribe-monk:page:v1`** (see Blocks, "Shared page settings"). Namespaced because the
 `sethrah.github.io` origin is shared with other projects. `parseRecord` / `parsePlaitParams` validate
 field by field and fall back to defaults for anything invalid (split/join: see Blocks). The sizing fields

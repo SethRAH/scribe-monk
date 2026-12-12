@@ -120,6 +120,7 @@
           <label><span data-l="h"></span><input data-fo="h" type="number" min="0" step="any"></label>
         </div>
         <div class="note" data-fo="rectNote"></div>
+        <div class="note" data-fo="placeNote" hidden></div>
         <div class="btns wide">
           <button class="btn alt small" data-fo="moveUp" type="button" data-l="moveUp"></button>
           <button class="btn alt small" data-fo="moveDown" type="button" data-l="moveDown"></button>
@@ -246,6 +247,50 @@
       <label><span data-l="slantAngle"></span><input data-f="slantAngle" type="number" min="0" max="60" step="any"></label>
       <label><span data-f="slantSpacingLabel"></span><input data-f="slantSpacing" type="number" min="0" step="any"></label>
     </div>
+  </fieldset>
+  <fieldset>
+    <legend data-l="styleLegend"></legend>
+    <label><span data-l="lineStyle"></span><select data-f="lineStyle"></select></label>
+  </fieldset>
+</template>
+<!-- The letter box's fields (ui/initial-form.ts). Labels (data-l) are filled from core/initial-copy.ts. -->
+<template id="form-initial">
+  <fieldset>
+    <legend data-l="boxLegend"></legend>
+    <div class="row">
+      <label><span data-l="lines"></span><input data-f="lines" type="number" min="1" max="20" step="1"></label>
+      <label><span data-l="startLine"></span><input data-f="startLine" type="number" min="1" step="1"></label>
+    </div>
+    <div class="row">
+      <label><span data-l="top"></span><select data-f="top"></select></label>
+      <label><span data-l="bottom"></span><select data-f="bottom"></select></label>
+    </div>
+    <label><span data-l="widthMode"></span><select data-f="widthMode"></select></label>
+    <label data-f="widthBox"><span data-f="widthLabel"></span><input data-f="width" type="number" min="0" step="any"></label>
+    <div class="row">
+      <label><span data-f="hangLabel"></span><input data-f="hang" type="number" min="0" step="any"></label>
+      <label><span data-l="gapNibs"></span><input data-f="gapNibs" type="number" min="0" max="10" step="any"></label>
+    </div>
+    <label class="check"><input data-f="outline" type="checkbox"> <span data-l="outline"></span></label>
+    <label class="check" data-f="freeBox" hidden><input data-f="free" type="checkbox"> <span data-l="free"></span></label>
+  </fieldset>
+  <fieldset>
+    <label><span data-l="preset"></span><select data-f="preset"></select></label>
+    <div class="note" data-f="penNote"></div>
+  </fieldset>
+  <fieldset>
+    <legend data-l="nibLegend"></legend>
+    <label><span data-l="nib"></span><input data-f="nib" type="number" min="0" step="any"></label>
+    <div class="note" data-f="ownNote"></div>
+  </fieldset>
+  <fieldset>
+    <legend data-l="heightsLegend"></legend>
+    <div class="row">
+      <label><span data-l="xNibs"></span><input data-f="xNibs" type="number" min="0" step="any"></label>
+      <label><span data-l="ascNibs"></span><input data-f="ascNibs" type="number" min="0" step="any"></label>
+      <label><span data-l="descNibs"></span><input data-f="descNibs" type="number" min="0" step="any"></label>
+    </div>
+    <label class="wide"><span data-l="interlineNibs"></span><input data-f="interlineNibs" type="number" min="0" step="any"></label>
   </fieldset>
   <fieldset>
     <legend data-l="styleLegend"></legend>

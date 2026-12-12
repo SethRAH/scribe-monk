@@ -296,7 +296,7 @@ describe('letter box in a folio: following a ruling', () => {
     const { L, rule, box } = placed();
     const lines = pageLines(rule);
     const o = outlineOf(box);
-    expect(box.place).toEqual({ follows: 0, unusable: null, unfit: false, warnings: [] });
+    expect(box.place).toEqual({ follows: 0, unusable: null, unfit: false, chosen: false, warnings: [] });
     expect(Math.abs(o.y - lines[0]!.waist)).toBeLessThanOrEqual(PAD);
     expect(Math.abs(o.y + o.h - lines[1]!.base)).toBeLessThanOrEqual(PAD);
     expect(Math.abs(o.x - L.text.x)).toBeLessThanOrEqual(PAD);
@@ -422,7 +422,7 @@ describe('letter box in a folio: free, clamped and warned', () => {
       const L = lay(folio(blocks));
       const box = byType(L, 'initial')[0]!;
       expect(box.rect).toEqual(box.stored);
-      expect(box.place).toEqual({ follows: null, unusable: null, unfit: false, warnings: [] });
+      expect(box.place).toEqual({ follows: null, unusable: null, unfit: false, chosen: false, warnings: [] });
       const o = outlineOf(box);
       expect(o.x).toBeCloseTo(box.stored.x, 6);
       expect(o.w).toBeCloseTo(corner.w - I.gapNibs * I.nib, 6);
@@ -473,7 +473,7 @@ describe('letter box in a folio: free, clamped and warned', () => {
     expect(box.errors.length).toBe(1);
     expect(box.shapes).toEqual([]);
     expect(box.rect).toEqual(box.stored);
-    expect(box.place).toEqual({ follows: null, unusable: null, unfit: false, warnings: [] });
+    expect(box.place).toEqual({ follows: null, unusable: null, unfit: false, chosen: false, warnings: [] });
   });
 
   it('below its ruling: "move it above", not the overlap warning', () => {
@@ -584,8 +584,45 @@ describe('letter box: saving and loading; folios without one unchanged', () => {
 
   it('INITIAL_DEFAULTS is frozen in shape (the form and storage rely on its keys)', () => {
     expect(Object.keys(INITIAL_DEFAULTS)).toEqual([
-      'lines', 'startLine', 'top', 'bottom', 'widthMode', 'width', 'hang', 'gapNibs', 'outline',
+      'lines', 'startLine', 'top', 'bottom', 'widthMode', 'width', 'hang', 'gapNibs', 'outline', 'free',
       'nib', 'xNibs', 'ascNibs', 'descNibs', 'interlineNibs', 'lineStyle',
     ]);
+  });
+});
+
+// ---------- PR 2: Free, the default rect, unvalidated params ----------
+
+describe('letter box: Free, its default rect, and unvalidated params', () => {
+  it('Free: a box over ruled lines stays at its stored rect, with no placing warning; the format keeps it', () => {
+    const L = lay(folio([fb('ruling', 'textblock'), fb('initial', corner, ip({ free: true }))]));
+    const box = byType(L, 'initial')[0]!;
+    expect(box.rect).toEqual(box.stored);
+    expect(box.place).toEqual({ follows: null, unusable: null, unfit: false, chosen: true, warnings: [] });
+    expect(folioWarnings(L, 'mm')).toEqual([]);
+    expect(parseInitialParams(JSON.parse(JSON.stringify(ip({ free: true })))).free).toBe(true);
+    expect(parseInitialParams({ ...I, free: 'yes' }).free).toBe(false);
+    // Free under a ruling: the ordinary overlap warning, not "move it above".
+    const below = folioWarnings(lay(folio([fb('initial', corner, ip({ free: true })), fb('ruling', 'textblock')])), 'mm');
+    expect(below).toContain(FOLIO_COPY.overlap(FOLIO_COPY.name(0, initial.tab), FOLIO_COPY.name(1, ruling.tab)));
+    expect(below.some((w) => w.includes('above'))).toBe(false);
+  });
+
+  it('the default rect: text-anchored at (0, 0), as big as its own default lines (square box plus gap)', () => {
+    const r = initial.inFolio!.defaultRect!(I, { w: 140, h: 180 });
+    expect(r).toEqual({ x: 0, y: 0, w: 36 + 3, h: 36 });
+    // Over a ruling filling the text block, it follows it at once and lands on lines 1–2.
+    const L = lay(folio([fb('ruling', 'textblock'), fb('initial', r)]));
+    expect(byType(L, 'initial')[0]!.place!.follows).toBe(0);
+  });
+
+  it('unvalidated line counts and start lines never throw from shapes, caption or stats', () => {
+    for (const o of [{ lines: 0 }, { lines: -2 }, { startLine: 0 }, { startLine: -1 }, { lines: 1.5 }, { startLine: NaN }]) {
+      const p = ip(o);
+      expect(() => initial.shapes(p, { w: 190, h: 260 })).not.toThrow();
+      expect(() => initial.statsLines(p, { w: 190, h: 260 }, 'mm')).not.toThrow();
+      expect(() => initial.caption(p, 'mm', { w: 190, h: 260 })).not.toThrow();
+      expect(initial.shapes(p, { w: 190, h: 260 })).toEqual([]);
+      expect(letterBox(p, [{ asc: 0, waist: 1, base: 5, desc: 6 }], 0, 3)).toBeNull();
+    }
   });
 });

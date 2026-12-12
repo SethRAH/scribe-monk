@@ -37,6 +37,8 @@ export interface InitialParams {
   gapNibs: number;
   /** Draw the box's outline (else it is a blank knock-out). */
   outline: boolean;
+  /** In a folio: stay a free box at its own rect even over ruled lines (Free). */
+  free: boolean;
   /** Its own pen and letter heights (as the ruling's): its page's sample lines, and its gap when free. */
   nib: number;
   xNibs: number;
@@ -57,6 +59,7 @@ export const INITIAL_DEFAULTS: Readonly<InitialParams> = {
   hang: 0,
   gapNibs: 1,
   outline: true,
+  free: false,
   nib: RULING_DEFAULTS.nib,
   xNibs: RULING_DEFAULTS.xNibs,
   ascNibs: RULING_DEFAULTS.ascNibs,
@@ -93,6 +96,7 @@ const CHECKS: { [K in keyof InitialParams]: (v: unknown) => v is InitialParams[K
   hang: (v) => ownInRange('hang', v),
   gapNibs: (v) => ownInRange('gapNibs', v),
   outline: isBool,
+  free: isBool,
   nib: (v) => inRange('nib', v),
   xNibs: (v) => inRange('xNibs', v),
   ascNibs: (v) => inRange('ascNibs', v),
@@ -117,7 +121,7 @@ export function validateInitial(p: InitialParams, unit: Unit): string[] {
   const errs: string[] = [];
   if (!ownInRange('lines', p.lines)) errs.push(C.wholeRange(L.lines, RANGES.lines.min, RANGES.lines.max));
   if (!ownInRange('startLine', p.startLine)) errs.push(C.wholeRange(L.startLine, RANGES.startLine.min, RANGES.startLine.max));
-  if (!isOneOf(TOPS)(p.top) || !isOneOf(BOTTOMS)(p.bottom) || !isOneOf(WIDTH_MODES)(p.widthMode) || !isBool(p.outline) || !isOneOf(LINE_STYLES)(p.lineStyle))
+  if (!isOneOf(TOPS)(p.top) || !isOneOf(BOTTOMS)(p.bottom) || !isOneOf(WIDTH_MODES)(p.widthMode) || !isBool(p.outline) || !isBool(p.free) || !isOneOf(LINE_STYLES)(p.lineStyle))
     errs.push(C.badChoice);
   // Checked even when square, so a save never holds an unusable width.
   if (!ownInRange('width', p.width)) errs.push(C.widthRange(fmtU(RANGES.width.max, unit)));

@@ -12,7 +12,7 @@ import { INITIAL_COPY } from '../core/initial-copy.ts';
 import { INITIAL_DEFAULTS, parseInitialParams, validateInitial, type InitialParams } from '../core/initial-params.ts';
 import { gapMm, initialShapes, letterBox, outlineIn, outlineShapes, ownPage } from '../core/initial.ts';
 import { inRange, LINE_STYLES } from '../core/ruling-params.ts';
-import { LINE_STYLE } from '../core/ruling.ts';
+import { LINE_STYLE, linePitch, rulingLines } from '../core/ruling.ts';
 
 /** In a folio: the outline inside its rect, without the gap (the gap is in its pen's nib widths). */
 const folioOutline = (p: InitialParams, box: Box) => outlineIn({ x: 0, y: 0, w: box.w, h: box.h }, gapMm(p, p.nib));
@@ -22,6 +22,8 @@ const folioOutline = (p: InitialParams, box: Box) => outlineIn({ x: 0, y: 0, w: 
  * pen (for the gap) and line style. Without lines, a free box at `stored`.
  */
 function place(p: InitialParams, stored: Rect, guides: Guides | null): Placed<InitialParams> {
+  // Free (its own setting): stays at its rect, whatever lines there are.
+  if (p.free) return { rect: stored, params: p, free: true };
   if (!guides) return { rect: stored, params: p };
   const nib = inRange('nib', guides.nib) ? guides.nib : p.nib;
   const lineStyle = isOneOf(LINE_STYLES)(guides.lineStyle) ? guides.lineStyle : p.lineStyle;
@@ -64,5 +66,13 @@ export const initial: FillBlock<InitialParams> = {
       return [INITIAL_COPY.folioStats(o?.w ?? 0, o?.h ?? 0, gapMm(p, p.nib), unit)];
     },
     place,
+    // A new box in a folio: at the text block's top-left, as big as its own lines make it (its defaults: 2 lines, square).
+    defaultRect: (p) => {
+      const lines = rulingLines(p, { w: 1, h: Math.max(1, p.lines) * linePitch(p) }, 'textblock').lines;
+      const lb = letterBox({ ...p, startLine: 1 }, lines, 0, p.nib);
+      const h = lb ? lb.outline.h : 20;
+      const w = lb ? lb.outline.w + lb.gap : 20;
+      return { x: 0, y: 0, w, h };
+    },
   },
 };

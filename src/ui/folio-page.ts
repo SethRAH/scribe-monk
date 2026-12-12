@@ -172,9 +172,16 @@ export function mountFolioPage(blocks: readonly Placeable[], seeds: Seeds): () =
     el.className = 'btn alt small';
     on(el, 'click', () => {
       const id = `b${++seq}`;
+      const params = b.block.resolve(b.block.defaults());
+      const newRect = ({ block }: Placeable): FolioBlock['rect'] => {
+        const r = block.inFolio?.defaultRect?.(params, { w: L.text.w, h: L.text.h });
+        return r && isRect(r) ? r : 'textblock';
+      };
       folio = {
         ...folio,
-        blocks: [...folio.blocks, { id, type: b.block.type, anchor: 'text', rect: 'textblock', params: b.block.resolve(b.block.defaults()) }],
+        // A block that sizes itself to ruled lines starts with its own rect (its `defaultRect`, from the text block's
+        // top-left, over lines that fill it), never the whole text block; any other block fills the text block.
+        blocks: [...folio.blocks, { id, type: b.block.type, anchor: 'text', rect: newRect(b), params }],
       };
       select(id, true);
       // The last block allowed disables every add button, this one included: focus the new block's entry rather than losing it.
@@ -304,8 +311,18 @@ export function mountFolioPage(blocks: readonly Placeable[], seeds: Seeds): () =
       else show(f, v);
     }
     reshowRect = false;
-    $('rectNote').textContent = pb.fb.rect === 'textblock' ? FOLIO_UI.fillsText : '';
-    $<HTMLButtonElement>('fillText').disabled = pb.fb.rect === 'textblock';
+    // A block that sizes itself to ruled lines (`inFolio.place`): its rect is where it looks for them while it follows
+    // some (the size is read-only, from the lines); free, the rect is its box as for any block. It never fills the text block.
+    const pl = pb.place;
+    const followed = pl && pl.follows !== null ? L.blocks.find((b) => b.index === pl.follows) : undefined;
+    $('rectNote').textContent = pb.fb.rect === 'textblock' && !pl ? FOLIO_UI.fillsText : followed ? FOLIO_UI.looksIn : '';
+    const placeNote = $('placeNote');
+    placeNote.hidden = !pl;
+    // Names and numbers only (trusted, as the stats line): the block's own size wording after "Follows …" or "Free".
+    placeNote.innerHTML = pl
+      ? [followed ? FOLIO_UI.follows(FOLIO_COPY.name(followed.index, followed.block.tab)) : FOLIO_UI.free, ...(pb.errors.length ? [] : (pb.block.inFolio?.statsLines ?? pb.block.statsLines)(pb.params, pb.box, page.unit))].join(' ')
+      : '';
+    $<HTMLButtonElement>('fillText').disabled = pb.fb.rect === 'textblock' || !!pb.block.inFolio?.place;
     // Up = a higher layer (drawn later); each is off at its end of the list.
     const at = selectedIndex();
     $<HTMLButtonElement>('moveUp').disabled = at === folio.blocks.length - 1;

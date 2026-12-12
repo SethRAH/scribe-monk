@@ -116,6 +116,12 @@ export interface InFolio<P> {
    * words (the folio adds the block's name). Only the folio calls it.
    */
   place?(p: P, stored: Rect, guides: Guides | null): Placed<P>;
+  /**
+   * Blocks with `place`: the rect a newly added block starts with, relative
+   * to the text block's top-left (so it lies over lines that fill it), mm.
+   * Never the whole text block: the block sizes itself to the lines.
+   */
+  defaultRect?(p: P, text: Box): Rect;
 }
 
 /** A rectangle, mm: top-left x, y and size. */
@@ -151,6 +157,8 @@ export interface Placed<P> {
   rect: Rect;
   params: P;
   warnings?: string[];
+  /** The block chose not to follow the lines it was given (a free box by its own setting): the folio treats it as free, without warnings. */
+  free?: boolean;
 }
 
 /** A block whose size comes from its own params. */
