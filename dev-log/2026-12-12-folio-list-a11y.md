@@ -26,3 +26,13 @@ current item.
   as on the buttons, and nothing the screen reader already says ("list",
   "current").
 - Output, storage and the single-block tabs are unchanged.
+
+## Follow-up (Scribe bot's review of the spoken wording)
+
+- **A delete names the new selection** ("… is now selected."): names count from
+  the bottom, so after a delete the block below can carry the deleted one's name.
+- **Clear, then set after 150 ms** (`ANNOUNCE_DELAY_MS` in `ui/folio-page.ts`):
+  the status line is emptied at once and the message set a moment later, so a
+  message the same as the last one is read again, and the focus move a delete
+  makes is announced before the status rather than cutting it off. A newer
+  message or unmounting cancels a pending one. Still one live region.

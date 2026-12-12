@@ -61,6 +61,8 @@ export const folioTool = (blocks: readonly Placeable[]): Tool => ({
   mount: (seeds) => mountFolioPage(blocks, seeds),
 });
 
+/** How long the status line stays empty before a message is set (see `say`). */
+const ANNOUNCE_DELAY_MS = 150;
 const RECT_FIELDS = ['x', 'y', 'w', 'h'] as const;
 const CUSTOM_FIELDS = ['top', 'bottom', 'inner', 'outer'] as const;
 
@@ -89,9 +91,21 @@ export function mountFolioPage(blocks: readonly Placeable[], seeds: Seeds): () =
     $(f)
       .querySelectorAll<HTMLButtonElement>('button')
       .forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === v)));
-  /** The status line: the folio's one polite live region (role="status"), plain text only. */
+  /**
+   * The status line: the folio's one polite live region (role="status"), plain text only. Cleared at once,
+   * then set after ANNOUNCE_DELAY_MS: a message the same as the last one is read again, and a focus move
+   * made just before (a delete) is announced first rather than cutting the status off. A newer message,
+   * or unmounting, cancels one still pending.
+   */
+  let pending: ReturnType<typeof setTimeout> | undefined;
   const say = (t: string) => {
-    $('status').textContent = t;
+    clearTimeout(pending);
+    const el = $('status');
+    el.textContent = '';
+    if (t)
+      pending = setTimeout(() => {
+        if (!signal.aborted) el.textContent = t;
+      }, ANNOUNCE_DELAY_MS);
   };
   const option = (value: string, text: string) => Object.assign(document.createElement('option'), { value, textContent: text });
   const button = (text: string, v?: string) => {
@@ -474,7 +488,9 @@ export function mountFolioPage(blocks: readonly Placeable[], seeds: Seeds): () =
     select((folio.blocks[i - 1] ?? folio.blocks[i])?.id ?? null, true);
     // The Delete button may be gone (no blocks left) and the entry is: focus the newly selected entry, else an add button.
     focusSelectedEntry();
-    say(FOLIO_UI.deleted(FOLIO_COPY.name(gone.index, gone.block.tab), folio.blocks.length));
+    // Names count from the bottom, so the blocks below were renumbered: name the one now selected too.
+    const now = placedOf(selected);
+    say(FOLIO_UI.deleted(FOLIO_COPY.name(gone.index, gone.block.tab), now ? FOLIO_COPY.name(now.index, now.block.tab) : null, folio.blocks.length));
   });
 
   // Another browser tab changed the shared page settings or the folio.
