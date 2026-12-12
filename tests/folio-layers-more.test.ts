@@ -31,7 +31,7 @@ import { ruling } from '../src/blocks/ruling.ts';
 import type { BlockType } from '../src/core/block.ts';
 import type { PathShape, Seg, Shape } from '../src/core/draw.ts';
 import { FOLIO_COPY } from '../src/core/folio-copy.ts';
-import { folioLayout, folioWarnings, lookupIn, parseFolio, type BlockLookup, type Folio, type FolioBlock, type FolioLayout, type Rect } from '../src/core/folio.ts';
+import { folioLayout, folioWarnings, lookupIn, parseFolio, type BlockLookup, type Folio, type FolioBlock, type FolioLayout, type PlacedBlock, type Rect } from '../src/core/folio.ts';
 import { cutShapes, insideCover, type CoverRect } from '../src/core/hide.ts';
 import { PAGE_DEFAULTS, type PageSettings } from '../src/core/page.ts';
 import { plaitParams, plaitStyle, type PlaitBlockParams } from '../src/core/plait-params.ts';
@@ -65,6 +65,13 @@ const ru = (rect: Rect, p: RulingParams = R): FolioBlock => ({ id: '', type: 'ru
 const lay = (blocks: FolioBlock[], lk: BlockLookup = lookup, pg: PageSettings = page): FolioLayout => folioLayout(folio(blocks), pg, lk);
 /** A block's drawing when it is alone on the page (nothing above it). */
 const alone = (b: FolioBlock): Shape[] => lay([b]).blocks[0]!.shapes;
+/** Did the blocks above hide something of it (its drawing differs from its drawing alone)? */
+const layered = (pb: PlacedBlock): boolean => JSON.stringify(pb.shapes) !== JSON.stringify(alone(pb.fb));
+/** What the hiders draw: their result, or the drawing as it was when they return null (nothing hidden). */
+const plaitAfter = (p: PlaitParams, st: PlaitStyle, covers: CoverRect[]): Shape[] => plaitHide(p, st, covers)?.shapes ?? plaitShapes(p, st);
+const cutOr = (shapes: Shape[], covers: CoverRect[]): Shape[] => cutShapes(shapes, covers)?.shapes ?? shapes;
+/** The ruling's folio hide on its own folio shapes. */
+const rulingHide = (p: RulingParams, box: { w: number; h: number }, covers: CoverRect[]) => ruling.inFolio!.hide!(p, box, covers, ruling.inFolio!.shapes!(p, box));
 
 type Line = [number, number, number, number];
 
@@ -127,8 +134,8 @@ describe('stacking: a block’s drawing depends only on the blocks above it; the
     // Assert
     const [low, top] = L.blocks;
     expect(top!.shapes).toEqual(alone(blocks[1]!));
-    expect(top!.layered).toBe(false);
-    expect(low!.layered).toBe(true);
+    expect(layered(top!)).toBe(false);
+    expect(layered(low!)).toBe(true);
     expect(segsInside(pageSegs(L, 0), [top!.cover!])).toEqual([]);
     expect(segsOf(low!.shapes).length).toBeGreaterThan(0);
   });
@@ -140,8 +147,9 @@ describe('stacking: a block’s drawing depends only on the blocks above it; the
     expect(top!.shapes).toEqual(alone(blocks[1]!));
     const p = plaitP(P6);
     const want = plaitHide(plaitParams(p), plaitStyle(p), [toBox(top!.cover!, low!.x, low!.y)]);
-    expect(low!.shapes).toEqual(want.shapes);
-    expect(low!.layered).toBe(true);
+    expect(want).not.toBeNull();
+    expect(low!.shapes).toEqual(want!.shapes);
+    expect(layered(low!)).toBe(true);
   });
 
   it('plait over plait: the lower plait loses exactly the tiles the upper one covers by more than 0.5 mm', () => {
@@ -159,7 +167,7 @@ describe('stacking: a block’s drawing depends only on the blocks above it; the
     const blocks = [ru(rulingRect, { ...R, slant: true, bounds: true, showAsc: true, showDesc: true }), ru({ x: 100, y: 60, w: 70, h: 40 })];
     const L = lay(blocks);
     expect(L.blocks[1]!.shapes).toEqual(alone(blocks[1]!));
-    expect(L.blocks[0]!.layered).toBe(true);
+    expect(layered(L.blocks[0]!)).toBe(true);
     expect(segsInside(pageSegs(L, 0), [L.blocks[1]!.cover!])).toEqual([]);
   });
 
@@ -228,7 +236,7 @@ describe('covers: rect plus ink after the block’s own hiding', () => {
     const segs = pageSegs(L, 0);
     for (const x of [75, 145]) expect(segs.some(([x0, y0, x1, y1]) => y0 === y1 && y0 > 60 && y0 < 80 && x0 < x && x1 > x)).toBe(false);
     expect(segsInside(segs, [up!.cover!])).toEqual([]);
-    expect(low!.layered).toBe(true);
+    expect(layered(low!)).toBe(true);
   });
 
   it('slant lines reach above the rect (to the first ascender line) even with the extenders off, and that band covers', () => {
@@ -259,13 +267,13 @@ describe('covers: rect plus ink after the block’s own hiding', () => {
     const [bot, mid, top] = L.blocks;
     expect(top!.shapes).toEqual([]);
     expect(top!.cover).toEqual(strip);
-    expect(mid!.layered).toBe(true);
+    expect(layered(mid!)).toBe(true);
     expect(mid!.ink!.y).toBeCloseTo(midRect.y, 9);
     expect(mid!.cover).toEqual(midRect);
     // The bottom plait: hidden by the strip and the middle's rect only, not by the band the ascender line had reached.
     const p = bot!.params as PlaitBlockParams;
-    const after = plaitHide(plaitParams(p), plaitStyle(p), [toBox(strip, bot!.x, bot!.y), toBox(midRect, bot!.x, bot!.y)]);
-    expect(bot!.shapes).toEqual(after.shapes);
+    const after = plaitAfter(plaitParams(p), plaitStyle(p), [toBox(strip, bot!.x, bot!.y), toBox(midRect, bot!.x, bot!.y)]);
+    expect(bot!.shapes).toEqual(after);
     // A tile in the band between the strip and the rect (y 1 mm above the rect, x 90) stays visible.
     const hid = hiddenTiles(plaitParams(p), [toBox(strip, bot!.x, bot!.y), toBox(mid!.cover!, bot!.x, bot!.y)])!;
     const before = hiddenTiles(plaitParams(p), [toBox(strip, bot!.x, bot!.y), toBox(unionRect(midRect, { x: 60, y: asc, w: 60, h: 1 }), bot!.x, bot!.y)])!;
@@ -284,7 +292,7 @@ describe('covers: rect plus ink after the block’s own hiding', () => {
     expect(m!.cover).toEqual({ x: 60, y: 60, w: 60, h: 30 });
     // The bottom ruling is cut under the middle's rect sides (x 60..75 and 105..120), not only under the top.
     expect(segsInside(pageSegs(L, 0), [{ x: 60, y: 60, w: 60, h: 30 }])).toEqual([]);
-    expect(low!.layered).toBe(true);
+    expect(layered(low!)).toBe(true);
   });
 
   it('empty and degenerate rects: a ruling too short for a line covers its rect; a rect thinner than 0.5 mm hides no plait tile', () => {
@@ -298,7 +306,7 @@ describe('covers: rect plus ink after the block’s own hiding', () => {
     // A 0.3 mm strip over a plait (across its rows, inside one column): no tile hidden, no change.
     const plaitBlock = pl({ x: 40, y: 40, w: 50, h: 50 }, { tw: 10, th: 10, cols: 5, rows: 5 });
     const L2 = lay([plaitBlock, ru({ x: 62, y: 30, w: 0.3, h: 80 }, R)]);
-    expect(L2.blocks[0]!.layered).toBe(false);
+    expect(layered(L2.blocks[0]!)).toBe(false);
     expect(L2.blocks[0]!.shapes).toEqual(alone(plaitBlock));
     expect(folioWarnings(L2, 'mm').filter((w) => w.includes('hidden') || w.includes('overlap'))).toEqual([]);
   });
@@ -315,10 +323,9 @@ describe('covers: rect plus ink after the block’s own hiding', () => {
       { x: 0, y: 0, w: NaN, h: 10 },
     ]) {
       expect(hiddenTiles(p, [c])).toBeNull();
-      expect(plaitHide(p, S, [c])).toEqual({ shapes: plaitShapes(p, S), all: false });
-      const cut = cutShapes(lines, [c]);
-      expect(cut.shapes[0]).toBe(lines[0]);
-      expect(cut.all).toBe(false);
+      // Nothing hidden: null (the caller keeps its shapes as they are).
+      expect(plaitHide(p, S, [c])).toBeNull();
+      expect(cutShapes(lines, [c])).toBeNull();
     }
   });
 });
@@ -378,7 +385,7 @@ describe('plait: the 0.5 mm rule at every tile edge and corner', () => {
     const plaitBlock = pl({ x: 25.4, y: 25.4, w: 30, h: 10 }, { tw: 10, th: 10, cols: 3, rows: 1 });
     const over = (inches: number) => ru({ x: 10, y: 20, w: 25.4 + 10 + fromUnit(inches, 'in') - 10, h: 20 }, R_FLAT);
     for (const pg of [page, inch]) {
-      expect(lay([plaitBlock, over(0.019)], lookup, pg).blocks[0]!.layered).toBe(true); // column 0 hidden
+      expect(layered(lay([plaitBlock, over(0.019)], lookup, pg).blocks[0]!)).toBe(true); // column 0 hidden
       const hid = (inches: number) => hiddenTiles(plaitParams(plaitP({ tw: 10, th: 10, cols: 3, rows: 1 })), [toBox(lay([plaitBlock, over(inches)], lookup, pg).blocks[1]!.cover!, 25.4, 25.4)])!;
       expect([...hid(0.019)]).toEqual([1, 0, 0]);
       expect([...hid(0.021)]).toEqual([1, 1, 0]);
@@ -397,14 +404,14 @@ describe('plait: the 0.5 mm rule at every tile edge and corner', () => {
     const L = lay([plaitBlock, ru({ x: 3.3, y: 40, w: 40.5, h: 30 }, R_FLAT)]);
     const p = L.blocks[0]!.params as PlaitBlockParams;
     // What the plait draws should be what it draws under the same cover given exactly (box mm: x −30..10.5).
-    expect(L.blocks[0]!.shapes).toEqual(plaitHide(plaitParams(p), plaitStyle(p), [{ x: -30, y: -10, w: 40.5, h: 30 }]).shapes);
+    expect(L.blocks[0]!.shapes).toEqual(plaitAfter(plaitParams(p), plaitStyle(p), [{ x: -30, y: -10, w: 40.5, h: 30 }]));
   });
 
   it('documented: positions where the exact 0.5 mm survives the move into box mm do not hide the tile', () => {
     const plaitBlock = pl({ x: 20.1, y: 50, w: 30, h: 10 }, { tw: 10, th: 10, cols: 3, rows: 1 });
     const L = lay([plaitBlock, ru({ x: 3.3, y: 40, w: 27.3, h: 30 }, R_FLAT)]);
     const p = L.blocks[0]!.params as PlaitBlockParams;
-    expect(L.blocks[0]!.shapes).toEqual(plaitHide(plaitParams(p), plaitStyle(p), [{ x: -16.8, y: -10, w: 27.3, h: 30 }]).shapes);
+    expect(L.blocks[0]!.shapes).toEqual(plaitAfter(plaitParams(p), plaitStyle(p), [{ x: -16.8, y: -10, w: 27.3, h: 30 }]));
     expect([...hiddenTiles(plaitParams(p), [{ x: -10, y: -10, w: 20.5, h: 30 }])!]).toEqual([1, 0, 0]);
   });
 });
@@ -492,7 +499,7 @@ function insideAlong(x0: number, y0: number, x1: number, y1: number, c: CoverRec
 describe('cutShapes: dashes, ends and remnants', () => {
   const DASH = [2, 1.5]; // period 3.5
   /** Cut a 0..50 dashed line along y 0 with a cover hiding [a, b] of it. */
-  const cutAt = (a: number, b: number, dash: number[] = DASH) => cutShapes([lineShape(0, 0, 50, 0, dash)], [{ x: a, y: -1, w: b - a, h: 2 }]);
+  const cutAt = (a: number, b: number, dash: number[] = DASH) => ({ shapes: cutOr([lineShape(0, 0, 50, 0, dash)], [{ x: a, y: -1, w: b - a, h: 2 }]) });
   const expectedInk = (a: number, b: number, dash: number[] = DASH) =>
     merge(intersect(dashOn(0, 50, dash), merge([[0, Math.max(0, a)], [Math.min(50, b), 50]])));
   const near = (got: [number, number][], want: [number, number][]) => {
@@ -536,16 +543,16 @@ describe('cutShapes: dashes, ends and remnants', () => {
     for (const s of [1.2, 3.3, 4.9, 6.1, 11.75]) near(inkAlong(cutAt(-1, s, odd).shapes, 0, 0, 50, 0), expectedInk(-1, s, odd));
   });
 
-  it('cuts at the line’s ends: a cover ending on its start or starting on its end changes nothing (same object)', () => {
+  it('cuts at the line’s ends: a cover ending on its start or starting on its end changes nothing (null: nothing cut)', () => {
     const l = lineShape(0, 0, 50, 0, DASH);
-    expect(cutShapes([l], [{ x: -10, y: -1, w: 10, h: 2 }]).shapes[0]).toBe(l);
-    expect(cutShapes([l], [{ x: 50, y: -1, w: 10, h: 2 }]).shapes[0]).toBe(l);
+    expect(cutShapes([l], [{ x: -10, y: -1, w: 10, h: 2 }])).toBeNull();
+    expect(cutShapes([l], [{ x: 50, y: -1, w: 10, h: 2 }])).toBeNull();
   });
 
   it('a cover from the start to an inner point, or from an inner point to the end, leaves one piece, dashes as before', () => {
-    const fromStart = cutShapes([lineShape(0, 0, 50, 0, DASH)], [{ x: 0, y: -1, w: 20, h: 2 }]).shapes;
+    const fromStart = cutShapes([lineShape(0, 0, 50, 0, DASH)], [{ x: 0, y: -1, w: 20, h: 2 }])!.shapes;
     near(inkAlong(fromStart, 0, 0, 50, 0), expectedInk(0, 20));
-    const toEnd = cutShapes([lineShape(0, 0, 50, 0, DASH)], [{ x: 30, y: -1, w: 20, h: 2 }]).shapes;
+    const toEnd = cutShapes([lineShape(0, 0, 50, 0, DASH)], [{ x: 30, y: -1, w: 20, h: 2 }])!.shapes;
     expect(toEnd).toHaveLength(1);
     expect((toEnd[0] as PathShape).style.dash).toEqual(DASH);
     expect(segsOf(toEnd)).toEqual([[0, 0, 30, 0]]);
@@ -556,29 +563,23 @@ describe('cutShapes: dashes, ends and remnants', () => {
     // Leaves 1e-12 mm at either end: dropped, not drawn as a zero-length dot.
     expect(cutShapes([lineShape(0, 0, 50, 0)], [{ x: 1e-12, y: -1, w: 50 - 2e-12, h: 2 }])).toEqual({ shapes: [], all: true });
     // Leaves 1e-6 mm: kept (a real, if tiny, piece).
-    expect(segsOf(cutShapes([lineShape(0, 0, 50, 0)], [{ x: 1e-6, y: -1, w: 50, h: 2 }]).shapes)).toHaveLength(1);
+    expect(segsOf(cutShapes([lineShape(0, 0, 50, 0)], [{ x: 1e-6, y: -1, w: 50, h: 2 }])!.shapes)).toHaveLength(1);
   });
 
-  it('a zero-length segment inside a cover is dropped; one outside is left alone (same object)', () => {
+  it('a zero-length segment inside a cover is dropped; one outside is left alone (null: nothing cut)', () => {
     const dot = lineShape(5, 5, 5, 5);
-    expect(cutShapes([dot], [{ x: 0, y: 0, w: 10, h: 10 }]).shapes).toEqual([]);
-    expect(cutShapes([dot], [{ x: 20, y: 0, w: 10, h: 10 }]).shapes[0]).toBe(dot);
+    expect(cutShapes([dot], [{ x: 0, y: 0, w: 10, h: 10 }])?.shapes ?? []).toEqual([]);
+    expect(cutShapes([dot], [{ x: 20, y: 0, w: 10, h: 10 }])).toBeNull();
   });
 
   it('a dashed curve is kept whole with its dash, even with every point under a cover', () => {
     const curve: PathShape = { kind: 'path', segs: [{ op: 'M', x: 0, y: 0 }, { op: 'C', x1: 2, y1: 2, x2: 4, y2: 2, x: 6, y: 0 }], style: { fill: null, stroke: [0, 0, 0], width: 0.2, dash: DASH } };
-    expect(cutShapes([curve], [{ x: -1, y: -1, w: 10, h: 10 }]).shapes).toEqual([curve]);
+    expect(cutOr([curve], [{ x: -1, y: -1, w: 10, h: 10 }])).toEqual([curve]);
   });
 
-  // BUG (latent; no block draws one today): a dashed path with several segments in ONE subpath (M L L …, or a
-  // closed dashed rect) is drawn by SVG and PDF with one continuous dash pattern along the whole polyline.
-  // cutShapes splits it into separate M/L pieces, each starting its pattern afresh at its own start, so the
-  // dashes on the uncut segments move. Input: dashed [2, 1.5] polyline M(0,0) L(5,0) L(5,20); a cover over
-  // (4..6, 10..12) cuts the second segment only. Expected: ink of the first 5 mm + the uncut part of the second
-  // segment as the original pattern laid continuously from (0,0), so along the second segment the dashes are
-  // 0..0.5, 2..4, 5.5..7.5, … (the dash 3.5..5.5 of the polyline runs round the corner). Actual: the pattern
-  // restarts at (5,0): 0..2, 3.5..5.5, 7..9, …
-  it.fails('a dashed polyline (one subpath) keeps its continuous dash pattern on the parts a cover leaves', () => {
+  // Found as a latent bug against 90542b9 (each segment restarted its pattern); fixed in d5b735a, which measures
+  // the phase along each subpath. Kept as a regression test.
+  it('a dashed polyline (one subpath) keeps its continuous dash pattern on the parts a cover leaves', () => {
     const poly: PathShape = {
       kind: 'path',
       segs: [
@@ -588,7 +589,7 @@ describe('cutShapes: dashes, ends and remnants', () => {
       ],
       style: { fill: null, stroke: [0, 0, 0], width: 0.2, dash: DASH },
     };
-    const { shapes } = cutShapes([poly], [{ x: 4, y: 10, w: 2, h: 2 }]);
+    const shapes = cutOr([poly], [{ x: 4, y: 10, w: 2, h: 2 }]);
     // Along the second segment (5,0)→(5,20): the original pattern is laid from distance 5 of the polyline.
     const want = merge(intersect(dashOn(0, 25, DASH).map(([a, b]): [number, number] => [a - 5, b - 5]), [[0, 10], [12, 20]]));
     const second = shapes.flatMap((s) => (s.kind === 'path' ? segsOf([s]).filter(([x0, , x1]) => x0 === 5 && x1 === 5).map((l) => ({ l, dash: s.style.dash })) : []));
@@ -619,7 +620,7 @@ describe('cutShapes: properties', () => {
       if (len < 1e-6) continue;
       const covers = Array.from({ length: 1 + Math.floor(rand() * 4) }, () => randomCover(rand));
       // Act
-      const { shapes } = cutShapes([lineShape(x0, y0, x1, y1)], covers);
+      const shapes = cutOr([lineShape(x0, y0, x1, y1)], covers);
       // Assert
       const kept = extentAlong(shapes, x0, y0, x1, y1);
       const hid: [number, number][] = [];
@@ -648,7 +649,7 @@ describe('cutShapes: properties', () => {
       if (len < 1e-6) continue;
       const dash = rand() < 0.5 ? [0.5 + rand() * 3, 0.5 + rand() * 3] : [0.5 + rand() * 2, 0.3 + rand() * 2, 0.4 + rand() * 2];
       const covers = Array.from({ length: 1 + Math.floor(rand() * 4) }, () => randomCover(rand));
-      const { shapes } = cutShapes([lineShape(x0, y0, x1, y1, dash)], covers);
+      const shapes = cutOr([lineShape(x0, y0, x1, y1, dash)], covers);
       const hid = merge(covers.flatMap((c) => { const iv = insideAlong(x0, y0, x1, y1, c); return iv ? [iv] : []; }));
       // Visible = the line minus the hidden stretches.
       const vis: [number, number][] = [];
@@ -663,6 +664,76 @@ describe('cutShapes: properties', () => {
       // Compare by measure of the symmetric difference (tiny float slivers allowed).
       const diff = measure(got) + measure(want) - 2 * measure(intersect(got, want));
       if (diff > 1e-6) failures.push(`${n}: line ${[x0, y0, x1, y1].join(',')} dash ${dash.join(',')} diff ${diff}`);
+    }
+    expect(failures).toEqual([]);
+  });
+});
+
+describe('cutShapes: dashed polylines (one subpath, open or closed)', () => {
+  it('property: the visible ink equals the uncut polyline’s, its pattern laid continuously along the subpath', () => {
+    const rand = mulberry32(8080);
+    const failures: string[] = [];
+    for (let n = 0; n < 400; n++) {
+      // Arrange: 2–5 segments, sometimes closed (Z), random dash and covers.
+      const pts: [number, number][] = Array.from({ length: 3 + Math.floor(rand() * 4) }, () => [rand() * 100, rand() * 100]);
+      const closed = rand() < 0.4;
+      const verts = closed ? [...pts, pts[0]!] : pts;
+      const lens = verts.slice(1).map((q, k) => Math.hypot(q[0] - verts[k]![0], q[1] - verts[k]![1]));
+      if (lens.some((l) => l < 1e-3)) continue;
+      const cum = lens.reduce<number[]>((acc, l) => [...acc, acc.at(-1)! + l], [0]);
+      const total = cum.at(-1)!;
+      const dash = rand() < 0.5 ? [0.5 + rand() * 3, 0.5 + rand() * 3] : [0.5 + rand() * 2, 0.3 + rand() * 2, 0.4 + rand() * 2];
+      const covers = Array.from({ length: 1 + Math.floor(rand() * 3) }, (): CoverRect => ({ x: rand() * 110 - 10, y: rand() * 110 - 10, w: rand() * 50, h: rand() * 50 }));
+      const poly: PathShape = {
+        kind: 'path',
+        segs: [{ op: 'M', x: pts[0]![0], y: pts[0]![1] }, ...pts.slice(1).map(([x, y]): Seg => ({ op: 'L', x, y })), ...(closed ? [{ op: 'Z' } as Seg] : [])],
+        style: { fill: null, stroke: [0, 0, 0], width: 0.2, dash },
+      };
+      // Act
+      const shapes = cutOr([poly], covers);
+      // Assert: map every drawn piece back to distances along the polyline.
+      const onSeg = (x: number, y: number, k: number) => {
+        const [ax, ay] = verts[k]!;
+        const [bx, by] = verts[k + 1]!;
+        const t = ((x - ax) * (bx - ax) + (y - ay) * (by - ay)) / (lens[k]! * lens[k]!);
+        return { t, off: Math.hypot(ax + (bx - ax) * t - x, ay + (by - ay) * t - y) };
+      };
+      const got: [number, number][] = [];
+      for (const sh of shapes) {
+        if (sh.kind !== 'path') continue;
+        // The output is two-point pieces (cut) or the polyline itself (uncut).
+        for (const [x0, y0, x1, y1] of segsOf([sh])) {
+          let best = -1;
+          let bestOff = Infinity;
+          for (let k = 0; k < lens.length; k++) {
+            const a = onSeg(x0, y0, k);
+            const b = onSeg(x1, y1, k);
+            const off = Math.max(a.off, b.off, -a.t * lens[k]!, (a.t - 1) * lens[k]!, -b.t * lens[k]!, (b.t - 1) * lens[k]!);
+            if (off < bestOff) [best, bestOff] = [k, off];
+          }
+          const s0 = cum[best]! + onSeg(x0, y0, best).t * lens[best]!;
+          const s1 = cum[best]! + onSeg(x1, y1, best).t * lens[best]!;
+          if (sh === poly) got.push(...dashOn(0, total, dash));
+          else got.push(...dashOn(Math.min(s0, s1), Math.max(s0, s1), sh.style.dash));
+        }
+        if (sh === poly) break;
+      }
+      const vis: [number, number][] = [];
+      for (let k = 0; k < lens.length; k++) {
+        const [ax, ay] = verts[k]!;
+        const [bx, by] = verts[k + 1]!;
+        const hid = merge(covers.flatMap((c) => { const iv = insideAlong(ax, ay, bx, by, c); return iv ? [iv] : []; }));
+        let at = 0;
+        for (const [a, b] of hid) {
+          if (a > at) vis.push([cum[k]! + at, cum[k]! + a]);
+          at = Math.max(at, b);
+        }
+        if (lens[k]! > at) vis.push([cum[k]! + at, cum[k]! + lens[k]!]);
+      }
+      const want = merge(intersect(dashOn(0, total, dash), merge(vis)));
+      const g = merge(got);
+      const diff = measure(g) + measure(want) - 2 * measure(intersect(g, want));
+      if (diff > 1e-6) failures.push(`${n}: ${closed ? 'closed' : 'open'} ${JSON.stringify(pts)} dash ${dash.join(',')} diff ${diff}`);
     }
     expect(failures).toEqual([]);
   });
@@ -699,7 +770,7 @@ describe('warnings: overlap only without hide, completely hidden at its boundary
     const up = (d: number) => ru({ x: 60, y: 60, w: 4 + 20 + d, h: 40 }, R_FLAT);
     const L49 = lay([low, up(0.49)]);
     expect(L49.blocks[0]!.hidden).toBe(false);
-    expect(L49.blocks[0]!.layered).toBe(true);
+    expect(layered(L49.blocks[0]!)).toBe(true);
     expect(folioWarnings(L49, 'mm')).not.toContain(FOLIO_COPY.hidden(FOLIO_COPY.name(0, plait.tab)));
     const L51 = lay([low, up(0.51)]);
     expect(L51.blocks[0]!.hidden).toBe(true);
@@ -710,14 +781,14 @@ describe('warnings: overlap only without hide, completely hidden at its boundary
     const box = { w: 60, h: 40 };
     const { lines } = rulingLines(R_FLAT, box, 'textblock');
     const lastBase = lines.at(-1)!.base;
-    const hide = (bottom: number) => ruling.inFolio!.hide!(R_FLAT, box, [{ x: -1, y: -1, w: 62, h: bottom + 1 }]);
-    const below = hide(lastBase - 1e-6);
+    const hide = (bottom: number) => rulingHide(R_FLAT, box, [{ x: -1, y: -1, w: 62, h: bottom + 1 }]);
+    const below = hide(lastBase - 1e-6)!;
     expect(below.all).toBe(false);
     expect(segsOf(below.shapes)).toEqual([[0, lastBase, 60, lastBase]]);
-    expect(hide(lastBase).all).toBe(false); // a line on a cover's edge is kept
+    expect(hide(lastBase)!.all).toBe(false); // a line on a cover's edge is kept
     expect(hide(lastBase + 1e-6)).toEqual({ shapes: [], all: true });
     // One segment visible by its last 0.001 mm: still not hidden.
-    const sliver = ruling.inFolio!.hide!(R_FLAT, box, [{ x: -1, y: -1, w: 60.999, h: 50 }]);
+    const sliver = rulingHide(R_FLAT, box, [{ x: -1, y: -1, w: 60.999, h: 50 }])!;
     expect(sliver.all).toBe(false);
     expect(segsOf(sliver.shapes).every(([x0, , x1]) => x0 === 59.999 && x1 === 60)).toBe(true);
   });
@@ -823,7 +894,7 @@ describe('output: byte-identical where nothing is hidden; hidden parts absent fr
       const L = folioLayout(f, pg, lookup);
       const svg = folioSvg(f, L, pg, 'file');
       const pdf = pdfJson(f, L, pg);
-      return { layered: L.blocks.some((pb) => pb.layered || pb.hidden), svg: sha(svg), svgLength: svg.length, pdf: sha(pdf), pdfLength: pdf.length };
+      return { layered: L.blocks.some((pb) => pb.hidden || layered(pb)), svg: sha(svg), svgLength: svg.length, pdf: sha(pdf), pdfLength: pdf.length };
     });
     // Assert: nothing in this corpus is hidden, and every case is byte-identical with main.
     expect(got.filter((g) => g.layered)).toEqual([]);

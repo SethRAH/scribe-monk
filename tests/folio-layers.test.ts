@@ -132,6 +132,9 @@ describe('nothing hidden: nothing rebuilt (speed)', () => {
   const blocks = [fb('plait', { x: 40, y: 40, w: 200, h: 200 }, big), fb('ruling', { x: 239.6, y: 100, w: 30, h: 30 })];
 
   it('the folio keeps the very shapes the block drew (one drawing, same array), and the SVG equals the no-hide one', () => {
+    // The same arrangement on a 50 × 50 grid: what is checked doesn't depend on the size, and the full-size
+    // SVGs (two layouts, two 40 000-tile SVGs) took this past the 5 s timeout under full parallel runs.
+    const blocks = [fb('plait', { x: 40, y: 40, w: 50, h: 50 }, plaitP({ tw: 1, th: 1, cols: 50, rows: 50, cord: 0.3 })), fb('ruling', { x: 89.6, y: 60, w: 30, h: 30 })];
     let calls = 0;
     let drawn: Shape[] | null = null;
     const counted = {
