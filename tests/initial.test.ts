@@ -190,7 +190,7 @@ describe('letter box block contract', () => {
       }
     expect(initial.caption(I, 'mm', { w: 190, h: 260 })).toBe('Letter box  ·  36 mm × 36 mm  ·  lines 1–2  ·  nib 3 mm  ·  x 4 nw');
     expect(initial.filename(I, 'mm', 'svg')).toBe('letter-box-2-lines-nib3mm.svg');
-    expect(initial.statsLines(I, { w: 190, h: 260 }, 'mm')).toEqual(['box <b>36 mm × 36 mm</b>', 'lines 1–2', 'gap 3 mm', 'nib 3 mm']);
+    expect(initial.statsLines(I, { w: 190, h: 260 }, 'mm')).toEqual(['Box <b>36 mm × 36 mm</b>', 'spans lines 1–2', 'gap 3 mm to its right', 'nib 3 mm']);
   });
 });
 

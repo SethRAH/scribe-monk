@@ -9,6 +9,8 @@ import { fmtU, type Unit } from './units.ts';
 const nw = (n: number): string => `${+n.toFixed(2)}`;
 /** "line 2", "lines 1–3". */
 const span = (first: number, last: number): string => (first === last ? `line ${first}` : `lines ${first}–${last}`);
+/** "1 ruled line", "3 ruled lines". */
+const ruled = (n: number): string => `${n} ruled ${n === 1 ? 'line' : 'lines'}`;
 
 export const INITIAL_COPY = {
   // ---- page heading, tab and hint ----
@@ -36,21 +38,24 @@ export const INITIAL_COPY = {
   interlineRange: (max: number) => `Space between lines must be from 0 to ${max} nib widths.`,
 
   // ---- placing in a folio (the folio adds the block's name) ----
-  startPast: (n: number) => `its start line is past the last of the ${n} ruled ${n === 1 ? 'line' : 'lines'} under it, so it starts on the last one.`,
-  endPast: (n: number) => `it would run past the last of the ${n} ruled ${n === 1 ? 'line' : 'lines'} under it, so it ends on the last one.`,
+  startPast: (n: number) =>
+    `Its start line is past the last of the ${ruled(n)} under it, so it sits on the last line only. Choose an earlier start line, or make the box of the lines under it taller.`,
+  endPast: (n: number) =>
+    `It would run past the last of the ${ruled(n)} under it, so it ends on the last line. Have it span fewer lines, start it on an earlier line, or make the box of the lines under it taller.`,
 
   // ---- stats and caption ----
   /** Stats parts: trusted HTML from numbers only. */
   stats: (w: number, h: number, gap: number, first: number, last: number, nib: number, unit: Unit): string[] => [
-    `box <b>${fmtU(w, unit)} × ${fmtU(h, unit)}</b>`,
-    `${span(first, last)}`,
-    `gap ${withMm(gap, unit)}`,
+    `Box <b>${fmtU(w, unit)} × ${fmtU(h, unit)}</b>`,
+    `spans ${span(first, last)}`,
+    `gap ${withMm(gap, unit)} to its right`,
     `nib ${fmtU(nib, 'mm')}`,
   ],
   /** In a folio: the outline's size and the gap beside it (trusted HTML from numbers only). */
-  folioStats: (w: number, h: number, gap: number, unit: Unit) => `box <b>${fmtU(w, unit)} × ${fmtU(h, unit)}</b> plus a gap of ${withMm(gap, unit)}`,
+  folioStats: (w: number, h: number, gap: number, unit: Unit) => `Box <b>${fmtU(w, unit)} × ${fmtU(h, unit)}</b> · gap ${withMm(gap, unit)} to its right`,
   /** Its own page when the lines or the box don't fit (the page then disables the downloads). */
-  noFit: '<b>The lines and the box don’t fit on the page</b>, so there is nothing to download. Try a smaller nib, fewer lines, a narrower box or a larger paper.',
+  noFit:
+    '<b>The box and its lines don’t fit on the page</b>, so there is nothing to download. Try a smaller nib, fewer lines, an earlier start line, less hang, a narrower box or a larger paper.',
   caption: (w: number, h: number, first: number, last: number, nib: number, x: number, unit: Unit) =>
     `Letter box  ·  ${fmtU(w, unit)} × ${fmtU(h, unit)}  ·  ${span(first, last)}  ·  nib ${fmtU(nib, 'mm')}  ·  x ${nw(x)} nw`,
   filename: (lines: number, nib: number, ext: string) => `letter-box-${lines}-${lines === 1 ? 'line' : 'lines'}-nib${+nib.toFixed(2)}mm.${ext}`,

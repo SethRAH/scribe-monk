@@ -34,14 +34,15 @@ export const FOLIO_COPY = {
   overlap: (a: string, b: string) => `${a} and ${b} overlap. If you didn’t mean them to, move or resize one.`,
   // ---- placing (a block sized to the lines of a block below it) ----
   placeBelow: (name: string, lines: string) =>
-    `${name} is under ${lines}, so it can’t sit on its lines. Move ${name} above ${lines}.`,
+    `${name} is below ${lines} in the layers, so it isn’t sized to those lines. Move ${name} up a layer until it is above ${lines}.`,
   placeFree: (name: string) =>
-    `${name} isn’t over a block with ruled lines, so it stays where its box is. Put its box over one to size it to the lines.`,
+    `${name} isn’t over any ruled lines, so it stays where you put its box. To size it to the lines, move its box over a block with ruled lines.`,
   placeUnusable: (name: string, lines: string) =>
-    `${lines} under ${name} has no lines to follow (fix its settings, or make it larger), so ${name} stays where its box is.`,
-  placeUnfit: (name: string) => `${name} can’t be sized to the lines under it (it would be too large), so it stays where its box is.`,
+    `${lines}, under ${name}, has no ruled lines to size it to, so ${name} stays where you put its box. Fix ${lines}’s settings, or make its box taller.`,
+  placeUnfit: (name: string) =>
+    `${name} would be too large if sized to the lines under it, so it stays where you put its box. Make it narrower, or have it span fewer lines.`,
   placeCovered: (mid: string, name: string, lines: string) =>
-    `${mid} lies between ${name} and the lines it follows (${lines}), and covers them there. Move ${mid} down a layer, or move it.`,
+    `${mid} lies between ${name} and the lines it follows (${lines}), and covers those lines where ${name} sits. Move ${mid} down a layer until it is below ${lines}, or move it away.`,
   blockSays: (name: string, what: string) => `${name}: ${what}`,
   severalSnap: (name: string) =>
     `More than one block fills the text block; the text block ends on ${name}’s lines. To change that, give the others a box of their own.`,
