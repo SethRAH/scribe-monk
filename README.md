@@ -153,18 +153,20 @@ paper's edge, or is completely hidden by the blocks above it.
 ### Layers
 
 Blocks are layers. Where two blocks overlap, the upper one hides what is
-under it: plait tiles under it are left out whole, and ruling lines are cut
-at its edge. A block covers its box and anything it draws outside the box
+under it: plait tiles it covers by more than 0.5 mm each way are left out
+whole, and ruling lines are cut at its edge. A block covers its box and anything it draws outside the box
 (such as a ruling's ascender lines above it). Where blocks don't overlap,
 nothing changes. For example, a plait grid filling the page with a ruling
 block on top, toward the top right, leaves the plait showing along the left
 and the bottom, and the lines read clearly.
 
-The block list shows the top layer first. **Move up** and **Move down**
-move the selected block one layer up (in front) or down (behind); each is
-off at its end of the list. A block's name is its place counting from the
-bottom (**Ruling lines 1** is the bottom layer), so names change when blocks
-move.
+The block list shows the top layer first: it is drawn last, over the
+blocks below it. **Move up a layer** and **Move down a layer** move the
+selected block one place in that order; each is off at its end of the list.
+A block's name is its place counting from the bottom (**Ruling lines 1** is
+the bottom layer), so names change when blocks move. Moving a block can also
+change which ruling block sets where the text block ends: it is the lowest
+one that fills it. Saved folios and folio files keep the order.
 
 ### Filling the text block
 
