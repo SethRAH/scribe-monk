@@ -1,8 +1,9 @@
 /**
  * The Folio tab (`#/folio`): one page holding several blocks, each in its
  * own rect (core/folio.ts). Page settings (unit, paper, orientation) are the
- * shared ones; then the margins, the block list (add, select, delete), the
- * selected block's rect and anchor, and that block's own form, mounted with
+ * shared ones; then the margins, the block list (add, select, delete,
+ * reorder; shown top layer first, a reversed view of the draw and storage
+ * order), the selected block's rect and anchor, and that block's own form, mounted with
  * `avail` = its rect. The preview outlines the text block and every rect;
  * downloads never do.
  *
@@ -110,11 +111,14 @@ export function mountFolioPage(blocks: readonly Placeable[], seeds: Seeds): () =
   let reshowRect = false;
   let L: FolioLayout;
 
+  /** The top layer (first in the list on screen), or null. */
+  const topId = (): string | null => folio.blocks.at(-1)?.id ?? null;
+
   const load = () => {
     const loaded = loadFolio(lookup);
     folio = loaded.folio;
     seq = folio.blocks.length; // loaded ids are b1…bn (core/folio.ts blockId)
-    selected = folio.blocks[0]?.id ?? null;
+    selected = topId();
     rectError = '';
     reshowRect = true;
     return loaded.notes;
@@ -122,6 +126,8 @@ export function mountFolioPage(blocks: readonly Placeable[], seeds: Seeds): () =
   const notes = load();
 
   const selectedBlock = (): FolioBlock | undefined => folio.blocks.find((b) => b.id === selected);
+  /** The selected block's place in `folio.blocks` (draw order), or −1. */
+  const selectedIndex = (): number => folio.blocks.findIndex((b) => b.id === selected);
   const placedOf = (id: string | null): PlacedBlock | undefined => L.blocks.find((pb) => pb.fb.id === id);
   const update = (id: string, patch: Partial<FolioBlock>) => {
     folio = { ...folio, blocks: folio.blocks.map((b) => (b.id === id ? { ...b, ...patch } : b)) };
@@ -230,8 +236,9 @@ export function mountFolioPage(blocks: readonly Placeable[], seeds: Seeds): () =
       const empty = Object.assign(document.createElement('div'), { className: 'note', textContent: FOLIO_UI.empty });
       list.replaceChildren(empty);
     } else
+      // Top layer first: the reverse of the draw (and storage) order.
       list.replaceChildren(
-        ...L.blocks.map((pb) => {
+        ...[...L.blocks].reverse().map((pb) => {
           const b = button(FOLIO_COPY.name(pb.index, pb.block.tab));
           b.setAttribute('aria-pressed', String(pb.fb.id === selected));
           b.addEventListener('click', () => select(pb.fb.id));
@@ -261,6 +268,10 @@ export function mountFolioPage(blocks: readonly Placeable[], seeds: Seeds): () =
     reshowRect = false;
     $('rectNote').textContent = pb.fb.rect === 'textblock' ? FOLIO_UI.fillsText : '';
     $<HTMLButtonElement>('fillText').disabled = pb.fb.rect === 'textblock';
+    // Up = a higher layer (drawn later); each is off at its end of the list.
+    const at = selectedIndex();
+    $<HTMLButtonElement>('moveUp').disabled = at === folio.blocks.length - 1;
+    $<HTMLButtonElement>('moveDown').disabled = at === 0;
     if (mounted) mounted.view.sync(pb.params, { ...context(pb.fb.id), valid: pb.errors.length === 0 });
   };
 
@@ -313,7 +324,7 @@ export function mountFolioPage(blocks: readonly Placeable[], seeds: Seeds): () =
    * storage (a newer version's blocks, or ones over the cap, stay there).
    */
   function commit(save = true) {
-    if (!selectedBlock()) selected = folio.blocks[0]?.id ?? null;
+    if (!selectedBlock()) selected = topId();
     L = folioLayout(folio, page, lookup);
     syncPage();
     syncMargins();
@@ -406,11 +417,27 @@ export function mountFolioPage(blocks: readonly Placeable[], seeds: Seeds): () =
     update(selected, { rect: 'textblock', anchor: 'text' }); // a 'textblock' rect is always anchored to the text block
     commit();
   });
+  /** Move the selected block one layer up (+1: drawn later) or down (−1). The selection follows it; a user edit, so it saves. */
+  const move = (by: 1 | -1) => {
+    const i = selectedIndex();
+    const j = i + by;
+    if (i < 0 || j < 0 || j >= folio.blocks.length) return;
+    const blocks = [...folio.blocks];
+    [blocks[i], blocks[j]] = [blocks[j]!, blocks[i]!];
+    folio = { ...folio, blocks };
+    commit(); // lays out again: which block snaps the text block (the first in draw order) may change
+    // At an end the pressed button disables itself: keep keyboard focus on the other one rather than losing it.
+    const [pressedBtn, other] = by === 1 ? [$<HTMLButtonElement>('moveUp'), $<HTMLButtonElement>('moveDown')] : [$<HTMLButtonElement>('moveDown'), $<HTMLButtonElement>('moveUp')];
+    if (pressedBtn.disabled && document.activeElement !== other) other.focus();
+  };
+  on($('moveUp'), 'click', () => move(1));
+  on($('moveDown'), 'click', () => move(-1));
   on($('remove'), 'click', () => {
-    const i = folio.blocks.findIndex((b) => b.id === selected);
+    const i = selectedIndex();
     if (i < 0) return;
     folio = { ...folio, blocks: folio.blocks.filter((_, j) => j !== i) };
-    select((folio.blocks[i] ?? folio.blocks[i - 1])?.id ?? null, true);
+    // The next one down the list on screen (the layer below), else the one above (the list is top layer first).
+    select((folio.blocks[i - 1] ?? folio.blocks[i])?.id ?? null, true);
   });
 
   // Another browser tab changed the shared page settings or the folio.
@@ -419,9 +446,10 @@ export function mountFolioPage(blocks: readonly Placeable[], seeds: Seeds): () =
     (e) => {
       if (e.key === null || e.key === PAGE_STORAGE_KEY) Object.assign(page, loadPagePrefs(seeds));
       if (e.key === null || e.key === FOLIO_STORAGE_KEY) {
-        const at = folio.blocks.findIndex((b) => b.id === selected);
+        const at = selectedIndex();
         load();
-        selected = folio.blocks[Math.max(0, at)]?.id ?? null;
+        // Keep the same place in the list when it is still there; else (nothing selected, or past the end) the top layer.
+        selected = at >= 0 ? (folio.blocks[at]?.id ?? topId()) : topId();
         mounted = null; // ids are new: remount the form
       }
       if (e.key === null || e.key === PAGE_STORAGE_KEY || e.key === FOLIO_STORAGE_KEY) commit(false);
@@ -480,7 +508,7 @@ export function mountFolioPage(blocks: readonly Placeable[], seeds: Seeds): () =
     if (folio.blocks.length && !window.confirm(FOLIO_UI.confirmReplace(folio.blocks.length, file.name))) return;
     folio = read.folio;
     seq = folio.blocks.length; // ids are b1…bn again
-    selected = folio.blocks[0]?.id ?? null;
+    selected = topId();
     rectError = '';
     reshowRect = true;
     mounted = null; // ids are new: remount the form

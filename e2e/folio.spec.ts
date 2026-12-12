@@ -28,6 +28,8 @@ const fo = (page: Page, f: string) => page.locator(`main[data-shell="folio"] [da
 const field = (page: Page, f: string) => fo(page, 'blockForm').locator(`[data-f="${f}"]`);
 const tab = (page: Page, name: string) => page.locator('#tools').getByRole('link', { name });
 const list = (page: Page) => fo(page, 'list').getByRole('button');
+/** A block's entry in the list, by its name (the list shows the top layer first). */
+const entry = (page: Page, name: string) => fo(page, 'list').getByRole('button', { name, exact: true });
 
 async function freshFolio(page: Page) {
   await page.goto('./');
@@ -53,8 +55,9 @@ test('the Folio tab: its own shell, add, select, edit, preview, download, reload
   // Add a plait and a ruling; the new block is selected and fills the text block.
   await page.getByRole('button', { name: 'Add plait grid' }).click();
   await page.getByRole('button', { name: 'Add ruling lines' }).click();
-  await expect(list(page)).toHaveText(['Plait grid 1', 'Ruling lines 2']);
-  await expect(list(page).nth(1)).toHaveAttribute('aria-pressed', 'true');
+  // Top layer first.
+  await expect(list(page)).toHaveText(['Ruling lines 2', 'Plait grid 1']);
+  await expect(entry(page, 'Ruling lines 2')).toHaveAttribute('aria-pressed', 'true');
   await expect(fo(page, 'rectNote')).toHaveText('This block fills the text block and moves with the margins. Type a position or size to place it yourself.');
   await expect(field(page, 'nib')).toBeVisible();
   await expect(fo(page, 'blockForm').locator('[id]')).toHaveCount(0);
@@ -65,7 +68,7 @@ test('the Folio tab: its own shell, add, select, edit, preview, download, reload
   await expect(fo(page, 'warn')).toContainText('Plait grid 1 is larger than its box');
 
   // Select the plait; give it a rect; its form's fill button fills that rect.
-  await list(page).nth(0).click();
+  await entry(page, 'Plait grid 1').click();
   await expect(field(page, 'cols')).toBeVisible();
   await fo(page, 'h').fill('3');
   await expect(fo(page, 'fillText')).toBeEnabled();
@@ -117,12 +120,12 @@ test('the Folio tab: its own shell, add, select, edit, preview, download, reload
   const rect = saved.blocks[0].rect as Record<string, number>;
   for (const [k, mm] of Object.entries({ x: 0, y: 0, w: 101.6, h: 76.2 })) expect(rect[k]).toBeCloseTo(mm, 9);
   await page.reload();
-  await expect(list(page)).toHaveText(['Plait grid 1', 'Ruling lines 2']);
+  await expect(list(page)).toHaveText(['Ruling lines 2', 'Plait grid 1']);
   await expect(fo(page, 'm')).toHaveValue('1.25');
 
-  // Delete the selected block (the first after a reload).
+  // Delete the selected block (the top layer after a reload).
   await fo(page, 'remove').click();
-  await expect(list(page)).toHaveText(['Ruling lines 1']);
+  await expect(list(page)).toHaveText(['Plait grid 1']);
   await expect(list(page).nth(0)).toHaveAttribute('aria-pressed', 'true');
 });
 

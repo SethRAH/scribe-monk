@@ -28,6 +28,8 @@ test.afterEach(() => {
 const fo = (page: Page, f: string) => page.locator(`main[data-shell="folio"] [data-fo="${f}"]`);
 const field = (page: Page, f: string) => fo(page, 'blockForm').locator(`[data-f="${f}"]`);
 const list = (page: Page) => fo(page, 'list').getByRole('button');
+/** A block's entry in the list, by its name (the list shows the top layer first). */
+const entry = (page: Page, name: string) => fo(page, 'list').getByRole('button', { name, exact: true });
 const stored = (page: Page) => page.evaluate((k) => localStorage.getItem(k), FOLIO);
 const preview = (page: Page) => fo(page, 'preview').innerHTML();
 
@@ -52,8 +54,9 @@ test('save a folio with two blocks, then open the file in a fresh browser: same 
   await fo(page, 'w').fill('4');
   await fo(page, 'h').fill('3');
   await field(page, 'cols').fill('5');
-  await list(page).nth(0).click();
+  await entry(page, 'Ruling lines 1').click();
   await field(page, 'nib').fill('2.5');
+  await entry(page, 'Plait grid 2').click(); // the top layer: what a fresh load or an open selects
   await fo(page, 'list').click({ position: { x: 1, y: 1 } }); // blur
 
   const before = { stored: await stored(page), preview: await preview(page), list: await list(page).allTextContents() };
@@ -75,8 +78,11 @@ test('save a folio with two blocks, then open the file in a fresh browser: same 
   await expect(fo(fresh, 'status')).toHaveText('Opened my folio.json. It uses the paper, orientation and units set here.');
   await expect(list(fresh)).toHaveText(before.list);
   await expect(list(fresh).nth(0)).toHaveAttribute('aria-pressed', 'true');
-  await expect(field(fresh, 'nib')).toHaveValue('2.5');
+  await expect(field(fresh, 'cols')).toHaveValue('5');
   expect(await preview(fresh)).toBe(before.preview);
+  await entry(fresh, 'Ruling lines 1').click();
+  await expect(field(fresh, 'nib')).toHaveValue('2.5');
+  await entry(fresh, 'Plait grid 2').click();
   // Opening is an edit: it is saved, byte for byte.
   expect(await stored(fresh)).toBe(before.stored);
   await fresh.reload();
