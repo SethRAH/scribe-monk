@@ -497,7 +497,7 @@ test('Fill text block: off for a letter box (one loaded with a textblock rect to
   await expect(fo(page, 'fillText')).toBeDisabled();
   // It says why, beside the button and as its description; the placed size is shown once (in the note, not the stats).
   await expect(fo(page, 'fillTextNote')).toHaveText(UI.noFillText);
-  await expect(fo(page, 'fillText')).toHaveAttribute('aria-description', UI.noFillText);
+  await expect(fo(page, 'fillText')).toHaveAccessibleDescription(UI.noFillText);
   const { L: L0, pb: box0 } = await expectConsistent(page);
   const size = strip(initial.inFolio!.statsLines!(box0.params as InitialParams, box0.box, MM.unit)[0]!);
   expect(L0.blocks.length).toBe(3);
@@ -512,7 +512,8 @@ test('Fill text block: off for a letter box (one loaded with a textblock rect to
     await entry(page, nm(i, type)).click();
     await expect(fo(page, 'fillText')).toBeEnabled();
     await expect(fo(page, 'fillTextNote')).toBeHidden();
-    await expect(fo(page, 'fillText')).not.toHaveAttribute('aria-description');
+    await expect(fo(page, 'fillText')).not.toHaveAttribute('aria-describedby');
+    await expect(fo(page, 'fillText')).toHaveAccessibleDescription('');
     await fo(page, 'fillText').click();
 
     // Assert
