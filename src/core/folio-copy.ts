@@ -121,6 +121,9 @@ export const FOLIO_UI = {
   /** A block that sizes itself to ruled lines below it (`inFolio.place`), by what it does now. */
   follows: (lines: string) => `Follows ${lines}: its size and place come from those ruled lines.`,
   free: 'Free: it stays where you put its box.',
+  /** Spoken when an edit of the block (its form, as Free, or its rect or anchor) changes what it follows: the note's news. */
+  placeNow: (name: string, lines: string | null) =>
+    lines ? `${name} now follows ${lines}.` : `${name} is now free: it stays where you put its box.`,
   looksIn:
     'This box is where it looks for ruled lines: put it over the lines it should sit on, and it takes its size from them. Turn on Free to keep it at this box instead.',
   /** Why Fill text block is off for a block that sizes itself to ruled lines (beside the button, and its description). */

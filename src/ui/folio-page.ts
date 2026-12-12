@@ -223,11 +223,33 @@ export function mountFolioPage(blocks: readonly Placeable[], seeds: Seeds): () =
         const block = b && lookup(b.type);
         if (!block) return;
         update(id, { params: block.resolve(next) });
-        commit();
+        commitEdit(id);
       },
       context: () => context(id),
     });
     mounted = { id, view };
+  };
+
+  /**
+   * What a block that sizes itself to ruled lines (`inFolio.place`) follows, as its place note says: the lines' block
+   * name, '' for free; null for any other block (or none).
+   */
+  const placeOf = (id: string | null): string | null => {
+    const pl = placedOf(id)?.place;
+    if (!pl) return null;
+    const f = pl.follows !== null ? L.blocks.find((b) => b.index === pl.follows) : undefined;
+    return f ? FOLIO_COPY.name(f.index, f.block.tab) : '';
+  };
+  /**
+   * Commit an edit of one block (its form, rect or anchor); if it changed what the block follows (Free toggled, or the
+   * box moved on or off the lines), say so in the status line, since the place note itself is not a live region.
+   */
+  const commitEdit = (id: string) => {
+    const was = placeOf(id);
+    commit();
+    const now = placeOf(id);
+    const pb = placedOf(id);
+    if (pb && was !== null && now !== null && was !== now) say(FOLIO_UI.placeNow(FOLIO_COPY.name(pb.index, pb.block.tab), now || null));
   };
 
   /** Select a block; `save` when the folio itself changed too (add, delete), not for a plain selection. */
@@ -473,7 +495,7 @@ export function mountFolioPage(blocks: readonly Placeable[], seeds: Seeds): () =
       rectError = '';
       // A 'textblock' rect is shown measured from the text block, so it becomes a numeric rect anchored there.
       update(pb.fb.id, pb.fb.rect === 'textblock' ? { rect: next, anchor: 'text' } : { rect: next });
-      commit();
+      commitEdit(pb.fb.id);
     });
   on($('anchor'), 'change', () => {
     const pb = placedOf(selected);
@@ -483,7 +505,7 @@ export function mountFolioPage(blocks: readonly Placeable[], seeds: Seeds): () =
     // Keep the block where it is on the page: re-measure its rect from the new origin.
     const r = anchor === 'page' ? { ...pb.stored } : { ...pb.stored, x: pb.stored.x - L.text.x, y: pb.stored.y - L.text.y };
     update(pb.fb.id, isRect(r) ? { anchor, rect: r } : { anchor });
-    commit();
+    commitEdit(pb.fb.id);
   });
   on($('fillText'), 'click', () => {
     if (!selected) return;
