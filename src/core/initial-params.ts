@@ -6,8 +6,8 @@
  * folio, that ruling's lines, nib and line style are used instead.
  */
 import { isBool, isOneOf } from './checks.ts';
-import { RECT_LIMIT } from './folio.ts';
 import { INITIAL_COPY } from './initial-copy.ts';
+import { RECT_LIMIT } from './page.ts';
 import { inRange, LINE_STYLES, RANGES as RULING_RANGES, RULING_DEFAULTS, type LineStyle } from './ruling-params.ts';
 import { fmtU, type Unit } from './units.ts';
 

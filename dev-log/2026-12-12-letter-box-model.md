@@ -48,6 +48,9 @@ until then nothing in the UI reaches it.
 - **Bounds against hostile files:** width at most `RECT_LIMIT`, hang at most
   100 mm, 1–20 lines, start line 1–2000, gap 0–10 nib widths. A placed rect
   that still fails `isRect` falls back to the stored rect.
+- **A free letter box has no edge pad:** its rect is the stored rect as typed,
+  so a ruling line lying exactly on one of its typed edges is not cut (only a
+  box that follows lines is grown by `EDGE_PAD`).
 - **Format stays v1.** An older open tab drops the unknown type with its usual
   note and re-saves without it (accepted in the plan).
 - Not modelled: diminuendo; initials taller than the lines beside them past

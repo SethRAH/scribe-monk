@@ -17,9 +17,9 @@ import type { BlockType, Box, Guides, Rect } from './block.ts';
 import { isOneOf } from './checks.ts';
 import { shapesBounds, type Shape } from './draw.ts';
 import { FOLIO_COPY } from './folio-copy.ts';
-import { EPS } from './geom.ts';
+import { EPS, intersect } from './geom.ts';
 import { cutShapes } from './hide.ts';
-import { fillPage, footerTop, FOOTER, MARGIN, PAPER_NAMES, PAPERS, printableArea, type Orientation, type PageSettings } from './page.ts';
+import { fillPage, footerTop, FOOTER, MARGIN, PAPER_NAMES, printableArea, RECT_LIMIT, type Orientation, type PageSettings } from './page.ts';
 import { fmtU, type Unit } from './units.ts';
 
 export const ANCHORS = ['text', 'page'] as const;
@@ -76,12 +76,7 @@ export const DEFAULT_MARGIN = 25.4;
 /** The least bottom margin: the text block must end above the footer, mm. */
 export const MIN_BOTTOM = MARGIN + FOOTER;
 
-/**
- * The largest paper side, mm. A rect's size is at most this and its position
- * within ± this: anything bigger can't be on any page, and would only cost
- * time to draw (a loaded file is untrusted).
- */
-export const RECT_LIMIT = Math.max(...Object.values(PAPERS).flat());
+export { RECT_LIMIT };
 
 /** A usable rect: finite position within ±RECT_LIMIT, size more than 0 and at most RECT_LIMIT. For parsing and (later) the rect fields. */
 export const isRect = (r: { x: unknown; y: unknown; w: unknown; h: unknown }): r is Rect =>
@@ -224,6 +219,10 @@ export function coversIn(covers: readonly Rect[], extent: Rect, x: number, y: nu
   return covers.filter((c) => overlaps(c, extent)).map((c) => ({ x: c.x - x, y: c.y - y, w: c.w, h: c.h }));
 }
 
+/** The block's drawing in a folio, box mm, before hiding: `inFolio.shapes` when it has them, else its own `shapes`. */
+const drawn = (block: BlockType<unknown>, params: unknown, box: Box): Shape[] =>
+  block.inFolio?.shapes ? block.inFolio.shapes(params, box) : block.shapes(params, box);
+
 /** What the block draws into: the rect's size for a fill block, its own size for an intrinsic one. */
 const boxOf = (block: BlockType<unknown>, params: unknown, rect: Rect): Box =>
   block.sizing === 'fill' ? { w: rect.w, h: rect.h } : block.size(params);
@@ -337,7 +336,7 @@ export function folioLayout(folio: Folio, page: Pick<PageSettings, 'paper' | 'or
   for (const pb of blocks) {
     pb.x = pb.rect.x + boxOffset(pb);
     pb.y = pb.rect.y;
-    pb.shapes = pb.errors.length ? [] : pb.block.inFolio?.shapes ? pb.block.inFolio.shapes(pb.params, pb.box) : pb.block.shapes(pb.params, pb.box);
+    pb.shapes = pb.errors.length ? [] : drawn(pb.block, pb.params, pb.box);
     pb.ink = inkOf(pb.shapes, pb.x, pb.y);
   }
 
@@ -370,8 +369,7 @@ export function folioLayout(folio: Folio, page: Pick<PageSettings, 'paper' | 'or
 // ---------- checks ----------
 
 /** Overlap with positive area (touching edges is not overlap). */
-const overlaps = (a: Rect, b: Rect): boolean =>
-  Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x) > EPS && Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y) > EPS;
+const overlaps = (a: Rect, b: Rect): boolean => intersect(a, b) !== null;
 
 /** Blocks with lines above the block at `i` (in the list), lying under its stored rect. */
 const wrongWayUp = (L: FolioLayout, i: number): PlacedBlock[] =>
@@ -380,14 +378,8 @@ const wrongWayUp = (L: FolioLayout, i: number): PlacedBlock[] =>
 /** Does `mid`'s cover hide any of `lower`'s own drawing inside `rect` (page mm)? */
 function hidesLinesIn(lower: PlacedBlock, mid: PlacedBlock, rect: Rect): boolean {
   if (!mid.cover || lower.errors.length) return false;
-  const c = mid.cover;
-  const x = Math.max(c.x, rect.x);
-  const y = Math.max(c.y, rect.y);
-  const w = Math.min(c.x + c.w, rect.x + rect.w) - x;
-  const h = Math.min(c.y + c.h, rect.y + rect.h) - y;
-  if (!(w > EPS && h > EPS)) return false;
-  const drawn = lower.block.inFolio?.shapes ? lower.block.inFolio.shapes(lower.params, lower.box) : lower.block.shapes(lower.params, lower.box);
-  return cutShapes(drawn, [{ x: x - lower.x, y: y - lower.y, w, h }]) !== null;
+  const r = intersect(mid.cover, rect);
+  return !!r && cutShapes(drawn(lower.block, lower.params, lower.box), [{ ...r, x: r.x - lower.x, y: r.y - lower.y }]) !== null;
 }
 
 /** "<its tab label> 2": the label and place in the list. */
