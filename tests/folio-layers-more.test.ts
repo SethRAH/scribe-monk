@@ -392,14 +392,12 @@ describe('plait: the 0.5 mm rule at every tile edge and corner', () => {
     }
   });
 
-  // BUG (plan mismatch at the exact threshold, float noise): the plan says a tile is hidden when a cover
-  // overlaps it by MORE than 0.5 mm. hiddenTiles compares `ov > HIDE_MIN_OVERLAP` with no tolerance, after
-  // folioLayout moves the cover into the plait's box (c.x − pb.x). Typed values that overlap by exactly
-  // 0.5 mm on the page can come out 0.5000000000000036 mm in the box and hide the tile; other values give
-  // exactly 0.5 and don't. Input: plait rect {x 33.3, y 50, w 30, h 10}, 10 mm tiles, 3 × 1; ruling above it
-  // with rect {x 3.3, y 40, w 40.5, h 30} (right edge 43.8 = tile 1's left edge 43.3 + 0.5). Expected: tile 1
-  // visible. Actual: hidden. Same for plait x 17.7 / ruling x 5.1 w 23.1, while plait x 20.1 / ruling x 3.3 w 27.3 is not.
-  it.fails('a cover reaching exactly 0.5 mm into a tile on the page never hides it, whatever the positions', () => {
+  // Fixed (was a BUG): folioLayout moves a cover into the plait's box (c.x − pb.x), which can turn an exact
+  // 0.5 mm overlap on the page into 0.5000000000000036 mm. hiddenTiles now compares with EPS
+  // (ov > HIDE_MIN_OVERLAP + EPS), so exactly 0.5 mm never hides a tile. Input: plait rect {x 33.3, y 50, w 30, h 10},
+  // 10 mm tiles, 3 × 1; ruling above it with rect {x 3.3, y 40, w 40.5, h 30} (right edge 43.8 = tile 1's left edge
+  // 43.3 + 0.5): tile 1 stays visible.
+  it('a cover reaching exactly 0.5 mm into a tile on the page never hides it, whatever the positions', () => {
     const plaitBlock = pl({ x: 33.3, y: 50, w: 30, h: 10 }, { tw: 10, th: 10, cols: 3, rows: 1 });
     const L = lay([plaitBlock, ru({ x: 3.3, y: 40, w: 40.5, h: 30 }, R_FLAT)]);
     const p = L.blocks[0]!.params as PlaitBlockParams;

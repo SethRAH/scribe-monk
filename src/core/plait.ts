@@ -1,5 +1,5 @@
 import { gray, lineSegs, polygonSegs, rectSegs, type RGB, type Shape } from './draw.ts';
-import { clipRect, type Polygon, type Pt } from './geom.ts';
+import { clipRect, EPS, type Polygon, type Pt } from './geom.ts';
 import type { CoverRect, Hidden } from './hide.ts';
 
 /** Plait grid parameters, all lengths in mm. */
@@ -136,8 +136,9 @@ export function plaitShapes(p: PlaitParams, style: PlaitStyle): Shape[] {
 
 /**
  * A cover hides a tile when it overlaps it by more than this in both
- * directions, mm (owner decision): slivers are ignored. A cover reaching
- * right across a tile counts whatever the tile's size.
+ * directions, mm (owner decision; compared with EPS, so exactly 0.5 mm never
+ * hides): slivers are ignored. A cover reaching right across a tile counts
+ * whatever the tile's size.
  */
 export const HIDE_MIN_OVERLAP = 0.5;
 
@@ -147,7 +148,8 @@ export function hiddenTiles(p: PlaitParams, covers: readonly CoverRect[]): Uint8
   const hidden = new Uint8Array(p.cols * p.rows);
   const enough = (lo: number, hi: number, c0: number, c1: number): boolean => {
     const ov = Math.min(hi, c1) - Math.max(lo, c0);
-    return ov > HIDE_MIN_OVERLAP || (ov > 0 && c0 <= lo && c1 >= hi);
+    // More than 0.5 mm, beyond float noise (a cover moved into box mm can gain ~1e-15): exactly 0.5 never hides.
+    return ov > HIDE_MIN_OVERLAP + EPS || (ov > EPS && c0 <= lo + EPS && c1 >= hi - EPS);
   };
   for (const c of covers) {
     // Only the tiles in the cover's index range (floor/ceil), never the whole grid.
