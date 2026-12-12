@@ -18,7 +18,11 @@ current item.
   moves focus to the newly selected entry, else to the first add button.
 - **Announcements** through the existing status line (`role="status"`, polite,
   `textContent` only), no second live region: a move ("Ruling lines 1 moved up
-  a layer: now Ruling lines 2, 2 of 3 in the list.", `FOLIO_UI.moved`) and a
-  delete (`FOLIO_UI.deleted`). Names count from the bottom, so a move says both
-  the old and the new name.
+  a layer. It’s now Ruling lines 2, 2 of 3 from the top.", or "…, the top
+  layer." / "…, the bottom layer." at the ends; `FOLIO_UI.moved`) and a delete
+  ("Ruling lines 2 deleted. 1 block left.", "… No blocks left.";
+  `FOLIO_UI.deleted`). Names count from the bottom, so a move says both the old
+  and the new name. Worded to be heard: no symbols or abbreviations, "a layer"
+  as on the buttons, and nothing the screen reader already says ("list",
+  "current").
 - Output, storage and the single-block tabs are unchanged.

@@ -98,8 +98,9 @@ export const FOLIO_UI = {
   /** The block list's accessible name. */
   listName: 'Blocks, top layer first',
   // ---- announced in the status line (a polite live region) ----
+  /** Spoken after a move: the old name, then the new one (names count from the bottom) and its place from the top. */
   moved: (was: string, dir: 'up' | 'down', now: string, pos: number, n: number) =>
-    `${was} moved ${dir} a layer: now ${now}, ${pos} of ${n} in the list.`,
+    `${was} moved ${dir} a layer. It’s now ${now}, ${pos === 1 ? 'the top layer' : pos === n ? 'the bottom layer' : `${pos} of ${n} from the top`}.`,
   deleted: (name: string, left: number) =>
     `${name} deleted. ${left === 0 ? 'No blocks left.' : `${left} ${left === 1 ? 'block' : 'blocks'} left.`}`,
   fillsText: 'This block fills the text block and moves with the margins. Type a position or size to place it yourself.',
