@@ -7,7 +7,7 @@ the model and output were PR 1, see `2026-12-11-folio-layers-model.md`).
 
 - **Top layer first** (owner): the block list is a reversed view. Storage and
   draw order are unchanged, so saved folios and files load as before.
-- **Move up / Move down** for the selected block: up = a higher layer (drawn
+- **Move up a layer / Move down a layer** for the selected block: up = a higher layer (drawn
   later). Each is disabled at its end of the list. The selection follows the
   moved block across the renamed entries (names count from the bottom). A
   move is a user edit: it is saved, and the layout runs again, so the snap
