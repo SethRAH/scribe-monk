@@ -118,12 +118,12 @@ export const stablePdf = (b: Buffer) =>
 export const openFile = (page: Page, name: string, body: string | Buffer) =>
   fo(page, 'fileInput').setInputFiles({ name, mimeType: 'application/json', buffer: typeof body === 'string' ? Buffer.from(body) : body });
 
-/** The list entries' aria-pressed values, top first. */
-export const pressedStates = (page: Page) => list(page).evaluateAll((els) => els.map((e) => e.getAttribute('aria-pressed')));
+/** Whether each list entry is the current one (aria-current="true"), as 'true' / 'false', top first. */
+export const currentStates = (page: Page) => list(page).evaluateAll((els) => els.map((e) => String(e.getAttribute('aria-current') === 'true')));
 
 /**
  * The page agrees with storage: the list (top first) is the exact reverse of the stored blocks,
- * exactly one entry is pressed (the one at `selectedStored`, a storage index, or none), and
+ * exactly one entry is current (the one at `selectedStored`, a storage index, or none), and
  * Move up / Move down are disabled exactly at the ends.
  */
 export async function expectListMatchesStorage(page: Page, selectedStored: number | null) {
@@ -133,7 +133,7 @@ export async function expectListMatchesStorage(page: Page, selectedStored: numbe
   if (n) await expect(list(page)).toHaveText(names);
   else await expect(list(page)).toHaveCount(0);
   const want = names.map((_, k) => String(selectedStored !== null && k === n - 1 - selectedStored));
-  await expect.poll(() => pressedStates(page)).toEqual(want);
+  await expect.poll(() => currentStates(page)).toEqual(want);
   if (selectedStored === null) {
     await expect(fo(page, 'selected')).toBeHidden();
     return;

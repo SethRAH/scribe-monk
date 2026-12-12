@@ -402,16 +402,16 @@ async function tabTo(page: Page, f: string) {
   throw new Error(`Tab never reached ${f}`);
 }
 
-test('keyboard: Tab reaches Move up / Move down; Enter and Space move; focus stays on the button; the selection is exposed (aria-pressed)', async ({ page }) => {
+test('keyboard: Tab reaches Move up / Move down; Enter and Space move; focus stays on the button; the selection is exposed (aria-current)', async ({ page }) => {
   await openFolio(page, { v: 1, blocks: [rul(10, 20), rul(20, 40), rul(30, 60)] });
   const order = [10, 20, 30];
   // Select the bottom entry with the keyboard: focus it, Enter.
   await list(page).nth(2).focus();
   await page.keyboard.press('Enter');
   await expectListMatchesStorage(page, 0);
-  // The selection is exposed to assistive tech: exactly one entry has aria-pressed="true" (no aria-current/aria-selected).
-  await expect(list(page).nth(2)).toHaveAttribute('aria-pressed', 'true');
-  await expect(fo(page, 'list').locator('[aria-pressed="true"]')).toHaveCount(1);
+  // The selection is exposed to assistive tech: exactly one entry has aria-current="true" (no aria-pressed: it is not a toggle).
+  await expect(list(page).nth(2)).toHaveAttribute('aria-current', 'true');
+  await expect(fo(page, 'list').locator('[aria-current="true"]')).toHaveCount(1);
 
   await tabTo(page, 'moveUp');
   await page.keyboard.press('Enter');
@@ -419,7 +419,7 @@ test('keyboard: Tab reaches Move up / Move down; Enter and Space move; focus sta
   expect(xs(await storedBlocks(page))).toEqual(order);
   await expectListMatchesStorage(page, 1);
   expect(await activeFo(page)).toBe('moveUp'); // focus stays on the button after a move
-  await expect(list(page).nth(1)).toHaveAttribute('aria-pressed', 'true');
+  await expect(list(page).nth(1)).toHaveAttribute('aria-current', 'true');
 
   await tabTo(page, 'moveDown');
   await page.keyboard.press('Space');

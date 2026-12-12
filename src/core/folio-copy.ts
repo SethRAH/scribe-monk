@@ -95,6 +95,13 @@ export const FOLIO_UI = {
   },
   add: (label: string) => `Add ${label.toLowerCase()}`,
   empty: 'No blocks yet. Add one below.',
+  /** The block list's accessible name. */
+  listName: 'Blocks, top layer first',
+  // ---- announced in the status line (a polite live region) ----
+  moved: (was: string, dir: 'up' | 'down', now: string, pos: number, n: number) =>
+    `${was} moved ${dir} a layer: now ${now}, ${pos} of ${n} in the list.`,
+  deleted: (name: string, left: number) =>
+    `${name} deleted. ${left === 0 ? 'No blocks left.' : `${left} ${left === 1 ? 'block' : 'blocks'} left.`}`,
   fillsText: 'This block fills the text block and moves with the margins. Type a position or size to place it yourself.',
   badRect:
     'That box can’t be used: width and height must be more than 0, and no value can be larger than the largest paper. The block stays where it was until it’s fixed.',

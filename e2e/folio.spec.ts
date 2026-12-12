@@ -57,7 +57,7 @@ test('the Folio tab: its own shell, add, select, edit, preview, download, reload
   await page.getByRole('button', { name: 'Add ruling lines' }).click();
   // Top layer first.
   await expect(list(page)).toHaveText(['Ruling lines 2', 'Plait grid 1']);
-  await expect(entry(page, 'Ruling lines 2')).toHaveAttribute('aria-pressed', 'true');
+  await expect(entry(page, 'Ruling lines 2')).toHaveAttribute('aria-current', 'true');
   await expect(fo(page, 'rectNote')).toHaveText('This block fills the text block and moves with the margins. Type a position or size to place it yourself.');
   await expect(field(page, 'nib')).toBeVisible();
   await expect(fo(page, 'blockForm').locator('[id]')).toHaveCount(0);
@@ -126,7 +126,7 @@ test('the Folio tab: its own shell, add, select, edit, preview, download, reload
   // Delete the selected block (the top layer after a reload).
   await fo(page, 'remove').click();
   await expect(list(page)).toHaveText(['Plait grid 1']);
-  await expect(list(page).nth(0)).toHaveAttribute('aria-pressed', 'true');
+  await expect(list(page).nth(0)).toHaveAttribute('aria-current', 'true');
 });
 
 test('switching tabs swaps the shells; the single-block tabs are unchanged', async ({ page }) => {

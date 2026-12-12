@@ -77,7 +77,7 @@ test('save a folio with two blocks, then open the file in a fresh browser: same 
   await open(fresh, 'my folio.json', text);
   await expect(fo(fresh, 'status')).toHaveText('Opened my folio.json. It uses the paper, orientation and units set here.');
   await expect(list(fresh)).toHaveText(before.list);
-  await expect(list(fresh).nth(0)).toHaveAttribute('aria-pressed', 'true');
+  await expect(list(fresh).nth(0)).toHaveAttribute('aria-current', 'true');
   await expect(field(fresh, 'cols')).toHaveValue('5');
   expect(await preview(fresh)).toBe(before.preview);
   await entry(fresh, 'Ruling lines 1').click();

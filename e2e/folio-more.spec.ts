@@ -85,8 +85,8 @@ test('delete: the selected block in the middle selects the next one down the lis
   await expect(fo(page, 'selName')).toHaveText('Plait grid 2');
   await fo(page, 'remove').click();
   await expect(list(page)).toHaveText(['Ruling lines 2', 'Ruling lines 1']);
-  await expect(entry(page, 'Ruling lines 1')).toHaveAttribute('aria-pressed', 'true');
-  await expect(entry(page, 'Ruling lines 2')).toHaveAttribute('aria-pressed', 'false');
+  await expect(entry(page, 'Ruling lines 1')).toHaveAttribute('aria-current', 'true');
+  await expect(entry(page, 'Ruling lines 2')).not.toHaveAttribute('aria-current');
   await expect(fo(page, 'selName')).toHaveText('Ruling lines 1');
   await expect(field(page, 'cols')).toHaveCount(0);
   await expect(field(page, 'nib')).toHaveCount(1);
@@ -95,7 +95,7 @@ test('delete: the selected block in the middle selects the next one down the lis
   // Delete the bottom one (selected): the one above is selected.
   await fo(page, 'remove').click();
   await expect(list(page)).toHaveText(['Ruling lines 1']);
-  await expect(list(page).nth(0)).toHaveAttribute('aria-pressed', 'true');
+  await expect(list(page).nth(0)).toHaveAttribute('aria-current', 'true');
 
   // Delete the only one: empty list, no selection panel, no form, downloads off, saved empty.
   await fo(page, 'remove').click();
@@ -110,7 +110,7 @@ test('delete: the selected block in the middle selects the next one down the lis
   // Adding again starts the numbering from the list, and selects the new block.
   await add(page, 'plait grid');
   await expect(list(page)).toHaveText(['Plait grid 1']);
-  await expect(list(page).nth(0)).toHaveAttribute('aria-pressed', 'true');
+  await expect(list(page).nth(0)).toHaveAttribute('aria-current', 'true');
 });
 
 test('selecting a block shows its own rect, form and preview highlight; the add buttons stop at 30 blocks', async ({ page }) => {
