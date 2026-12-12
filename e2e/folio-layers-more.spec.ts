@@ -2,8 +2,9 @@
  * Complementary tests for the folio layers UI (PR #13), beside
  * e2e/folio-layers.spec.ts: moves with 1, 2 and 30 blocks (list = reverse of
  * storage, selection by identity and form values, exactly one save per
- * move); a seeded random walk of moves, adds, deletes and selections against
- * a reference model (list, storage, selection and the drawn SVG); the delete
+ * move); a fixed walk covering every case and a short seeded random walk of
+ * moves, adds, deletes and selections against a reference model (list,
+ * storage, selection and the drawn SVG); the delete
  * selection rule; a move that changes which ruling snaps (warnings and output,
  * then back byte for byte); hiding following order (then back byte for byte,
  * SVG and PDF); the keyboard; folio files after a reorder and files saved
@@ -155,11 +156,49 @@ test(`${MAX_BLOCKS} blocks: moves at the top, the bottom and the middle; disable
 });
 const addBtnAll = async (page: Page) => [addBtn(page, 'plait'), addBtn(page, 'ruling')];
 
-// ---------------------------------------------------------------- random walk against a model
+// ---------------------------------------------------------------- walks against a model
 
-test('a seeded random walk of 50 moves, adds, deletes and selections matches a reference model (list, storage, selection, SVG)', async ({ page }) => {
-  test.slow();
-  const rand = mulberry32(20261212);
+/**
+ * The SVG download's bytes, read in the page: the walks check the drawn output after every step, and
+ * waiting for a real download event each time is what made the walk slow on CI. An init script wraps
+ * URL.createObjectURL to keep each blob's text (as a promise), and turns the anchor click for a blob URL
+ * into a no-op (no file is written). The download button builds the blob synchronously in its click
+ * handler, so right after the click the blob is there and we await its text. Other tests keep using
+ * the real download.
+ */
+type Blobs = { __blobs: Promise<string>[] };
+const captureBlobs = (page: Page) =>
+  page.addInitScript(() => {
+    const w = window as unknown as Blobs;
+    w.__blobs = [];
+    const create = URL.createObjectURL.bind(URL);
+    URL.createObjectURL = (b: Blob | MediaSource) => {
+      if (b instanceof Blob) w.__blobs.push(b.text());
+      return create(b);
+    };
+    const click = HTMLAnchorElement.prototype.click;
+    HTMLAnchorElement.prototype.click = function (this: HTMLAnchorElement) {
+      if (this.download && this.href.startsWith('blob:')) return;
+      click.call(this);
+    };
+  });
+async function capturedSvg(page: Page): Promise<string> {
+  const n = await page.evaluate(() => (window as unknown as Blobs).__blobs.length);
+  await fo(page, 'dlSvg').click();
+  expect(await page.evaluate(() => (window as unknown as Blobs).__blobs.length), 'one blob per SVG click').toBe(n + 1);
+  return page.evaluate((i) => (window as unknown as Blobs).__blobs[i]!, n);
+}
+
+type WalkOp = { op: 'select'; k: number } | { op: 'up' | 'down' | 'delete' } | { op: 'add'; type: 'plait' | 'ruling' };
+
+/**
+ * Run ops against the page and a reference model of the stored blocks (each identified by its rect x).
+ * After every op: the stored order, the list (reverse of storage), the selection (list entry, name,
+ * rect field, Move up/down enabled exactly away from the ends) and the SVG download (the branch's own
+ * code run on what was stored); every user edit is exactly one save, a selection or a disabled move none.
+ * Returns the tag of each op as it was run, for the coverage checks.
+ */
+async function walk(page: Page, ops: WalkOp[] | ((model: readonly unknown[], step: number) => WalkOp), steps = Array.isArray(ops) ? ops.length : 0) {
   type M = { type: 'plait' | 'ruling'; x: number };
   // Blocks overlap on purpose (hiding happens); the SVG oracle handles it.
   const rect = (x: number) => ({ x, y: 10 + ((x * 7) % 150), w: 40, h: 25 });
@@ -171,6 +210,7 @@ test('a seeded random walk of 50 moves, adds, deletes and selections matches a r
     model.push(m);
     seed.push({ type: m.type, anchor: 'text', rect: rect(m.x), params: m.type === 'plait' ? { tw: 6, th: 6, cols: 3, rows: 2, cord: 1.5 } : { nib: 2 } });
   }
+  await captureBlobs(page);
   await openFolio(page, { v: 1, blocks: seed });
   let sel: number | null = model.at(-1)!.x; // load: the top layer
 
@@ -185,55 +225,133 @@ test('a seeded random walk of 50 moves, adds, deletes and selections matches a r
       return;
     }
     const text = (await stored(page))!;
-    expect(await svgOf(page), step).toBe(expectedSvg(text));
+    expect(await capturedSvg(page), step).toBe(expectedSvg(text));
   };
   await check('load');
 
-  const ops: string[] = [];
-  for (let step = 0; step < 50; step++) {
-    const r = rand();
+  const tags: string[] = [];
+  for (let step = 0; step < steps; step++) {
+    const o = Array.isArray(ops) ? ops[step]! : ops(model, step);
     const i: number = sel === null ? -1 : model.findIndex((m) => m.x === sel);
+    const n = model.length;
     const w0 = await writes(page);
-    if (r < 0.25 && model.length) {
-      // Select a random entry (list position k = storage index n-1-k). Writes nothing.
-      const k = Math.floor(rand() * model.length);
-      await list(page).nth(k).click();
-      sel = model[model.length - 1 - k]!.x;
-      ops.push(`select ${sel}`);
+    let tag: string;
+    if (o.op === 'select') {
+      // List position k = storage index n-1-k. Writes nothing.
+      await list(page).nth(o.k).click();
+      sel = model[n - 1 - o.k]!.x;
+      tag = 'select';
       expect(await writes(page)).toBe(w0);
-    } else if (r < 0.5 || r < 0.75) {
-      const which = r < 0.5 ? 'up' : 'down';
-      const j = which === 'up' ? i + 1 : i - 1;
-      if (i < 0 || j < 0 || j >= model.length) {
-        if (i >= 0) await expect(which === 'up' ? up(page) : down(page)).toBeDisabled();
-        ops.push(`${which} (disabled)`);
+    } else if (o.op === 'up' || o.op === 'down') {
+      const j = o.op === 'up' ? i + 1 : i - 1;
+      const button = o.op === 'up' ? up(page) : down(page);
+      if (i < 0 || j < 0 || j >= n) {
+        expect(i, `step ${step}: ${o.op} with nothing selected`).toBeGreaterThanOrEqual(0);
+        await expect(button).toBeDisabled();
+        await button.click({ force: true });
+        expect(await writes(page)).toBe(w0);
+        tag = `${o.op} disabled at the ${o.op === 'up' ? 'top' : 'bottom'}`;
       } else {
-        await (which === 'up' ? up(page) : down(page)).click();
+        await button.click();
         [model[i], model[j]] = [model[j]!, model[i]!];
-        ops.push(`${which} ${sel}`);
         expect(await writes(page)).toBe(w0 + 1);
+        tag = j === n - 1 ? 'up to the top' : j === 0 ? 'down to the bottom' : `${o.op} in the middle`;
       }
-    } else if (r < 0.875 && model.length < MAX_BLOCKS) {
-      const m: M = { type: rand() < 0.5 ? 'plait' : 'ruling', x: next++ };
+    } else if (o.op === 'add') {
+      expect(n, `step ${step}: add at the cap`).toBeLessThan(MAX_BLOCKS);
+      const m: M = { type: o.type, x: next++ };
       await addBtn(page, m.type).click();
       model.push(m);
       sel = m.x; // a new block is the top layer and selected
       expect(await writes(page)).toBe(w0 + 1);
       for (const [f, v] of Object.entries(rect(m.x))) await fo(page, f).fill(String(v));
       await fo(page, 'list').click({ position: { x: 1, y: 1 } }); // blur the rect field
-      ops.push(`add ${m.type} ${m.x}`);
-    } else if (i >= 0) {
+      tag = n ? `add ${o.type}` : `add ${o.type} to an empty folio`;
+    } else {
+      expect(i, `step ${step}: delete with nothing selected`).toBeGreaterThanOrEqual(0);
       await remove(page).click();
       model.splice(i, 1);
       // The layer below (next down the list), else the one above.
       sel = (model[i - 1] ?? model[i])?.x ?? null;
-      ops.push(`delete → ${sel}`);
       expect(await writes(page)).toBe(w0 + 1);
-    } else ops.push('noop');
-    await check(`step ${step}: ${ops.at(-1)}`);
+      tag = n === 1 ? 'delete the last' : i === n - 1 ? 'delete the top' : i === 0 ? 'delete the bottom' : 'delete in the middle';
+    }
+    tags.push(tag);
+    await check(`step ${step}: ${tag} → ${model.map((m) => m.x).join(',')} sel ${sel}`);
   }
-  // The walk exercised every kind of step.
-  for (const kind of ['select', 'up ', 'down ', 'add', 'delete']) expect(ops.some((o) => o.startsWith(kind)), kind).toBe(true);
+  return tags;
+}
+
+/** Every kind of step the walks must cover; asserted, so a change to the sequence can't drop one quietly. */
+const ALL_TAGS = [
+  'select',
+  'up in the middle',
+  'up to the top',
+  'up disabled at the top',
+  'down in the middle',
+  'down to the bottom',
+  'down disabled at the bottom',
+  'add plait',
+  'add ruling',
+  'add ruling to an empty folio',
+  'delete the top',
+  'delete in the middle',
+  'delete the bottom',
+  'delete the last',
+];
+
+test('a fixed walk of moves, adds, deletes and selections covers every case and matches a reference model (list, storage, selection, SVG)', async ({ page }) => {
+  test.slow();
+  const U = { op: 'up' } as const;
+  const D = { op: 'down' } as const;
+  const X = { op: 'delete' } as const;
+  const sel = (k: number) => ({ op: 'select', k }) as const;
+  const add = (type: 'plait' | 'ruling') => ({ op: 'add', type }) as const;
+  // Storage order (bottom → top) after each op, by rect x; * = selected.
+  const tags = await walk(page, [
+    U, //           1 2 3 4*   (disabled at the top)
+    D, //           1 2 4* 3
+    D, //           1 4* 2 3
+    D, //           4* 1 2 3   (to the bottom)
+    D, //           4* 1 2 3   (disabled at the bottom)
+    U, //           1 4* 2 3
+    sel(0), //      1 4 2 3*
+    D, //           1 4 3* 2
+    U, //           1 4 2 3*   (to the top)
+    add('plait'), // 1 4 2 3 5*
+    add('ruling'), // 1 4 2 3 5 6*
+    sel(5), //      1* 4 2 3 5 6
+    U, //           4 1* 2 3 5 6
+    X, //           4* 2 3 5 6 (in the middle: the layer below)
+    X, //           2* 3 5 6   (the bottom: the one above)
+    sel(0), //      2 3 5 6*
+    X, //           2 3 5*     (the top)
+    X, //           2 3*
+    X, //           2*
+    X, //           (empty)
+    add('ruling'), // 7*
+  ]);
+  expect([...new Set(tags)].sort()).toEqual([...ALL_TAGS].sort());
+});
+
+test('a seeded random walk of 20 moves, adds, deletes and selections matches a reference model (list, storage, selection, SVG)', async ({ page }) => {
+  test.slow();
+  const rand = mulberry32(20261212);
+  const tags = await walk(
+    page,
+    (model) => {
+      const r = rand();
+      if (!model.length) return { op: 'add', type: rand() < 0.5 ? 'plait' : 'ruling' };
+      if (r < 0.25) return { op: 'select', k: Math.floor(rand() * model.length) };
+      if (r < 0.5) return { op: 'up' };
+      if (r < 0.75) return { op: 'down' };
+      if (r < 0.875 && model.length < MAX_BLOCKS) return { op: 'add', type: rand() < 0.5 ? 'plait' : 'ruling' };
+      return { op: 'delete' };
+    },
+    20,
+  );
+  // This seed's walk reaches every kind of step (the fixed walk covers each case; see ALL_TAGS).
+  for (const kind of ['select', 'up ', 'down ', 'add ', 'delete ']) expect(tags.some((t) => t.startsWith(kind)), kind).toBe(true);
 });
 
 // ---------------------------------------------------------------- delete selection rule
