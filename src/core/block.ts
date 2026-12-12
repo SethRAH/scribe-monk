@@ -90,14 +90,16 @@ export interface InFolio<P> {
   /**
    * Layers: the folio draws blocks in list order, and each block above this
    * one covers it (its rect plus anything it draws outside the rect). The
-   * drawing (as `inFolio.shapes`) with what lies under `covers` removed, box
-   * mm, as pure geometry (no clip paths); `all` when nothing is left
-   * visible. Called only with covers (each meets the drawing's extent, in
-   * this block's box mm). Covers that hide nothing must give the same
-   * shapes. A block without `hide` is drawn whole, and the folio warns
-   * about the overlap instead.
+   * drawing (`shapes`: what the folio has, as `inFolio.shapes` gives it)
+   * with what lies under `covers` removed, box mm, as pure geometry (no clip
+   * paths); `all` when nothing is left visible. Null when the covers hide
+   * nothing: the folio keeps `shapes` as they are (so the output is
+   * byte-identical, and nothing is rebuilt or compared). Called only with
+   * covers (each meets the drawing's extent, in this block's box mm). A
+   * block without `hide` is drawn whole, and the folio warns about the
+   * overlap instead.
    */
-  hide?(p: P, box: Box, covers: readonly CoverRect[]): Hidden;
+  hide?(p: P, box: Box, covers: readonly CoverRect[], shapes: readonly Shape[]): Hidden | null;
 }
 
 /** A block whose size comes from its own params. */

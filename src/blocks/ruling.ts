@@ -32,7 +32,7 @@ export const ruling: FillBlock<RulingParams> = {
   // Under an upper block, its lines are cut at the cover's edge (core/hide.ts).
   inFolio: {
     shapes: (p, box) => folioShapes(p, box),
-    hide: (p, box, covers) => cutShapes(folioShapes(p, box), covers),
+    hide: (_p, _box, covers, shapes) => cutShapes(shapes, covers),
     statsLines: (p, box, unit) => stats(p, box, unit, 'textblock'),
     snapHeight: (p, box) => rulingLines(p, box, 'textblock').lines.at(-1)?.base ?? null,
   },

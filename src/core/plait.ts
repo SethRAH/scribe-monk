@@ -268,12 +268,12 @@ function runs(n: number, on: (k: number) => boolean): [number, number][] {
  * corner gaps next to one are rebuilt from their visible quadrants (the
  * others keep their objects); dashed tile lines run only between two
  * visible tiles, in maximal runs; the border traces the visible tiles'
- * outline, holes included. With nothing hidden, the shapes are
- * `plaitShapes`' own.
+ * outline, holes included. Null when no tile is hidden: nothing is built,
+ * and the caller keeps `plaitShapes` as they are.
  */
-export function plaitHide(p: PlaitParams, style: PlaitStyle, covers: readonly CoverRect[]): Hidden {
+export function plaitHide(p: PlaitParams, style: PlaitStyle, covers: readonly CoverRect[]): Hidden | null {
   const hidden = hiddenTiles(p, covers);
-  if (!hidden) return { shapes: plaitShapes(p, style), all: false };
+  if (!hidden) return null;
   const { cols, rows, tw, th } = p;
   const visible = (i: number, j: number): boolean => i >= 0 && j >= 0 && i < cols && j < rows && !hidden[j * cols + i];
   const exists = (i: number, j: number): boolean => i >= 0 && j >= 0 && i < cols && j < rows;

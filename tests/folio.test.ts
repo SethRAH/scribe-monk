@@ -196,7 +196,7 @@ describe('placing blocks', () => {
     expect(w).toContain('More than one block fills the text block; the text block ends on Ruling lines 1’s lines. To change that, give the others a box of their own.');
     // Layers: ruling 2 fills the same text block over ruling 1 and hides it, except ruling 1's longer
     // extenders reaching past ruling 2's cover. Rulings hide, so no overlap warning.
-    expect(L.blocks[0]!.layered).toBe(true);
+    expect(L.blocks[0]!.shapes).not.toEqual(ruling.inFolio!.shapes!(big, L.blocks[0]!.box));
     expect(L.blocks[0]!.hidden).toBe(false);
     expect(w.some((s) => s.includes('overlap'))).toBe(false);
   });

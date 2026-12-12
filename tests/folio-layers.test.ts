@@ -23,7 +23,7 @@ import { ruling } from '../src/blocks/ruling.ts';
 import type { BlockType } from '../src/core/block.ts';
 import type { PathShape, Seg, Shape } from '../src/core/draw.ts';
 import { FOLIO_COPY } from '../src/core/folio-copy.ts';
-import { folioLayout, folioWarnings, lookupIn, parseFolio, type Folio, type FolioBlock, type Rect } from '../src/core/folio.ts';
+import { folioLayout, folioWarnings, lookupIn, parseFolio, type Folio, type FolioBlock, type PlacedBlock, type Rect } from '../src/core/folio.ts';
 import { clipRect, signedArea2, type Polygon } from '../src/core/geom.ts';
 import { cutShapes, insideCover, visibleIntervals, type CoverRect } from '../src/core/hide.ts';
 import { PAGE_DEFAULTS, type PageSettings } from '../src/core/page.ts';
@@ -44,6 +44,17 @@ const fb = (type: 'plait' | 'ruling', rect: FolioBlock['rect'], params?: unknown
   const block = type === 'plait' ? plait : ruling;
   return { id: '', type, anchor: rect === 'textblock' ? 'text' : anchor, rect, params: params ?? (block as BlockType<unknown>).resolve(block.defaults()) };
 };
+/** Did the blocks above hide something of this block (its shapes differ from its own drawing)? */
+const layered = (pb: PlacedBlock): boolean =>
+  !pb.errors.length && JSON.stringify(pb.shapes) !== JSON.stringify((pb.block.inFolio?.shapes ?? pb.block.shapes)(pb.params, pb.box));
+/** cutShapes / plaitHide with null (nothing hidden) read as "the same shapes". */
+const cut = (s: readonly Shape[], c: readonly CoverRect[]) => cutShapes(s, c) ?? { shapes: [...s], all: false };
+const hideP = (p: PlaitParams, st: PlaitStyle, c: readonly CoverRect[]) => plaitHide(p, st, c) ?? { shapes: plaitShapes(p, st), all: false };
+const rulingHide = (p: RulingParams, box: { w: number; h: number }, c: readonly CoverRect[]) => {
+  const shapes = ruling.inFolio!.shapes!(p, box);
+  return ruling.inFolio!.hide!(p, box, c, shapes) ?? { shapes, all: false };
+};
+
 const plaitP = (o: Partial<PlaitBlockParams> = {}): PlaitBlockParams => plait.resolve({ ...plait.resolve(plait.defaults()), sizeBy: 'tile', ...o });
 
 /** Straight segments of the path shapes, [x0, y0, x1, y1] (Z closes). */
@@ -94,7 +105,7 @@ describe('nothing hidden: output is byte-identical to main', () => {
     corpus.forEach(({ page: pg, folio: raw }, n) => {
       const { folio: f } = parseFolio(raw, lookup);
       const L = folioLayout(f, pg, lookup);
-      if (L.blocks.some((pb) => pb.layered)) return;
+      if (L.blocks.some(layered)) return;
       const svg = folioSvg(f, L, pg, 'file');
       expect({ n, sha256: createHash('sha256').update(svg).digest('hex'), length: svg.length }).toEqual({ n, ...golden.cases[n] });
       same++;
@@ -105,14 +116,57 @@ describe('nothing hidden: output is byte-identical to main', () => {
   it('covers that hide nothing give the same shapes: a plait under a sliver, a ruling under a touching block', () => {
     const p = plaitP({ tw: 10, th: 10, cols: 4, rows: 3 });
     const shapes = plait.shapes(p, plait.size(p));
-    const h = plait.inFolio!.hide!(p, plait.size(p), [{ x: 39.6, y: 0, w: 20, h: 30 }]);
-    expect(h).toEqual({ shapes, all: false });
+    // Null: nothing hidden, so the folio keeps the shapes it has (nothing rebuilt or compared).
+    expect(plait.inFolio!.hide!(p, plait.size(p), [{ x: 39.6, y: 0, w: 20, h: 30 }], shapes)).toBeNull();
     const box = { w: 100, h: 60 };
     const rs = ruling.inFolio!.shapes!(R, box);
-    const rh = ruling.inFolio!.hide!(R, box, [{ x: 100, y: -20, w: 30, h: 100 }]);
-    expect(rh.all).toBe(false);
-    expect(rh.shapes).toEqual(rs);
+    expect(ruling.inFolio!.hide!(R, box, [{ x: 100, y: -20, w: 30, h: 100 }], rs)).toBeNull();
   });
+});
+
+
+describe('nothing hidden: nothing rebuilt (speed)', () => {
+  // A 200 × 200 plait of 1 mm tiles on A3 under a small block that hides no tile (it sits on one tile by a sliver).
+  const big = plaitP({ tw: 1, th: 1, cols: 200, rows: 200, cord: 0.3 });
+  const a3: PageSettings = { ...page, paper: 'a3' };
+  const blocks = [fb('plait', { x: 40, y: 40, w: 200, h: 200 }, big), fb('ruling', { x: 239.6, y: 100, w: 30, h: 30 })];
+
+  it('the folio keeps the very shapes the block drew (one drawing, same array), and the SVG equals the no-hide one', () => {
+    let calls = 0;
+    let drawn: Shape[] | null = null;
+    const counted = {
+      ...plait,
+      shapes: (p: PlaitBlockParams, box: { w: number; h: number }) => {
+        calls++;
+        return (drawn = plait.shapes(p, box));
+      },
+    };
+    const L = folioLayout(folio(blocks), a3, lookupIn([counted, ruling] as BlockType<unknown>[]));
+    expect(calls).toBe(1);
+    expect(L.blocks[0]!.shapes).toBe(drawn);
+    expect(L.blocks[0]!.hidden).toBe(false);
+    const flat = lookupIn([{ ...plait, inFolio: undefined }, ruling] as BlockType<unknown>[]);
+    const f = folio(blocks);
+    expect(folioSvg(f, L, a3, 'file')).toBe(folioSvg(f, folioLayout(f, a3, flat), a3, 'file'));
+  });
+
+  it('timing budget: layout with hiding costs little more than without (was ~4× before)', () => {
+    const flat = lookupIn([{ ...plait, inFolio: undefined }, ruling] as BlockType<unknown>[]);
+    const f = folio(blocks);
+    const time = (lk: typeof lookup) => {
+      const ts: number[] = [];
+      for (let k = 0; k < 3; k++) {
+        const t0 = performance.now();
+        folioLayout(f, a3, lk);
+        ts.push(performance.now() - t0);
+      }
+      return ts.sort((x, y) => x - y)[1]!;
+    };
+    folioLayout(f, a3, lookup); // warm up
+    const without = time(flat);
+    const withHide = time(lookup);
+    expect(withHide).toBeLessThan(without * 1.5 + 20);
+  }, 60_000);
 });
 
 // ------------------------------------------------------------------ generic cut
@@ -128,7 +182,7 @@ describe('cutShapes (core/hide.ts)', () => {
   });
 
   it('cuts a line at the cover’s edges exactly; pieces outside unchanged', () => {
-    const { shapes, all } = cutShapes([line([[0, 5, 100, 5]])], [{ x: 30, y: 0, w: 20, h: 10 }]);
+    const { shapes, all } = cut([line([[0, 5, 100, 5]])], [{ x: 30, y: 0, w: 20, h: 10 }]);
     expect(all).toBe(false);
     expect(segsOf(shapes)).toEqual([
       [0, 5, 30, 5],
@@ -138,10 +192,10 @@ describe('cutShapes (core/hide.ts)', () => {
 
   it('a line lying on a cover’s edge (within EPS) is kept; one a hair inside is cut', () => {
     const s = [line([[0, 10, 100, 10]])];
-    expect(cutShapes(s, [{ x: 30, y: 0, w: 20, h: 10 }]).shapes[0]).toBe(s[0]);
-    expect(cutShapes(s, [{ x: 30, y: 10, w: 20, h: 10 }]).shapes[0]).toBe(s[0]);
-    expect(cutShapes(s, [{ x: 30, y: 10 - 1e-9 / 2, w: 20, h: 10 }]).shapes[0]).toBe(s[0]);
-    expect(segsOf(cutShapes(s, [{ x: 30, y: 0, w: 20, h: 10 + 1e-6 }]).shapes)).toHaveLength(2);
+    expect(cutShapes(s, [{ x: 30, y: 0, w: 20, h: 10 }])).toBeNull();
+    expect(cutShapes(s, [{ x: 30, y: 10, w: 20, h: 10 }])).toBeNull();
+    expect(cutShapes(s, [{ x: 30, y: 10 - 1e-9 / 2, w: 20, h: 10 }])).toBeNull();
+    expect(segsOf(cut(s, [{ x: 30, y: 0, w: 20, h: 10 + 1e-6 }]).shapes)).toHaveLength(2);
   });
 
   it('several covers, overlapping each other: one cut per hidden stretch', () => {
@@ -161,20 +215,48 @@ describe('cutShapes (core/hide.ts)', () => {
   it('a dashed line keeps its dash phase: the partial dash is drawn solid, then dashes restart on the period grid', () => {
     // Dash [2, 1.5], period 3.5 from x = 0. Cover 0..10.7: the piece starts at 10.7, phase 10.7 − 10.5 = 0.2,
     // inside a dash: solid 10.7..12.5, then dashed from 14 (the next period boundary).
-    const { shapes } = cutShapes([line([[0, 0, 50, 0]], [...ASC_DESC_DASH])], [{ x: -1, y: -1, w: 11.7, h: 2 }]);
+    const { shapes } = cut([line([[0, 0, 50, 0]], [...ASC_DESC_DASH])], [{ x: -1, y: -1, w: 11.7, h: 2 }]);
     const dashed = shapes.find((s) => s.kind === 'path' && s.style.dash) as PathShape;
     const solid = shapes.find((s) => s.kind === 'path' && !s.style.dash) as PathShape;
     const near = (segs: number[][], want: number[][]) => segs.forEach((s, m) => s.forEach((v, k) => expect(v).toBeCloseTo(want[m]![k]!, 9)));
     near(segsOf([dashed]), [[14, 0, 50, 0]]);
     near(segsOf([solid]), [[10.7, 0, 12.5, 0]]);
     // Starting in a gap: no solid piece, dashes from the boundary.
-    const gap = cutShapes([line([[0, 0, 50, 0]], [2, 1.5])], [{ x: -1, y: -1, w: 13.8, h: 2 }]).shapes;
+    const gap = cut([line([[0, 0, 50, 0]], [2, 1.5])], [{ x: -1, y: -1, w: 13.8, h: 2 }]).shapes;
     expect(gap).toHaveLength(1);
     near(segsOf(gap), [[14, 0, 50, 0]]);
     // Starting on the boundary: one dashed piece.
-    const on = cutShapes([line([[0, 0, 50, 0]], [2, 1.5])], [{ x: -1, y: -1, w: 8, h: 2 }]).shapes;
+    const on = cut([line([[0, 0, 50, 0]], [2, 1.5])], [{ x: -1, y: -1, w: 8, h: 2 }]).shapes;
     expect(on).toHaveLength(1);
     near(segsOf(on), [[7, 0, 50, 0]]);
+  });
+
+  it('dash phase is carried along a subpath: a cut on the second leg of a dashed polyline keeps the pattern', () => {
+    // M(0,0) L(10,0) L(10,20), dash [2, 1.5] (period 3.5). The second leg starts 10 mm along (phase 3: in a gap).
+    // Cover y 0..5.5 across the corner: the visible piece starts at (10, 5.5), 15.5 mm along: phase 15.5 − 14 = 1.5,
+    // in a dash: solid to 16 (10, 6), then dashed from 17.5 (10, 7.5).
+    const poly: PathShape = {
+      kind: 'path',
+      segs: [
+        { op: 'M', x: 0, y: 0 },
+        { op: 'L', x: 10, y: 0 },
+        { op: 'L', x: 10, y: 20 },
+      ],
+      style: { fill: null, stroke: [0, 0, 0], width: 0.2, dash: [2, 1.5] },
+    };
+    const h = cutShapes([poly], [{ x: 5, y: -1, w: 10, h: 6.5 }])!;
+    const dashed = segsOf(h.shapes.filter((s) => s.kind === 'path' && s.style.dash));
+    const solid = segsOf(h.shapes.filter((s) => s.kind === 'path' && !s.style.dash));
+    const near = (got: number[][], want: number[][]) => {
+      expect(got).toHaveLength(want.length);
+      got.forEach((s, m) => s.forEach((v, k) => expect(v).toBeCloseTo(want[m]![k]!, 9)));
+    };
+    // First leg: 0..5 visible, from the subpath's start (phase 0): dashed as it was.
+    near(dashed, [
+      [0, 0, 5, 0],
+      [10, 7.5, 10, 20],
+    ]);
+    near(solid, [[10, 5.5, 10, 6]]);
   });
 
   it('curves are never cut (kept whole, as the same object), even inside a cover', () => {
@@ -187,24 +269,22 @@ describe('cutShapes (core/hide.ts)', () => {
       ],
       style: { fill: null, stroke: [0, 0, 0], width: 0.2 },
     };
-    const { shapes, all } = cutShapes([curve], [{ x: -10, y: -10, w: 100, h: 100 }]);
-    expect(shapes).toHaveLength(1);
-    expect(shapes[0]).toBe(curve);
-    expect(all).toBe(false);
+    expect(cutShapes([curve], [{ x: -10, y: -10, w: 100, h: 100 }])).toBeNull();
   });
 
   it('text inside a cover is dropped, outside or on its edge kept; a filled path is dropped only when wholly inside one', () => {
     const t = (x: number, y: number): Shape => ({ kind: 'text', x, y, text: 'A', size: 7, color: [0, 0, 0] });
     const c = [{ x: 0, y: 0, w: 10, h: 10 }];
-    expect(cutShapes([t(5, 5), t(10, 5), t(15, 5)], c).shapes).toEqual([t(10, 5), t(15, 5)]);
+    expect(cut([t(5, 5), t(10, 5), t(15, 5)], c).shapes).toEqual([t(10, 5), t(15, 5)]);
     const fill = (x: number): PathShape => ({ kind: 'path', segs: [{ op: 'M', x, y: 2 }, { op: 'L', x: x + 3, y: 2 }, { op: 'L', x: x + 3, y: 5 }, { op: 'Z' }], style: { fill: [0, 0, 0], stroke: null, width: 0 } });
-    expect(cutShapes([fill(2)], c).shapes).toEqual([]);
-    expect(cutShapes([fill(8)], c).shapes).toEqual([fill(8)]);
+    expect(cut([fill(2)], c).shapes).toEqual([]);
+    expect(cut([fill(8)], c).shapes).toEqual([fill(8)]);
   });
 
   it('all: something was drawn and nothing is left', () => {
-    expect(cutShapes([line([[1, 1, 9, 9]])], [{ x: 0, y: 0, w: 10, h: 10 }])).toEqual({ shapes: [], all: true });
-    expect(cutShapes([], [{ x: 0, y: 0, w: 10, h: 10 }]).all).toBe(false);
+    expect(cut([line([[1, 1, 9, 9]])], [{ x: 0, y: 0, w: 10, h: 10 }])).toEqual({ shapes: [], all: true });
+    expect(cutShapes([], [{ x: 0, y: 0, w: 10, h: 10 }])).toBeNull();
+    expect(cutShapes([line([[1, 1, 9, 9]])], [])).toBeNull();
   });
 });
 
@@ -243,7 +323,7 @@ describe('plait: whole tiles hidden', () => {
       const gw = p.tw * p.cols;
       const gh = p.th * p.rows;
       const covers = Array.from({ length: 1 + Math.floor(rand() * 3) }, () => ({ x: (rand() - 0.2) * gw, y: (rand() - 0.2) * gh, w: rand() * gw * 0.6, h: rand() * gh * 0.6 }));
-      const { shapes, all } = plaitHide(p, S, covers);
+      const { shapes, all } = hideP(p, S, covers);
       const hidden = hiddenTiles(p, covers);
       if (!hidden) {
         expect(shapes).toEqual(plaitShapes(p, S));
@@ -275,7 +355,7 @@ describe('plait: whole tiles hidden', () => {
   it('corner gaps are rebuilt from their visible quadrants: 3 → a pentagon, 2 diagonal → two triangles, never a bow-tie', () => {
     const p: PlaitParams = { tw: 10, th: 10, cols: 2, rows: 2, cord: 1 };
     const fillOnly: PlaitStyle = { shade: 165, outline: false, tiles: false };
-    const gapsAfter = (covers: CoverRect[]) => polysOf((plaitHide(p, fillOnly, covers).shapes[0] as PathShape).segs);
+    const gapsAfter = (covers: CoverRect[]) => polysOf((hideP(p, fillOnly, covers).shapes[0] as PathShape).segs);
     // Hide the top-left tile: the centre corner (10, 10) keeps three quadrants.
     const one = gapsAfter([{ x: 0, y: 0, w: 10, h: 10 }]);
     const centre = one.filter((g) => g.some(([x, y]) => x === 10 && y === 10));
@@ -295,7 +375,7 @@ describe('plait: whole tiles hidden', () => {
 
   it('tile lines run only between visible tiles; the border frames the hole (outer ring + hole ring), corners only', () => {
     const p: PlaitParams = { tw: 10, th: 10, cols: 3, rows: 3, cord: 1 };
-    const { shapes } = plaitHide(p, { shade: null, outline: false, tiles: true }, [{ x: 10, y: 10, w: 10, h: 10 }]);
+    const { shapes } = hideP(p, { shade: null, outline: false, tiles: true }, [{ x: 10, y: 10, w: 10, h: 10 }]);
     const [lines, border] = shapes as PathShape[];
     expect(lines!.style.dash).toEqual([1, 1]);
     expect(segsOf([lines!]).sort()).toEqual(
@@ -314,7 +394,7 @@ describe('plait: whole tiles hidden', () => {
     expect(rings.map((r) => r.length).sort()).toEqual([4, 4]);
     expect(rings.flat().every(([x, y]) => [0, 10, 20, 30].includes(x) && [0, 10, 20, 30].includes(y))).toBe(true);
     // Two tiles touching only at a corner: two separate square rings.
-    const pinch = plaitHide({ ...p, cols: 2, rows: 2 }, { shade: null, outline: false, tiles: true }, [
+    const pinch = hideP({ ...p, cols: 2, rows: 2 }, { shade: null, outline: false, tiles: true }, [
       { x: 10, y: 0, w: 10, h: 10 },
       { x: 0, y: 10, w: 10, h: 10 },
     ]).shapes;
@@ -338,7 +418,7 @@ describe('ruling: lines cut completely under a cover', () => {
     const segs0 = segsOf(before);
     for (let n = 0; n < 200; n++) {
       const covers = Array.from({ length: 1 + Math.floor(rand() * 3) }, () => ({ x: rand() * 130 - 10, y: rand() * 100 - 15, w: rand() * 60, h: rand() * 40 }));
-      const { shapes } = ruling.inFolio!.hide!(P, box, covers);
+      const { shapes } = rulingHide(P, box, covers);
       const after = segsOf(shapes);
       for (const [x0, y0, x1, y1] of after)
         for (const t of [0.01, 0.5, 0.99]) expect(covers.some((c) => insideCover(c, x0 + (x1 - x0) * t, y0 + (y1 - y0) * t))).toBe(false);
@@ -352,7 +432,7 @@ describe('ruling: lines cut completely under a cover', () => {
     const { lines } = rulingLines(P, box, 'textblock');
     const k = lines[2]!;
     const cover = { x: 0, y: -20, w: 30, h: k.base + 20 };
-    const after = segsOf(ruling.inFolio!.hide!(P, box, [cover]).shapes);
+    const after = segsOf(rulingHide(P, box, [cover]).shapes);
     expect(after.some(([x0, y0, , y1]) => y0 === k.base && y1 === k.base && x0 <= 0)).toBe(true);
     expect(after.some(([x0, y0, , y1]) => y0 === k.waist && y1 === k.waist && x0 < 30)).toBe(false);
     expect(after.some(([x0, y0]) => y0 === k.waist && x0 === 30)).toBe(true);
@@ -367,8 +447,8 @@ describe('folio: covers, order and warnings', () => {
     const r: Rect = { x: 80, y: 30, w: 100, h: 100 };
     const L = folioLayout(folio([fb('plait', { x: 10, y: 10, w: 196, h: 230 }, p), fb('ruling', r)]), page, lookup);
     const [pl, ru] = L.blocks;
-    expect(ru!.layered).toBe(false);
-    expect(pl!.layered).toBe(true);
+    expect(layered(ru!)).toBe(false);
+    expect(layered(pl!)).toBe(true);
     // No plait ink strictly inside the ruling's cover.
     for (const [x0, y0, x1, y1] of segsOf(pl!.shapes))
       for (const t of [0.01, 0.5, 0.99]) expect(insideCover(ru!.cover!, pl!.x + x0 + (x1 - x0) * t, pl!.y + y0 + (y1 - y0) * t)).toBe(false);
@@ -408,8 +488,8 @@ describe('folio: covers, order and warnings', () => {
     const b = fb('ruling', { x: 70, y: 70, w: 60, h: 60 });
     const L1 = folioLayout(folio([a, b]), page, lookup);
     const L2 = folioLayout(folio([b, a]), page, lookup);
-    expect(L1.blocks.map((pb) => pb.layered)).toEqual([true, false]);
-    expect(L2.blocks.map((pb) => pb.layered)).toEqual([true, false]);
+    expect(L1.blocks.map(layered)).toEqual([true, false]);
+    expect(L2.blocks.map(layered)).toEqual([true, false]);
     expect(L1.blocks[1]!.shapes).toEqual(ruling.inFolio!.shapes!(R, { w: 60, h: 60 }));
     expect(L2.blocks[1]!.shapes).toEqual(plait.shapes(p, plait.size(p)));
   });
@@ -431,7 +511,7 @@ describe('folio: covers, order and warnings', () => {
     const p = plaitP({ tw: 10, th: 10, cols: 4, rows: 4 });
     const L = folioLayout(folio([fb('plait', { x: 40, y: 40, w: 40, h: 40 }, p), fb('ruling', { x: 40, y: 40, w: 40, h: 40 }, bad)]), page, lookup);
     expect(L.blocks[1]!.cover).toBeNull();
-    expect(L.blocks[0]!.layered).toBe(false);
+    expect(layered(L.blocks[0]!)).toBe(false);
     const flat = lookupIn([{ ...plait, inFolio: undefined }, ruling] as BlockType<unknown>[]);
     const L2 = folioLayout(folio([fb('plait', { x: 40, y: 40, w: 40, h: 40 }, p), fb('ruling', { x: 60, y: 60, w: 40, h: 40 })]), page, flat);
     expect(L2.blocks[0]!.shapes).toEqual(plait.shapes(p, plait.size(p)));

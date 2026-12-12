@@ -14,8 +14,17 @@
  * does must hide them itself). A filled straight path is not cut either: it
  * is dropped when every point is inside one cover (then all of it is, the
  * cover being convex), else kept whole.
+ *
+ * Dashes keep their place: the dash phase is measured along each subpath
+ * (from its M, across its corners), as SVG and PDF restart the pattern at
+ * each subpath. Every piece of a cut path becomes its own two-point
+ * subpath, so a piece not starting on a period boundary gets its partial
+ * pattern drawn solid (`keepPhase`). Corners of a cut dashed polyline lose
+ * their joins (no block draws one today: every dashed line drawn so far
+ * is a single segment).
  */
 import type { PathShape, PathStyle, Seg, Shape } from './draw.ts';
+import { clipSegmentT, EPS } from './geom.ts';
 
 /** A rectangle in a block's box mm: top-left x, y and size. */
 export interface CoverRect {
@@ -33,40 +42,9 @@ export interface Hidden {
   all: boolean;
 }
 
-/** Tolerance, mm (floating point only): a segment lying on a cover's edge is kept. */
-const EPS = 1e-9;
-
 /** Is the point strictly inside the cover (more than EPS from every edge)? */
 export const insideCover = (c: CoverRect, x: number, y: number): boolean =>
   x > c.x + EPS && x < c.x + c.w - EPS && y > c.y + EPS && y < c.y + c.h - EPS;
-
-/**
- * The part of the segment a→b inside the rectangle, as parameters t0 < t1 on
- * [0, 1] (Liang–Barsky), or null when none of it is.
- */
-function clipT(ax: number, ay: number, bx: number, by: number, x0: number, y0: number, x1: number, y1: number): [number, number] | null {
-  const dx = bx - ax;
-  const dy = by - ay;
-  let t0 = 0;
-  let t1 = 1;
-  const edges: [number, number][] = [
-    [-dx, ax - x0],
-    [dx, x1 - ax],
-    [-dy, ay - y0],
-    [dy, y1 - ay],
-  ];
-  for (const [p, q] of edges) {
-    if (p === 0) {
-      if (q < 0) return null;
-      continue;
-    }
-    const t = q / p;
-    if (p < 0) t0 = Math.max(t0, t);
-    else t1 = Math.min(t1, t);
-    if (t0 > t1) return null;
-  }
-  return t0 < t1 ? [t0, t1] : null;
-}
 
 /**
  * The visible pieces of segment a→b as parameter intervals on [0, 1], or
@@ -78,9 +56,10 @@ export function visibleIntervals(ax: number, ay: number, bx: number, by: number,
   const hidden: [number, number][] = [];
   for (const c of covers) {
     // Strictly inside (shrunk by EPS) decides whether it hides; the exact rectangle places the cut.
-    if (!clipT(ax, ay, bx, by, c.x + EPS, c.y + EPS, c.x + c.w - EPS, c.y + c.h - EPS)) continue;
-    const t = clipT(ax, ay, bx, by, c.x, c.y, c.x + c.w, c.y + c.h);
-    if (t) hidden.push(t);
+    const inner = clipSegmentT([ax, ay], [bx, by], { x0: c.x + EPS, y0: c.y + EPS, x1: c.x + c.w - EPS, y1: c.y + c.h - EPS });
+    if (!inner || !(inner[0] < inner[1])) continue;
+    const t = clipSegmentT([ax, ay], [bx, by], { x0: c.x, y0: c.y, x1: c.x + c.w, y1: c.y + c.h });
+    if (t && t[0] < t[1]) hidden.push(t);
   }
   if (!hidden.length) return null;
   hidden.sort((p, q) => p[0] - q[0]);
@@ -103,6 +82,8 @@ const dashCycle = (dash: readonly number[] | undefined): number[] | null => {
 };
 
 type Line = [number, number, number, number];
+/** A straight segment and how far along its subpath it starts, mm. */
+type Segment = [x0: number, y0: number, x1: number, y1: number, along: number];
 
 /**
  * A visible piece [s, e] (mm along a dashed line from its start) split so
@@ -129,20 +110,29 @@ function keepPhase(s: number, e: number, cycle: number[], solid: [number, number
   if (e - boundary > EPS) dashed.push([boundary, e]);
 }
 
-/** Straight segments of a path (M/L, with Z closing back to the subpath's start); null when it has curves. */
-function segments(segs: readonly Seg[]): Line[] | null {
-  const out: Line[] = [];
+/**
+ * Straight segments of a path (M/L, with Z closing back to the subpath's
+ * start), each with its distance along its subpath; null when it has curves.
+ */
+function segments(segs: readonly Seg[]): Segment[] | null {
+  const out: Segment[] = [];
   let start: [number, number] | null = null;
   let cur: [number, number] | null = null;
+  let along = 0;
+  const add = (x: number, y: number) => {
+    out.push([cur![0], cur![1], x, y, along]);
+    along += Math.hypot(x - cur![0], y - cur![1]);
+  };
   for (const g of segs) {
     if (g.op === 'C') return null;
     if (g.op === 'M') {
       start = cur = [g.x, g.y];
+      along = 0;
     } else if (g.op === 'L') {
-      if (cur) out.push([cur[0], cur[1], g.x, g.y]);
+      if (cur) add(g.x, g.y);
       cur = [g.x, g.y];
     } else if (start && cur) {
-      if (cur[0] !== start[0] || cur[1] !== start[1]) out.push([cur[0], cur[1], start[0], start[1]]);
+      if (cur[0] !== start[0] || cur[1] !== start[1]) add(start[0], start[1]);
       cur = start;
     }
   }
@@ -159,22 +149,24 @@ const pathOf = (lines: readonly Line[], style: PathStyle): PathShape => ({
 });
 
 /** Does the path draw anything (a segment of positive length)? */
-const drawsSomething = (s: Shape): boolean => s.kind === 'text' || (segments(s.segs) ?? [[0, 0, 1, 1]]).some(([x0, y0, x1, y1]) => Math.hypot(x1 - x0, y1 - y0) > EPS);
+const drawsSomething = (s: Shape): boolean => s.kind === 'text' || (segments(s.segs) ?? [[0, 0, 1, 1, 0]]).some(([x0, y0, x1, y1]) => Math.hypot(x1 - x0, y1 - y0) > EPS);
 
 /**
- * The shapes with everything strictly inside a cover removed. A path a
- * cover doesn't cut is returned as the same object, so covers that hide
- * nothing leave the output byte-identical. A cut path becomes open
- * two-point pieces (curves and fills are not cut: see the top). Dashed
- * pieces keep their dash phase (`keepPhase`). `all` when the shapes drew
- * something and nothing is left.
+ * The shapes with everything strictly inside a cover removed, or null when
+ * the covers hide nothing (the caller keeps its shapes as they are). Shapes
+ * a cover doesn't touch are returned as the same objects. A cut path
+ * becomes open two-point pieces (curves and fills are not cut: see the
+ * top); dashed pieces keep their dash phase along the subpath
+ * (`keepPhase`). `all` when the shapes drew something and nothing is left.
  */
-export function cutShapes(shapes: readonly Shape[], covers: readonly CoverRect[]): Hidden {
-  if (!covers.length) return { shapes: [...shapes], all: false };
+export function cutShapes(shapes: readonly Shape[], covers: readonly CoverRect[]): Hidden | null {
+  if (!covers.length) return null;
   const out: Shape[] = [];
+  let changed = false;
   for (const s of shapes) {
     if (s.kind === 'text') {
       if (!covers.some((c) => insideCover(c, s.x, s.y))) out.push(s);
+      else changed = true;
       continue;
     }
     const lines = segments(s.segs);
@@ -187,39 +179,39 @@ export function cutShapes(shapes: readonly Shape[], covers: readonly CoverRect[]
       // Filled: not cut; dropped only when wholly under one cover.
       const pts = s.segs.flatMap((g) => (g.op === 'Z' || g.op === 'C' ? [] : [[g.x, g.y] as const]));
       if (!(pts.length && covers.some((c) => pts.every(([x, y]) => insideCover(c, x, y))))) out.push(s);
+      else changed = true;
       continue;
     }
-    const cycle = dashCycle(s.style.dash);
-    const kept: Line[] = [];
-    const solid: Line[] = [];
-    let cut = false;
-    for (const [x0, y0, x1, y1] of lines) {
-      const vis = visibleIntervals(x0, y0, x1, y1, covers);
-      if (!vis) {
-        kept.push([x0, y0, x1, y1]);
-        continue;
-      }
-      cut = true;
-      const len = Math.hypot(x1 - x0, y1 - y0);
-      const at = (d: number): [number, number] => [x0 + ((x1 - x0) * d) / len, y0 + ((y1 - y0) * d) / len];
-      const pieces: [number, number][] = [];
-      const solidPieces: [number, number][] = [];
-      for (const [t0, t1] of vis) {
-        if (cycle && t0 > 0) keepPhase(t0 * len, t1 * len, cycle, solidPieces, pieces);
-        else pieces.push([t0 * len, t1 * len]);
-      }
-      for (const [a, b] of pieces) kept.push([...at(a), ...at(b)]);
-      for (const [a, b] of solidPieces) solid.push([...at(a), ...at(b)]);
-    }
-    if (!cut) {
+    const vis = lines.map(([x0, y0, x1, y1]) => visibleIntervals(x0, y0, x1, y1, covers));
+    if (vis.every((v) => v === null)) {
       out.push(s);
       continue;
     }
+    changed = true;
+    const cycle = dashCycle(s.style.dash);
+    const kept: Line[] = [];
+    const solid: Line[] = [];
+    lines.forEach(([x0, y0, x1, y1, along], m) => {
+      const len = Math.hypot(x1 - x0, y1 - y0);
+      if (!(len > 0)) return;
+      // Distance d along the subpath → point; every piece measured from the subpath's start.
+      const at = (d: number): [number, number] => [x0 + ((x1 - x0) * (d - along)) / len, y0 + ((y1 - y0) * (d - along)) / len];
+      const pieces: [number, number][] = [];
+      const solidPieces: [number, number][] = [];
+      for (const [t0, t1] of vis[m] ?? [[0, 1]]) {
+        const a = along + t0 * len;
+        const b = along + t1 * len;
+        if (cycle) keepPhase(a, b, cycle, solidPieces, pieces);
+        else pieces.push([a, b]);
+      }
+      for (const [a, b] of pieces) kept.push([...at(a), ...at(b)]);
+      for (const [a, b] of solidPieces) solid.push([...at(a), ...at(b)]);
+    });
     if (kept.length) out.push(pathOf(kept, s.style));
     if (solid.length) {
       const { dash: _dash, ...rest } = s.style;
       out.push(pathOf(solid, rest));
     }
   }
-  return { shapes: out, all: shapes.some(drawsSomething) && !out.some(drawsSomething) };
+  return changed ? { shapes: out, all: shapes.some(drawsSomething) && !out.some(drawsSomething) } : null;
 }

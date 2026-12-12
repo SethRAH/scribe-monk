@@ -17,6 +17,7 @@ import type { BlockType, Box } from './block.ts';
 import { isOneOf } from './checks.ts';
 import { shapesBounds, type Shape } from './draw.ts';
 import { FOLIO_COPY } from './folio-copy.ts';
+import { EPS } from './geom.ts';
 import { fillPage, footerTop, FOOTER, MARGIN, PAPER_NAMES, PAPERS, printableArea, type Orientation, type PageSettings } from './page.ts';
 import { fmtU, type Unit } from './units.ts';
 
@@ -92,8 +93,6 @@ export const isRect = (r: { x: unknown; y: unknown; w: unknown; h: unknown }): r
   [r.x, r.y].every((v) => typeof v === 'number' && Math.abs(v) <= RECT_LIMIT) &&
   [r.w, r.h].every((v) => typeof v === 'number' && v > 0 && v <= RECT_LIMIT);
 
-/** Tolerance for comparisons, mm (floating point only). */
-const EPS = 1e-9;
 
 export const emptyFolio = (): Folio => ({ margins: { kind: 'canon' }, blocks: [] });
 
@@ -170,8 +169,6 @@ export interface PlacedBlock {
    * hiding); null for a block with errors (it draws nothing).
    */
   cover: Rect | null;
-  /** The blocks above it hid something of it (its `inFolio.hide` cut or dropped shapes). */
-  layered: boolean;
   /** The blocks above it hide all of it. */
   hidden: boolean;
 }
@@ -197,10 +194,6 @@ const inkOf = (shapes: readonly Shape[], x: number, y: number): Rect | null => {
   const b = shapesBounds(shapes, { a: 1, b: 0, c: 0, d: 1, e: x, f: y });
   return b && { x: b.x0, y: b.y0, w: b.x1 - b.x0, h: b.y1 - b.y0 };
 };
-
-/** The same drawing (the same objects, or equal ones). */
-const sameShapes = (a: readonly Shape[], b: readonly Shape[]): boolean =>
-  a.length === b.length && a.every((s, m) => s === b[m] || JSON.stringify(s) === JSON.stringify(b[m]));
 
 /** Smallest rect holding both. */
 const union = (a: Rect, b: Rect | null): Rect => {
@@ -268,7 +261,7 @@ export function folioLayout(folio: Folio, page: Pick<PageSettings, 'paper' | 'or
     const y = rect.y;
     const errs = block.validate(params, page.unit);
     const shapes = errs.length ? [] : block.inFolio?.shapes ? block.inFolio.shapes(params, box) : block.shapes(params, box);
-    blocks.push({ index, fb, block, params, rect, box, x, y, errors: errs, shapes, ink: inkOf(shapes, x, y), cover: null, layered: false, hidden: false });
+    blocks.push({ index, fb, block, params, rect, box, x, y, errors: errs, shapes, ink: inkOf(shapes, x, y), cover: null, hidden: false });
   });
 
   // Layers: list order is draw order, last on top. From the top down, each block is hidden under the
@@ -281,13 +274,13 @@ export function folioLayout(folio: Folio, page: Pick<PageSettings, 'paper' | 'or
     if (hide && above.length) {
       const covers = coversIn(above, union(pb.rect, pb.ink), pb.x, pb.y);
       if (covers.length) {
-        const h = hide(pb.params, pb.box, covers);
-        if (!sameShapes(h.shapes, pb.shapes)) {
+        // Null: nothing hidden, the shapes stay as they are (same objects, byte-identical output).
+        const h = hide(pb.params, pb.box, covers, pb.shapes);
+        if (h) {
           pb.shapes = h.shapes;
           pb.ink = inkOf(h.shapes, pb.x, pb.y);
-          pb.layered = true;
+          pb.hidden = h.all;
         }
-        pb.hidden = h.all;
       }
     }
     pb.cover = union(pb.rect, pb.ink);

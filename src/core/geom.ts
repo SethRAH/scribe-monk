@@ -1,3 +1,6 @@
+/** Tolerance for geometric comparisons, mm (floating point only). Shared by the ruling, the folio and hiding. */
+export const EPS = 1e-9;
+
 /** A 2-D point in mm. */
 export type Pt = [number, number];
 export type Polygon = Pt[];
@@ -11,6 +14,40 @@ export function signedArea2(poly: readonly Pt[]): number {
     area += a[0] * b[1] - b[0] * a[1];
   }
   return area;
+}
+
+/**
+ * The part of the segment a→b inside the rectangle [x0,x1]×[y0,y1], as
+ * parameters t0 ≤ t1 on [0, 1] (Liang–Barsky), or null when none of it is.
+ * The one segment clipper: the ruling's `clipSegment` and the folio's cuts
+ * (core/hide.ts) both use it.
+ */
+export function clipSegmentT(
+  a: readonly [number, number],
+  b: readonly [number, number],
+  r: { x0: number; y0: number; x1: number; y1: number },
+): [number, number] | null {
+  const dx = b[0] - a[0];
+  const dy = b[1] - a[1];
+  let t0 = 0;
+  let t1 = 1;
+  const edges: [number, number][] = [
+    [-dx, a[0] - r.x0],
+    [dx, r.x1 - a[0]],
+    [-dy, a[1] - r.y0],
+    [dy, r.y1 - a[1]],
+  ];
+  for (const [pp, q] of edges) {
+    if (pp === 0) {
+      if (q < 0) return null;
+      continue;
+    }
+    const t = q / pp;
+    if (pp < 0) t0 = Math.max(t0, t);
+    else t1 = Math.min(t1, t);
+    if (t0 > t1) return null;
+  }
+  return [t0, t1];
 }
 
 type Inside = (p: Pt) => boolean;

@@ -16,7 +16,11 @@ The UI (move up / down, layer labels) is PR 2.
   they reach its rect ∪ ink, so a ruling's ascenders outside its rect are cut
   too. They are not cut to that extent: a cut would add an edge, and ink on a
   cover's edge is kept.
-- **Contract.** `inFolio.hide(p, box, covers) → { shapes, all }`. `all`
+- **Contract.** `inFolio.hide(p, box, covers, shapes) → { shapes, all } | null`.
+  Null means nothing is hidden: the folio keeps the shapes it has, with no
+  rebuild and no comparison. (After review: rebuilding and JSON-comparing a
+  200 × 200 plait under a small block made every layout ~4× slower; a test
+  now pins one drawing and the same array, with a loose timing budget.) `all`
   (nothing left visible) drives the new "completely hidden" warning; an empty
   result alone can't (a plait with cord ≥ max and tile lines off draws nothing
   from visible tiles). Confirmed with Plan bot.
@@ -29,7 +33,8 @@ The UI (move up / down, layer labels) is PR 2.
 - **Ruling: lines cut completely** (owner) by the generic `cutShapes`
   (`core/hide.ts`): straight segments only, cut ends on the cover's edge, a
   line on an edge kept, dash phase kept (the partial dash drawn solid, then
-  dashes from the next period boundary). Curves are never cut (kept whole);
+  dashes from the next period boundary; the phase is measured along the
+  subpath, across corners). Curves are never cut (kept whole);
   text inside a cover is dropped.
 - **Warnings.** Overlap only when the lower block has no `hide`; "completely
   hidden" when `all`; off page / near edge use the ink after hiding.
