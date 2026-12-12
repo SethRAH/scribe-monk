@@ -647,6 +647,6 @@ describe('folio files (readFolioFile)', () => {
 describe('generic folio modules', () => {
   it.each(['src/core/folio.ts', 'src/core/folio-copy.ts', 'src/render/folio-output.ts', 'src/ui/folio-page.ts', 'src/core/hide.ts'])('%s never names a block', (file) => {
     const src = readFileSync(new URL(`../${file}`, import.meta.url), 'utf8');
-    expect(src).not.toMatch(/plait|\bcords?\b|\btiles?\b|ruling|\bnib|ladder|baseline|ascender|descender/i);
+    expect(src).not.toMatch(/plait|\bcords?\b|\btiles?\b|ruling|\bnib|ladder|baseline|ascender|descender|\binitial\b|letter box|waistline/i);
   });
 });

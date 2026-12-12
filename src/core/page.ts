@@ -13,6 +13,13 @@ export const PAPERS = {
 
 export type Paper = keyof typeof PAPERS;
 
+/**
+ * The largest paper side, mm. A rect's size is at most this and its position
+ * within ± this: anything bigger can't be on any page, and would only cost
+ * time to draw (a loaded file is untrusted).
+ */
+export const RECT_LIMIT = Math.max(...Object.values(PAPERS).flat());
+
 /** Paper names as the page shows them (the paper select in index.html, captions). */
 export const PAPER_NAMES: Readonly<Record<Paper, string>> = { letter: 'Letter', a4: 'A4', legal: 'Legal', a3: 'A3', tabloid: 'Tabloid' };
 export type Orientation = 'portrait' | 'landscape';

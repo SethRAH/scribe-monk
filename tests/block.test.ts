@@ -132,14 +132,23 @@ describe('generic page modules', () => {
     'src/ui/storage.ts',
     'src/ui/download.ts',
     'src/ui/router.ts',
-  ])('%s never names the plait', (file) => {
+  ])('%s never names the plait or the letter box', (file) => {
     const src = readFileSync(new URL(`../${file}`, import.meta.url), 'utf8');
     expect(src).not.toMatch(/plait|\bcords?\b|\btiles?\b/i); // ("record" is fine)
+    expect(src).not.toMatch(/letter box|initial-|InitialParams|['"]initial['"]|blocks\/initial/i); // ("the initial bundle" is fine)
   });
 });
 
 describe('plait block code', () => {
-  it.each(['src/blocks/plait.ts', 'src/ui/plait-form.ts', 'src/core/sizing.ts', 'src/core/plait-params.ts'])(
+  it.each([
+    'src/blocks/plait.ts',
+    'src/ui/plait-form.ts',
+    'src/core/sizing.ts',
+    'src/core/plait-params.ts',
+    'src/blocks/initial.ts',
+    'src/core/initial.ts',
+    'src/core/initial-params.ts',
+  ])(
     '%s never reads paper or orientation (the page supplies avail)',
     (file) => {
       const src = readFileSync(new URL(`../${file}`, import.meta.url), 'utf8');

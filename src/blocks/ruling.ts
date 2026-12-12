@@ -8,7 +8,7 @@ import type { Box, FillBlock } from '../core/block.ts';
 import { cutShapes } from '../core/hide.ts';
 import { RULING_COPY } from '../core/ruling-copy.ts';
 import { parseRulingParams, RULING_DEFAULTS, validateRuling, type RulingParams } from '../core/ruling-params.ts';
-import { rulingLines, rulingShapes, type RulingFit } from '../core/ruling.ts';
+import { ruledSpan, rulingLines, rulingShapes, type RulingFit } from '../core/ruling.ts';
 import type { Unit } from '../core/units.ts';
 
 export const ruling: FillBlock<RulingParams> = {
@@ -35,6 +35,13 @@ export const ruling: FillBlock<RulingParams> = {
     hide: (_p, _box, covers, shapes) => cutShapes(shapes, covers),
     statsLines: (p, box, unit) => stats(p, box, unit, 'textblock'),
     snapHeight: (p, box) => rulingLines(p, box, 'textblock').lines.at(-1)?.base ?? null,
+    // A letter box above it is sized to these lines: the same text-block fit and span as the folio's drawing.
+    guides: (p, box) => {
+      const { lines } = rulingLines(p, box, 'textblock');
+      if (!lines.length) return null;
+      const { x0, x1 } = ruledSpan({ ...p, ladder: false }, box);
+      return { lines, x0, x1, nib: p.nib, lineStyle: p.lineStyle };
+    },
   },
 };
 

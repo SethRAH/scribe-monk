@@ -1,6 +1,19 @@
 /** Tolerance for geometric comparisons, mm (floating point only). Shared by the ruling, the folio and hiding. */
 export const EPS = 1e-9;
 
+/**
+ * The overlap of two rectangles (top-left x, y and size, mm), or null when
+ * it has no positive area (more than EPS each way; touching edges is not
+ * overlap).
+ */
+export function intersect<R extends { x: number; y: number; w: number; h: number }>(a: R, b: R): { x: number; y: number; w: number; h: number } | null {
+  const x = Math.max(a.x, b.x);
+  const y = Math.max(a.y, b.y);
+  const w = Math.min(a.x + a.w, b.x + b.w) - x;
+  const h = Math.min(a.y + a.h, b.y + b.h) - y;
+  return w > EPS && h > EPS ? { x, y, w, h } : null;
+}
+
 /** A 2-D point in mm. */
 export type Pt = [number, number];
 export type Polygon = Pt[];

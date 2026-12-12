@@ -59,6 +59,10 @@ All geometry is in **millimetres**; inches are a display unit only (`src/core/un
     `fit`: `'extenders'` (default; the ruling page: whole lines inside the box) or `'textblock'` (the folio:
     line 1's waistline at the top, last baseline inside, ascenders/descenders hang outside).
   - `ruling-params.ts` — `RulingParams`, defaults, presets, parse, validate.
+  - `initial.ts` — the letter box's geometry: `letterBox(p, lines, x0, nib)` (outline, the rect it takes = outline
+    grown by `EDGE_PAD` (10·EPS) plus the gap, lines spanned, clamping), `ownPage` / `initialShapes` (its tab:
+    start + k + 1 lines, extenders fit, lines starting at `hang`, cut under the box and gap). `initial-params.ts`
+    (params, parse, validate; its own nib and heights use the ruling's ranges), `initial-copy.ts` (all its wording).
   - `ruling-copy.ts` — **all** the ruling's wording, form labels included (the form fills
     `data-l` slots in `template#form-ruling` from it).
   - `draw.ts` — the drawing IR (below), transforms, `shapesBounds` (ink extent).
@@ -69,7 +73,7 @@ All geometry is in **millimetres**; inches are a display unit only (`src/core/un
     types, margins (`canon` default, `equal`, `custom`) and the text block, `folioLayout` (places
     blocks, snaps the text block), `folioWarnings`, `folioCaption`, `parseFolio`/`serializeFolio`, `readFolioFile` (folio files).
     `folio-copy.ts` — its wording. See Blocks, "Folio".
-- **`src/blocks/`** — block implementations (`plait.ts`, `ruling.ts`), pure like `core/`.
+- **`src/blocks/`** — block implementations (`plait.ts`, `ruling.ts`, `initial.ts`: the letter box), pure like `core/`.
 - **`src/render/`** — backends that consume the IR: `svg.ts`, `pdf.ts` (written
   against a `PdfSink` subset of jsPDF, so tests can pass a recorder), and
   `block-output.ts`, which composes any block + decorations into SVG / PDF output;
@@ -85,8 +89,8 @@ All geometry is in **millimetres**; inches are a display unit only (`src/core/un
 
 ### Blocks
 
-A **block** is one kind of drawing a page can place (the plait and ruling lines
-now; an initial-letter box next). The page around it — unit, paper, orientation,
+A **block** is one kind of drawing a page can place (the plait, ruling lines and
+the letter box; the letter box has no tab or form yet: PR 2 adds it to `tools.ts`). The page around it — unit, paper, orientation,
 scale to fit, preview, stats/errors/warnings, caption + check bar, downloads,
 saving — is generic and knows no block by name.
 
@@ -127,7 +131,10 @@ page. Every method except `parse`/`resolve` takes *resolved* params.
   `hide(p, box, covers, shapes)` → `{ shapes, all }` or null (layers: the drawing with
   what lies under the upper blocks' covers removed, box mm, no clip paths; null when
   nothing is hidden, so the folio keeps its shapes without rebuilding or comparing;
-  `all` = nothing left visible). The
+  `all` = nothing left visible); `guides(p, box)` → `Guides` `{ lines: {asc, waist, base, desc}[], x0, x1, nib,
+  lineStyle }` | null (lower side: lines another block can be sized to; the ruling's text-block lines); `place(p,
+  stored, guides | null)` → `{ rect, params, warnings? }` (upper side, page mm: the letter box sizes itself to the
+  lines; null guides → `stored`; warnings in its own words, the folio adds its name). The
   ruling's: text-block fit, no nib ladder, snap to the last baseline, lines cut at
   the covers (`cutShapes`). The plait's `hide`: whole tiles (`plaitHide`,
   `HIDE_MIN_OVERLAP` 0.5 mm in both directions, in `core/plait.ts`). Only the
@@ -192,7 +199,12 @@ de Graaf: top/inner = h/9, w/9; bottom/outer = 2h/9, 2w/9; a single sheet is a r
 inner = left), equal or custom; the bottom margin must be at least `MARGIN + FOOTER`
 (errors). The first fill block with `inFolio.snapHeight` whose rect is 'textblock',
 is valid and has a usable height moves the text block's bottom up to its last
-baseline (bottom margin grows). Rects are bounded (`isRect`: position within
+baseline (bottom margin grows). **Placing** (plan-bot `scribe-monk-letter-box.md`): `folioLayout` runs rects →
+placing (bottom to top; a block with `place` gets the `guides` of the nearest block below with no errors and at
+least one line whose rect overlaps its stored rect; no link is stored) → box, x/y, shapes, ink → layers.
+`PlacedBlock.rect` is the placed rect, `PlacedBlock.stored` the user's (the folio page's fields and anchor change
+use `stored`; the preview outline and `avail` use `rect`); `PlacedBlock.place` says what it follows (`follows`,
+`unusable`, `unfit`, `warnings`); a placed rect failing `isRect` makes it free at `stored`. Rects are bounded (`isRect`: position within
 ±`RECT_LIMIT`, size in (0, `RECT_LIMIT`], the largest paper side), and
 `slantLines` caps at `MAX_SLANT_LINES`, so a loaded file can't hang the tab. A fill
 block draws into its rect; an intrinsic block keeps its own size, centred across its
@@ -207,7 +219,8 @@ byte-identical (`tests/fixtures/folio-output-main.json`, from main's code). Plac
 problems are **warnings**, measured on rect ∪ ink (after hiding): larger than its rect,
 off the page, within `NEAR_EDGE` (5 mm) of the edge, into the footer, completely hidden
 by the blocks above, overlapping (only when the lower block has no `hide`), more than
-one block snapping. Output: blocks in list order, then one caption ("Folio · paper · margins ·
+one block snapping; placing: under a block with lines ("move it above", instead of overlap), not over one, the one
+there unusable, unfit, its own warnings, a block between it and its lines covering them. Output: blocks in list order, then one caption ("Folio · paper · margins ·
 n blocks") + check bar; no clip paths (hiding is geometry). `parseFolio(raw, lookup)` never throws, drops
 unknown types (with a note), caps at `MAX_BLOCKS` (30), regenerates ids, parses each
 block's params with its own `parse`.
@@ -308,6 +321,9 @@ generators; don't add shape kinds without a reason.
 - `tests/folio-layers.test.ts` — layers: byte-identity with main where nothing is hidden, `cutShapes`
   (cut ends, edges kept, dash phase, curves, text), plait tiles (0.49 / 0.51 mm, no ink in a hidden tile,
   gaps of visible tiles unchanged, corner pieces, border rings), ruling cuts, covers incl. ink, order swap, warnings.
+- `tests/initial.test.ts` — the letter box: contract, hostile params, its own page (exact cut shapes), following a
+  ruling (waist/asc, base/desc, within 10·EPS; width, hang, gap in the ruling's nibs), no lines on its edges, dash
+  phase, free fallback and every placing warning, margin change / snap keep it still, re-save byte-identical.
 - `tests/page-prefs.test.ts` — shared page settings: seeding from old plait saves (whole re-save corpus), shared key wins,
   plait mirrors it on its saves only, routes.
 - `tests/plait-settings.ts` — helper: the pre-block whole-record API (`Settings`, `parseSettings`, `plaitSvg`, …) as thin joins over the new modules.
@@ -330,7 +346,7 @@ the test, not a fixture refresh.
 
 ## Saved settings
 
-Keys: **`scribe-monk:plait:v1`**, **`scribe-monk:ruling:v1`**, **`scribe-monk:folio:v1`**
+Keys: **`scribe-monk:plait:v1`**, **`scribe-monk:ruling:v1`**, **`scribe-monk:initial:v1`** (from PR 2), **`scribe-monk:folio:v1`**
 (the Folio tab, `serializeFolio` JSON), and the shared **`scribe-monk:page:v1`** (see Blocks, "Shared page settings"). Namespaced because the
 `sethrah.github.io` origin is shared with other projects. `parseRecord` / `parsePlaitParams` validate
 field by field and fall back to defaults for anything invalid (split/join: see Blocks). The sizing fields

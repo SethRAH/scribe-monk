@@ -13,24 +13,19 @@
  * page's top-left (pieces in the margins). Rect 'textblock' is the text
  * block itself, following margin changes.
  */
-import type { BlockType, Box } from './block.ts';
+import type { BlockType, Box, Guides, Rect } from './block.ts';
 import { isOneOf } from './checks.ts';
 import { shapesBounds, type Shape } from './draw.ts';
 import { FOLIO_COPY } from './folio-copy.ts';
-import { EPS } from './geom.ts';
-import { fillPage, footerTop, FOOTER, MARGIN, PAPER_NAMES, PAPERS, printableArea, type Orientation, type PageSettings } from './page.ts';
+import { EPS, intersect } from './geom.ts';
+import { cutShapes } from './hide.ts';
+import { fillPage, footerTop, FOOTER, MARGIN, PAPER_NAMES, printableArea, RECT_LIMIT, type Orientation, type PageSettings } from './page.ts';
 import { fmtU, type Unit } from './units.ts';
 
 export const ANCHORS = ['text', 'page'] as const;
 export type Anchor = (typeof ANCHORS)[number];
 
-/** A rectangle, mm: top-left x, y and size. */
-export interface Rect {
-  x: number;
-  y: number;
-  w: number;
-  h: number;
-}
+export type { Rect } from './block.ts';
 
 export interface FolioBlock {
   /** Unique within the folio; regenerated on load, never trusted from a file. */
@@ -81,12 +76,7 @@ export const DEFAULT_MARGIN = 25.4;
 /** The least bottom margin: the text block must end above the footer, mm. */
 export const MIN_BOTTOM = MARGIN + FOOTER;
 
-/**
- * The largest paper side, mm. A rect's size is at most this and its position
- * within ± this: anything bigger can't be on any page, and would only cost
- * time to draw (a loaded file is untrusted).
- */
-export const RECT_LIMIT = Math.max(...Object.values(PAPERS).flat());
+export { RECT_LIMIT };
 
 /** A usable rect: finite position within ±RECT_LIMIT, size more than 0 and at most RECT_LIMIT. For parsing and (later) the rect fields. */
 export const isRect = (r: { x: unknown; y: unknown; w: unknown; h: unknown }): r is Rect =>
@@ -150,8 +140,12 @@ export interface PlacedBlock {
   block: BlockType<unknown>;
   /** Resolved params. */
   params: unknown;
-  /** The block's rect on the page, page mm. */
+  /** The block's rect on the page, page mm: where it was placed (`InFolio.place`), else its stored rect. */
   rect: Rect;
+  /** The user's rect on the page (`fb.rect` made absolute), page mm; the same as `rect` unless the block was placed. */
+  stored: Rect;
+  /** How a block with `InFolio.place` was placed; null for any other block. */
+  place: Placing | null;
   /** What the block draws into: the rect's size for a fill block, its own size for an intrinsic one. */
   box: Box;
   /** Where the box's top-left is on the page, page mm (intrinsic: centred across the rect, at its top). */
@@ -171,6 +165,18 @@ export interface PlacedBlock {
   cover: Rect | null;
   /** The blocks above it hide all of it. */
   hidden: boolean;
+}
+
+/** How a block that places itself (`InFolio.place`) was placed. */
+export interface Placing {
+  /** The block (its place in `folio.blocks`) whose lines it follows, or null when it is a free box at its stored rect. */
+  follows: number | null;
+  /** Free because the nearest block with lines under its stored rect has errors or no lines: that block's place, else null. */
+  unusable: number | null;
+  /** It had lines to follow, but the rect it asked for can't be used (`isRect`), so it is a free box. */
+  unfit: boolean;
+  /** The block's own warnings about its placing (its words; the folio adds its name). */
+  warnings: string[];
 }
 
 export interface FolioLayout {
@@ -213,6 +219,25 @@ export function coversIn(covers: readonly Rect[], extent: Rect, x: number, y: nu
   return covers.filter((c) => overlaps(c, extent)).map((c) => ({ x: c.x - x, y: c.y - y, w: c.w, h: c.h }));
 }
 
+/** The block's drawing in a folio, box mm, before hiding: `inFolio.shapes` when it has them, else its own `shapes`. */
+const drawn = (block: BlockType<unknown>, params: unknown, box: Box): Shape[] =>
+  block.inFolio?.shapes ? block.inFolio.shapes(params, box) : block.shapes(params, box);
+
+/** What the block draws into: the rect's size for a fill block, its own size for an intrinsic one. */
+const boxOf = (block: BlockType<unknown>, params: unknown, rect: Rect): Box =>
+  block.sizing === 'fill' ? { w: rect.w, h: rect.h } : block.size(params);
+
+/** How far the box's left edge is from the rect's (intrinsic: centred across it). */
+const boxOffset = (pb: Pick<PlacedBlock, 'block' | 'rect' | 'box'>): number => (pb.block.sizing === 'fill' ? 0 : (pb.rect.w - pb.box.w) / 2);
+
+/** Guides from a block's box mm moved to the page (box top-left at x, y). */
+const guidesOnPage = (g: Guides, x: number, y: number): Guides => ({
+  ...g,
+  lines: g.lines.map((l) => ({ asc: l.asc + y, waist: l.waist + y, base: l.base + y, desc: l.desc + y })),
+  x0: g.x0 + x,
+  x1: g.x1 + x,
+});
+
 /** Does this block fill the text block and want to snap it (a fill block with `inFolio.snapHeight`)? */
 const snaps = (fb: FolioBlock, block: BlockType<unknown> | undefined): block is BlockType<unknown> =>
   fb.rect === 'textblock' && block?.sizing === 'fill' && !!block.inFolio?.snapHeight;
@@ -222,6 +247,16 @@ const snaps = (fb: FolioBlock, block: BlockType<unknown> | undefined): block is 
  * `inFolio.snapHeight`) fills the text block, the first such block in draw
  * order moves the text block's bottom up to the height it uses and the
  * bottom margin grows by the rest; every 'textblock' rect follows.
+ *
+ * Then, in order: each block's stored rect; placing, bottom to top: a
+ * block with `inFolio.place` is handed the lines (`inFolio.guides`, moved to
+ * page mm) of the nearest block below it whose rect lies under its stored
+ * rect and that has no errors and at least one line (no link is stored, so
+ * reordering, deleting and reloading can't leave one dangling), and takes
+ * the rect it returns (a rect that fails `isRect` makes it a free box at its
+ * stored rect); then each block's box, drawing and ink; then the layers.
+ * The snap only moves the text block's bottom, so the lines placing follows
+ * don't move with it.
  */
 export function folioLayout(folio: Folio, page: Pick<PageSettings, 'paper' | 'orient' | 'unit'>, lookup: BlockLookup): FolioLayout {
   const { pw, ph, orient } = folioSheet(page);
@@ -245,24 +280,65 @@ export function folioLayout(folio: Folio, page: Pick<PageSettings, 'paper' | 'or
       break;
     }
 
+  // 1. Rects: each known block's stored rect on the page, its params resolved and checked.
   const blocks: PlacedBlock[] = [];
   folio.blocks.forEach((fb, index) => {
     const block = lookup(fb.type);
     if (!block) return;
     const params = block.resolve(fb.params);
-    const rect: Rect =
+    const stored: Rect =
       fb.rect === 'textblock'
         ? { ...text }
         : fb.anchor === 'text'
           ? { x: text.x + fb.rect.x, y: text.y + fb.rect.y, w: fb.rect.w, h: fb.rect.h }
           : { ...fb.rect };
-    const box: Box = block.sizing === 'fill' ? { w: rect.w, h: rect.h } : block.size(params);
-    const x = block.sizing === 'fill' ? rect.x : rect.x + (rect.w - box.w) / 2;
-    const y = rect.y;
-    const errs = block.validate(params, page.unit);
-    const shapes = errs.length ? [] : block.inFolio?.shapes ? block.inFolio.shapes(params, box) : block.shapes(params, box);
-    blocks.push({ index, fb, block, params, rect, box, x, y, errors: errs, shapes, ink: inkOf(shapes, x, y), cover: null, hidden: false });
+    const errors = block.validate(params, page.unit);
+    const box = boxOf(block, params, stored);
+    blocks.push({ index, fb, block, params, rect: stored, stored, place: null, box, x: 0, y: 0, errors, shapes: [], ink: null, cover: null, hidden: false });
   });
+
+  // 2. Placing, bottom to top, so each block sees the final rect of the blocks under it.
+  for (const [k, pb] of blocks.entries()) {
+    const place = pb.block.inFolio?.place;
+    if (!place) continue;
+    const placing: Placing = { follows: null, unusable: null, unfit: false, warnings: [] };
+    pb.place = placing;
+    if (pb.errors.length) continue;
+    let guides: Guides | null = null;
+    // The nearest block below with lines whose rect lies under the stored rect; one with errors or no lines is passed over.
+    for (let j = k - 1; j >= 0 && !guides; j--) {
+      const lower = blocks[j]!;
+      const of = lower.block.inFolio?.guides;
+      if (!of || !overlaps(lower.rect, pb.stored)) continue;
+      const g = lower.errors.length ? null : of(lower.params, lower.box);
+      if (g && g.lines.length) {
+        guides = guidesOnPage(g, lower.rect.x + boxOffset(lower), lower.rect.y);
+        placing.follows = lower.index;
+      } else placing.unusable ??= lower.index;
+    }
+    if (guides) placing.unusable = null;
+    const r = place(pb.params, pb.stored, guides);
+    if (guides && !(isRect(r.rect) && [r.rect.x, r.rect.y, r.rect.w, r.rect.h].every(Number.isFinite))) {
+      // The lines asked for a rect no page could hold: a free box at the stored rect instead.
+      const free = place(pb.params, pb.stored, null);
+      Object.assign(placing, { unfit: true, follows: null });
+      pb.rect = { ...free.rect };
+      pb.params = free.params;
+    } else {
+      pb.rect = { ...r.rect };
+      pb.params = r.params;
+      placing.warnings = [...(r.warnings ?? [])];
+    }
+    pb.box = boxOf(pb.block, pb.params, pb.rect);
+  }
+
+  // 3. Each block's box on the page, its drawing and its ink.
+  for (const pb of blocks) {
+    pb.x = pb.rect.x + boxOffset(pb);
+    pb.y = pb.rect.y;
+    pb.shapes = pb.errors.length ? [] : drawn(pb.block, pb.params, pb.box);
+    pb.ink = inkOf(pb.shapes, pb.x, pb.y);
+  }
 
   // Layers: list order is draw order, last on top. From the top down, each block is hidden under the
   // covers of the blocks above it, then its own cover (rect plus ink left after hiding) joins them.
@@ -293,8 +369,18 @@ export function folioLayout(folio: Folio, page: Pick<PageSettings, 'paper' | 'or
 // ---------- checks ----------
 
 /** Overlap with positive area (touching edges is not overlap). */
-const overlaps = (a: Rect, b: Rect): boolean =>
-  Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x) > EPS && Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y) > EPS;
+const overlaps = (a: Rect, b: Rect): boolean => intersect(a, b) !== null;
+
+/** Blocks with lines above the block at `i` (in the list), lying under its stored rect. */
+const wrongWayUp = (L: FolioLayout, i: number): PlacedBlock[] =>
+  L.blocks.slice(i + 1).filter((up) => up.block.inFolio?.guides && overlaps(up.rect, L.blocks[i]!.stored));
+
+/** Does `mid`'s cover hide any of `lower`'s own drawing inside `rect` (page mm)? */
+function hidesLinesIn(lower: PlacedBlock, mid: PlacedBlock, rect: Rect): boolean {
+  if (!mid.cover || lower.errors.length) return false;
+  const r = intersect(mid.cover, rect);
+  return !!r && cutShapes(drawn(lower.block, lower.params, lower.box), [{ ...r, x: r.x - lower.x, y: r.y - lower.y }]) !== null;
+}
 
 /** "<its tab label> 2": the label and place in the list. */
 const nameOf = (pb: PlacedBlock): string => FOLIO_COPY.name(pb.index, pb.block.tab);
@@ -305,7 +391,11 @@ const nameOf = (pb: PlacedBlock): string => FOLIO_COPY.name(pb.index, pb.block.t
  * completely hidden by the blocks above it; two blocks overlapping where
  * the lower one can't hide what is under the upper (no `inFolio.hide`);
  * more than one block snapping the text block. Each block is measured by
- * its rect and its ink (after hiding) together.
+ * its rect and its ink (after hiding) together. For a block that places
+ * itself (`inFolio.place`): under a block with lines instead of over it; free
+ * because no block with lines is under it, or the one there has errors or no
+ * lines, or its rect couldn't be used; its own placing warnings; a block
+ * between it and the lines it follows that covers them where it is.
  */
 export function folioWarnings(L: FolioLayout, unit: Unit): string[] {
   const out: string[] = [];
@@ -322,11 +412,37 @@ export function folioWarnings(L: FolioLayout, unit: Unit): string[] {
     if (e.y + e.h > foot + EPS) out.push(FOLIO_COPY.overFooter(name));
     if (pb.hidden) out.push(FOLIO_COPY.hidden(name));
   });
-  // Layers: a lower block that can hide (`inFolio.hide`) is meant to be overlapped; one that can't is drawn whole, so warn.
+  // Placing (`inFolio.place`): what it follows, and why not.
+  const byIndex = (index: number | null) => L.blocks.find((pb) => pb.index === index);
+  L.blocks.forEach((pb, i) => {
+    const pl = pb.place;
+    if (!pl || pb.errors.length) return;
+    const name = nameOf(pb);
+    const followed = byIndex(pl.follows);
+    const unusable = byIndex(pl.unusable);
+    // Free, with a block with lines above it, under its stored rect: it is the wrong way up (said instead of the
+    // overlap warning). A box that follows lines lower down is where it should be.
+    const aboveIt = followed ? [] : wrongWayUp(L, i);
+    for (const up of aboveIt) out.push(FOLIO_COPY.placeBelow(name, nameOf(up)));
+    if (pl.unfit) out.push(FOLIO_COPY.placeUnfit(name));
+    else if (unusable) out.push(FOLIO_COPY.placeUnusable(name, nameOf(unusable)));
+    else if (!followed && !aboveIt.length) out.push(FOLIO_COPY.placeFree(name));
+    for (const w of pl.warnings) out.push(FOLIO_COPY.blockSays(name, w));
+    // A block between them that covers the lines it follows, where it is.
+    if (followed)
+      for (let m = L.blocks.indexOf(followed) + 1; m < i; m++) {
+        const mid = L.blocks[m]!;
+        if (!mid.errors.length && hidesLinesIn(followed, mid, pb.rect)) out.push(FOLIO_COPY.placeCovered(nameOf(mid), name, nameOf(followed)));
+      }
+  });
+  // Layers: a lower block that can hide (`inFolio.hide`) is meant to be overlapped; one that can't is drawn whole, so warn
+  // (unless it places itself and the upper one has lines: that is said above).
   for (let i = 0; i < L.blocks.length; i++)
-    for (let j = i + 1; j < L.blocks.length; j++)
-      if (!L.blocks[i]!.block.inFolio?.hide && overlaps(extent[i]!, extent[j]!))
-        out.push(FOLIO_COPY.overlap(nameOf(L.blocks[i]!), nameOf(L.blocks[j]!)));
+    for (let j = i + 1; j < L.blocks.length; j++) {
+      const [lo, up] = [L.blocks[i]!, L.blocks[j]!];
+      if (lo.place && lo.place.follows === null && !lo.errors.length && wrongWayUp(L, i).includes(up)) continue;
+      if (!lo.block.inFolio?.hide && overlaps(extent[i]!, extent[j]!)) out.push(FOLIO_COPY.overlap(nameOf(lo), nameOf(up)));
+    }
   if (L.blocks.filter((pb) => snaps(pb.fb, pb.block)).length > 1) {
     const snapped = L.snap && L.blocks.find((pb) => pb.index === L.snap!.index);
     out.push(snapped ? FOLIO_COPY.severalSnap(nameOf(snapped)) : FOLIO_COPY.severalNoSnap);
