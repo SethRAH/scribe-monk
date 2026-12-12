@@ -8,7 +8,7 @@ import type { Box, IntrinsicBlock } from '../core/block.ts';
 import type { PageSettings } from '../core/page.ts';
 import { PLAIT_COPY } from '../core/plait-copy.ts';
 import { parsePlaitParams, PLAIT_DEFAULTS, plaitParams, plaitStyle, validatePlait, type PlaitBlockParams } from '../core/plait-params.ts';
-import { gridSize, plaitShapes, type PlaitParams } from '../core/plait.ts';
+import { gridSize, plaitHide, plaitShapes, type PlaitParams } from '../core/plait.ts';
 import { resolveSettings } from '../core/sizing.ts';
 import { fmt, fmtU, type Unit } from '../core/units.ts';
 
@@ -70,4 +70,8 @@ export const plait: IntrinsicBlock<PlaitBlockParams> = {
   filename: (p, unit, ext) => plaitFilename(p, unit, ext, captionArea(p)),
   statsLines: (_p, box, unit) => [PLAIT_COPY.grid(fmtU(box.w, unit), fmtU(box.h, unit))],
   tooBig: (p, avail, unit) => (p.sizeBy === 'area' ? PLAIT_COPY.tooBigArea : PLAIT_COPY.tooBig)(fmtU(avail.w, unit), fmtU(avail.h, unit)),
+  // Under an upper block, whole tiles are hidden (core/plait.ts, plaitHide).
+  inFolio: {
+    hide: (p, _box, covers) => plaitHide(plaitParams(p), plaitStyle(p), covers),
+  },
 };

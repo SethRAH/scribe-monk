@@ -9,6 +9,7 @@
  */
 import type { Box } from './block.ts';
 import { gray, lineSegs, rectSegs, type PathStyle, type Shape } from './draw.ts';
+import { clipSegmentT, EPS } from './geom.ts';
 import type { LineStyle, RulingParams } from './ruling-params.ts';
 
 /** One written line's guide positions, y in mm from the top of the box. */
@@ -34,8 +35,6 @@ export const MAX_LINES = 2000;
  */
 export const MAX_SLANT_LINES = 10000;
 
-/** Tolerance for "fits", mm (floating point only). */
-const EPS = 1e-9;
 
 /** Height of one line from ascender to descender, mm. */
 export const lineHeight = (p: LineParams): number => p.nib * (p.ascNibs + p.xNibs + p.descNibs);
@@ -108,27 +107,11 @@ export function clipSegment(
   b: readonly [number, number],
   r: { x0: number; y0: number; x1: number; y1: number },
 ): [number, number, number, number] | null {
+  const t = clipSegmentT(a, b, r);
+  if (!t) return null;
   const dx = b[0] - a[0];
   const dy = b[1] - a[1];
-  let t0 = 0;
-  let t1 = 1;
-  const edges: [number, number][] = [
-    [-dx, a[0] - r.x0],
-    [dx, r.x1 - a[0]],
-    [-dy, a[1] - r.y0],
-    [dy, r.y1 - a[1]],
-  ];
-  for (const [pp, q] of edges) {
-    if (pp === 0) {
-      if (q < 0) return null;
-      continue;
-    }
-    const t = q / pp;
-    if (pp < 0) t0 = Math.max(t0, t);
-    else t1 = Math.min(t1, t);
-    if (t0 > t1) return null;
-  }
-  return [a[0] + t0 * dx, a[1] + t0 * dy, a[0] + t1 * dx, a[1] + t1 * dy];
+  return [a[0] + t[0] * dx, a[1] + t[0] * dy, a[0] + t[1] * dx, a[1] + t[1] * dy];
 }
 
 /**

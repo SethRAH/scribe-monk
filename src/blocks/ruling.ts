@@ -5,6 +5,7 @@
  * core/ruling-copy.ts; its form is ui/ruling-form.ts.
  */
 import type { Box, FillBlock } from '../core/block.ts';
+import { cutShapes } from '../core/hide.ts';
 import { RULING_COPY } from '../core/ruling-copy.ts';
 import { parseRulingParams, RULING_DEFAULTS, validateRuling, type RulingParams } from '../core/ruling-params.ts';
 import { rulingLines, rulingShapes, type RulingFit } from '../core/ruling.ts';
@@ -28,12 +29,16 @@ export const ruling: FillBlock<RulingParams> = {
   statsLines: (p, box, unit) => stats(p, box, unit, 'extenders'),
   // In a folio the box is (part of) a text block: lines fit by 'textblock', with
   // no nib ladder, so they start at the text block's edge.
+  // Under an upper block, its lines are cut at the cover's edge (core/hide.ts).
   inFolio: {
-    shapes: (p, box) => rulingShapes({ ...p, ladder: false }, box, 'textblock'),
+    shapes: (p, box) => folioShapes(p, box),
+    hide: (_p, _box, covers, shapes) => cutShapes(shapes, covers),
     statsLines: (p, box, unit) => stats(p, box, unit, 'textblock'),
     snapHeight: (p, box) => rulingLines(p, box, 'textblock').lines.at(-1)?.base ?? null,
   },
 };
+
+const folioShapes = (p: RulingParams, box: Box) => rulingShapes({ ...p, ladder: false }, box, 'textblock');
 
 function stats(p: RulingParams, box: Box, unit: Unit, fit: RulingFit): string[] {
   const { lines, pitch } = rulingLines(p, box, fit);

@@ -73,6 +73,9 @@ const fb = (type: 'plait' | 'ruling', rect: FolioBlock['rect'] = 'textblock', an
 });
 const folio = (blocks: FolioBlock[], margins: Margins = { kind: 'canon' }): Folio => ({ margins, blocks });
 const warn = (blocks: FolioBlock[], margins?: Margins, pg: PageSettings = page) => folioWarnings(folioLayout(folio(blocks, margins), pg, lookup), pg.unit);
+/** The ruling without `inFolio.hide`: a lower block that can't hide is drawn whole, and overlaps are warned about. */
+const flatLookup = lookupIn([plait, { ...ruling, inFolio: { ...ruling.inFolio, hide: undefined } }] as BlockType<unknown>[]);
+const warnFlat = (blocks: FolioBlock[]) => folioWarnings(folioLayout(folio(blocks), page, flatLookup), page.unit);
 const name = (i: number, type: 'plait' | 'ruling' = 'ruling') => FOLIO_COPY.name(i, (type === 'plait' ? plait : ruling).tab);
 const letter = folioSheet(page);
 
@@ -326,17 +329,17 @@ describe('each warning fires exactly at its boundary', () => {
   const { pw, ph } = letter;
   const box = (x: number, y: number, w = 40, h = 10): Rect => ({ x, y, w, h }); // h 10 < x-height: no lines
 
-  it('overlap: touching edges or corners is not overlap; 1 mm (or 1e-6 mm) is', () => {
+  it('overlap (lower block without hide): touching edges or corners is not overlap; 1 mm (or 1e-6 mm) is', () => {
     const a = box(50, 50);
-    expect(warn([fb('ruling', a), fb('ruling', box(90, 50))])).toEqual([]);
-    expect(warn([fb('ruling', a), fb('ruling', box(50, 60))])).toEqual([]);
-    expect(warn([fb('ruling', a), fb('ruling', box(90, 60))])).toEqual([]);
-    expect(warn([fb('ruling', a), fb('ruling', box(10, 50))])).toEqual([]);
-    expect(warn([fb('ruling', a), fb('ruling', box(89, 50))])).toEqual([FOLIO_COPY.overlap(name(0), name(1))]);
-    expect(warn([fb('ruling', a), fb('ruling', box(50, 59))])).toEqual([FOLIO_COPY.overlap(name(0), name(1))]);
-    expect(warn([fb('ruling', a), fb('ruling', box(90 - 1e-6, 50))])).toEqual([FOLIO_COPY.overlap(name(0), name(1))]);
+    expect(warnFlat([fb('ruling', a), fb('ruling', box(90, 50))])).toEqual([]);
+    expect(warnFlat([fb('ruling', a), fb('ruling', box(50, 60))])).toEqual([]);
+    expect(warnFlat([fb('ruling', a), fb('ruling', box(90, 60))])).toEqual([]);
+    expect(warnFlat([fb('ruling', a), fb('ruling', box(10, 50))])).toEqual([]);
+    expect(warnFlat([fb('ruling', a), fb('ruling', box(89, 50))])).toEqual([FOLIO_COPY.overlap(name(0), name(1))]);
+    expect(warnFlat([fb('ruling', a), fb('ruling', box(50, 59))])).toEqual([FOLIO_COPY.overlap(name(0), name(1))]);
+    expect(warnFlat([fb('ruling', a), fb('ruling', box(90 - 1e-6, 50))])).toEqual([FOLIO_COPY.overlap(name(0), name(1))]);
     // Contained, and each pair once, in order.
-    expect(warn([fb('ruling', box(40, 40, 100, 100)), fb('ruling', box(50, 50)), fb('ruling', box(60, 70))])).toEqual([
+    expect(warnFlat([fb('ruling', box(40, 40, 100, 100)), fb('ruling', box(50, 50)), fb('ruling', box(60, 70))])).toEqual([
       FOLIO_COPY.overlap(name(0), name(1)),
       FOLIO_COPY.overlap(name(0), name(2)),
     ]);
@@ -346,8 +349,10 @@ describe('each warning fires exactly at its boundary', () => {
     const p = { ...R, showAsc: true };
     const a = box(50, 50, 100, 30);
     const b = box(50, 80, 100, 30); // touching a's bottom; b's ascender line hangs above its top
-    expect(warn([fb('ruling', a), fb('ruling', b, 'page', INSIDE)])).toEqual([]);
-    expect(warn([fb('ruling', a), fb('ruling', b, 'page', p)])).toEqual([FOLIO_COPY.overlap(name(0), name(1))]);
+    expect(warnFlat([fb('ruling', a), fb('ruling', b, 'page', INSIDE)])).toEqual([]);
+    expect(warnFlat([fb('ruling', a), fb('ruling', b, 'page', p)])).toEqual([FOLIO_COPY.overlap(name(0), name(1))]);
+    // A lower block that hides (the real ruling) is meant to be overlapped: no warning.
+    expect(warn([fb('ruling', a), fb('ruling', b, 'page', p)])).toEqual([]);
   });
 
   it('off the page: on the edge is not off (only near it); a hair over is, on each side; off page is not also "near"', () => {

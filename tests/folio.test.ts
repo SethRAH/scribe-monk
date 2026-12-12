@@ -194,7 +194,11 @@ describe('placing blocks', () => {
     expect(L.text.h).toBe(ruling.inFolio!.snapHeight!(big, textBlockRect(marginsMm({ kind: 'canon' }, L.pw, L.ph), L.pw, L.ph)));
     const w = folioWarnings(L, 'mm');
     expect(w).toContain('More than one block fills the text block; the text block ends on Ruling lines 1’s lines. To change that, give the others a box of their own.');
-    expect(w).toContain('Ruling lines 1 and Ruling lines 2 overlap. If you didn’t mean them to, move or resize one.');
+    // Layers: ruling 2 fills the same text block over ruling 1 and hides it, except ruling 1's longer
+    // extenders reaching past ruling 2's cover. Rulings hide, so no overlap warning.
+    expect(L.blocks[0]!.shapes).not.toEqual(ruling.inFolio!.shapes!(big, L.blocks[0]!.box));
+    expect(L.blocks[0]!.hidden).toBe(false);
+    expect(w.some((s) => s.includes('overlap'))).toBe(false);
   });
 
   it("anchor 'text' is relative to the text block, 'page' to the page", () => {
@@ -235,7 +239,7 @@ describe('placement checks (warnings)', () => {
     }
   });
 
-  it('overlap, off the page, near the edge, over the footer', () => {
+  it('layers: partly overlapping rulings, off the page, near the edge, over the footer', () => {
     const L = folioLayout(
       folio([
         fb('ruling', { x: 20, y: 20, w: 50, h: 50 }, 'page'),
@@ -248,12 +252,13 @@ describe('placement checks (warnings)', () => {
       lookup,
     );
     const w = folioWarnings(L, 'mm');
-    expect(w).toContain('Ruling lines 1 and Ruling lines 2 overlap. If you didn’t mean them to, move or resize one.');
+    // Ruling 1 can hide what ruling 2 covers: no overlap warning.
+    expect(w.some((s) => s.includes('overlap'))).toBe(false);
     expect(w).toContain('Ruling lines 3 runs off the page. Move it in, or make it smaller.');
     expect(w).toContain(`Ruling lines 4 is within ${NEAR_EDGE} mm of the paper’s edge, where many printers can’t print. Move it further in.`);
     expect(w).toContain('Ruling lines 5 runs into the caption and check bar at the foot of the page. Move it up, or make it shorter.');
-    expect(w.filter((s) => s.startsWith('Ruling lines 1 '))).toEqual(['Ruling lines 1 and Ruling lines 2 overlap. If you didn’t mean them to, move or resize one.']);
-    expect(w).toHaveLength(4);
+    expect(w.filter((s) => s.startsWith('Ruling lines 1 '))).toEqual([]);
+    expect(w).toHaveLength(3);
   });
 
   it('touching blocks do not overlap', () => {
@@ -640,7 +645,7 @@ describe('folio files (readFolioFile)', () => {
 });
 
 describe('generic folio modules', () => {
-  it.each(['src/core/folio.ts', 'src/core/folio-copy.ts', 'src/render/folio-output.ts', 'src/ui/folio-page.ts'])('%s never names a block', (file) => {
+  it.each(['src/core/folio.ts', 'src/core/folio-copy.ts', 'src/render/folio-output.ts', 'src/ui/folio-page.ts', 'src/core/hide.ts'])('%s never names a block', (file) => {
     const src = readFileSync(new URL(`../${file}`, import.meta.url), 'utf8');
     expect(src).not.toMatch(/plait|\bcords?\b|\btiles?\b|ruling|\bnib|ladder|baseline|ascender|descender/i);
   });

@@ -17,6 +17,7 @@ import type { BlockType, Box } from './block.ts';
 import { isOneOf } from './checks.ts';
 import { shapesBounds, type Shape } from './draw.ts';
 import { FOLIO_COPY } from './folio-copy.ts';
+import { EPS } from './geom.ts';
 import { fillPage, footerTop, FOOTER, MARGIN, PAPER_NAMES, PAPERS, printableArea, type Orientation, type PageSettings } from './page.ts';
 import { fmtU, type Unit } from './units.ts';
 
@@ -92,8 +93,6 @@ export const isRect = (r: { x: unknown; y: unknown; w: unknown; h: unknown }): r
   [r.x, r.y].every((v) => typeof v === 'number' && Math.abs(v) <= RECT_LIMIT) &&
   [r.w, r.h].every((v) => typeof v === 'number' && v > 0 && v <= RECT_LIMIT);
 
-/** Tolerance for comparisons, mm (floating point only). */
-const EPS = 1e-9;
 
 export const emptyFolio = (): Folio => ({ margins: { kind: 'canon' }, blocks: [] });
 
@@ -160,10 +159,18 @@ export interface PlacedBlock {
   y: number;
   /** The block's own validation errors; a block with errors draws nothing. */
   errors: string[];
-  /** Drawing in the box's mm (see `InFolio.shapes`). */
+  /** Drawing in the box's mm (see `InFolio.shapes`), with what the blocks above it cover hidden (`InFolio.hide`). */
   shapes: Shape[];
-  /** Extent of the drawn points on the page, page mm, or null when nothing is drawn. */
+  /** Extent of the drawn points on the page (after hiding), page mm, or null when nothing is drawn. */
   ink: Rect | null;
+  /**
+   * What this block covers of the blocks beneath it, page mm: its rect plus
+   * anything it draws outside it (`union(rect, ink)`, ink after its own
+   * hiding); null for a block with errors (it draws nothing).
+   */
+  cover: Rect | null;
+  /** The blocks above it hide all of it. */
+  hidden: boolean;
 }
 
 export interface FolioLayout {
@@ -180,6 +187,30 @@ export interface FolioLayout {
   errors: string[];
   /** Known blocks, in draw order. */
   blocks: PlacedBlock[];
+}
+
+/** Extent of the shapes' points placed at (x, y), page mm, or null when nothing is drawn. */
+const inkOf = (shapes: readonly Shape[], x: number, y: number): Rect | null => {
+  const b = shapesBounds(shapes, { a: 1, b: 0, c: 0, d: 1, e: x, f: y });
+  return b && { x: b.x0, y: b.y0, w: b.x1 - b.x0, h: b.y1 - b.y0 };
+};
+
+/** Smallest rect holding both. */
+const union = (a: Rect, b: Rect | null): Rect => {
+  if (!b) return a;
+  const x = Math.min(a.x, b.x);
+  const y = Math.min(a.y, b.y);
+  return { x, y, w: Math.max(a.x + a.w, b.x + b.w) - x, h: Math.max(a.y + a.h, b.y + b.h) - y };
+};
+
+/**
+ * The covers that reach into `extent` (a lower block's rect and ink, page
+ * mm) with positive area, moved into its box mm (box top-left at x, y).
+ * Covers that only touch it (EPS) are dropped. They are not cut to the
+ * extent: a cut would add an edge, and ink lying on a cover's edge is kept.
+ */
+export function coversIn(covers: readonly Rect[], extent: Rect, x: number, y: number): Rect[] {
+  return covers.filter((c) => overlaps(c, extent)).map((c) => ({ x: c.x - x, y: c.y - y, w: c.w, h: c.h }));
 }
 
 /** Does this block fill the text block and want to snap it (a fill block with `inFolio.snapHeight`)? */
@@ -230,23 +261,36 @@ export function folioLayout(folio: Folio, page: Pick<PageSettings, 'paper' | 'or
     const y = rect.y;
     const errs = block.validate(params, page.unit);
     const shapes = errs.length ? [] : block.inFolio?.shapes ? block.inFolio.shapes(params, box) : block.shapes(params, box);
-    const b = shapesBounds(shapes, { a: 1, b: 0, c: 0, d: 1, e: x, f: y });
-    const ink = b && { x: b.x0, y: b.y0, w: b.x1 - b.x0, h: b.y1 - b.y0 };
-    blocks.push({ index, fb, block, params, rect, box, x, y, errors: errs, shapes, ink });
+    blocks.push({ index, fb, block, params, rect, box, x, y, errors: errs, shapes, ink: inkOf(shapes, x, y), cover: null, hidden: false });
   });
+
+  // Layers: list order is draw order, last on top. From the top down, each block is hidden under the
+  // covers of the blocks above it, then its own cover (rect plus ink left after hiding) joins them.
+  const above: Rect[] = [];
+  for (let k = blocks.length - 1; k >= 0; k--) {
+    const pb = blocks[k]!;
+    if (pb.errors.length) continue;
+    const hide = pb.block.inFolio?.hide;
+    if (hide && above.length) {
+      const covers = coversIn(above, union(pb.rect, pb.ink), pb.x, pb.y);
+      if (covers.length) {
+        // Null: nothing hidden, the shapes stay as they are (same objects, byte-identical output).
+        const h = hide(pb.params, pb.box, covers, pb.shapes);
+        if (h) {
+          pb.shapes = h.shapes;
+          pb.ink = inkOf(h.shapes, pb.x, pb.y);
+          pb.hidden = h.all;
+        }
+      }
+    }
+    pb.cover = union(pb.rect, pb.ink);
+    above.push(pb.cover);
+  }
 
   return { pw, ph, orient, margins, text, snap, errors, blocks };
 }
 
 // ---------- checks ----------
-
-/** Smallest rect holding both. */
-const union = (a: Rect, b: Rect | null): Rect => {
-  if (!b) return a;
-  const x = Math.min(a.x, b.x);
-  const y = Math.min(a.y, b.y);
-  return { x, y, w: Math.max(a.x + a.w, b.x + b.w) - x, h: Math.max(a.y + a.h, b.y + b.h) - y };
-};
 
 /** Overlap with positive area (touching edges is not overlap). */
 const overlaps = (a: Rect, b: Rect): boolean =>
@@ -257,9 +301,11 @@ const nameOf = (pb: PlacedBlock): string => FOLIO_COPY.name(pb.index, pb.block.t
 
 /**
  * Placement warnings (the folio still draws): a block larger than its rect;
- * off the page; within NEAR_EDGE of the paper's edge; into the footer; two
- * blocks overlapping; more than one block snapping the text block. Each
- * block is measured by its rect and its ink together.
+ * off the page; within NEAR_EDGE of the paper's edge; into the footer;
+ * completely hidden by the blocks above it; two blocks overlapping where
+ * the lower one can't hide what is under the upper (no `inFolio.hide`);
+ * more than one block snapping the text block. Each block is measured by
+ * its rect and its ink (after hiding) together.
  */
 export function folioWarnings(L: FolioLayout, unit: Unit): string[] {
   const out: string[] = [];
@@ -274,10 +320,13 @@ export function folioWarnings(L: FolioLayout, unit: Unit): string[] {
     else if (e.x < NEAR_EDGE || e.y < NEAR_EDGE || e.x + e.w > L.pw - NEAR_EDGE || e.y + e.h > L.ph - NEAR_EDGE)
       out.push(FOLIO_COPY.nearEdge(name, fmtU(NEAR_EDGE, unit)));
     if (e.y + e.h > foot + EPS) out.push(FOLIO_COPY.overFooter(name));
+    if (pb.hidden) out.push(FOLIO_COPY.hidden(name));
   });
+  // Layers: a lower block that can hide (`inFolio.hide`) is meant to be overlapped; one that can't is drawn whole, so warn.
   for (let i = 0; i < L.blocks.length; i++)
     for (let j = i + 1; j < L.blocks.length; j++)
-      if (overlaps(extent[i]!, extent[j]!)) out.push(FOLIO_COPY.overlap(nameOf(L.blocks[i]!), nameOf(L.blocks[j]!)));
+      if (!L.blocks[i]!.block.inFolio?.hide && overlaps(extent[i]!, extent[j]!))
+        out.push(FOLIO_COPY.overlap(nameOf(L.blocks[i]!), nameOf(L.blocks[j]!)));
   if (L.blocks.filter((pb) => snaps(pb.fb, pb.block)).length > 1) {
     const snapped = L.snap && L.blocks.find((pb) => pb.index === L.snap!.index);
     out.push(snapped ? FOLIO_COPY.severalSnap(nameOf(snapped)) : FOLIO_COPY.severalNoSnap);
