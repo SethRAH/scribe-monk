@@ -67,12 +67,11 @@ export const initial: FillBlock<InitialParams> = {
     },
     place,
     // A new box in a folio: at the text block's top-left, as big as its own lines make it (its defaults: 2 lines, square).
-    defaultRect: (p) => {
+    defaultRect: (p, text) => {
       const lines = rulingLines(p, { w: 1, h: Math.max(1, p.lines) * linePitch(p) }, 'textblock').lines;
       const lb = letterBox({ ...p, startLine: 1 }, lines, 0, p.nib);
-      const h = lb ? lb.outline.h : 20;
-      const w = lb ? lb.outline.w + lb.gap : 20;
-      return { x: 0, y: 0, w, h };
+      // Never larger than the text block (a small page, or a large nib).
+      return { x: 0, y: 0, w: Math.min(lb ? lb.outline.w + lb.gap : 20, text.w), h: Math.min(lb ? lb.outline.h : 20, text.h) };
     },
   },
 };

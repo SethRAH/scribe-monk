@@ -173,15 +173,13 @@ export function mountFolioPage(blocks: readonly Placeable[], seeds: Seeds): () =
     on(el, 'click', () => {
       const id = `b${++seq}`;
       const params = b.block.resolve(b.block.defaults());
-      const newRect = ({ block }: Placeable): FolioBlock['rect'] => {
-        const r = block.inFolio?.defaultRect?.(params, { w: L.text.w, h: L.text.h });
-        return r && isRect(r) ? r : 'textblock';
-      };
+      // A block that sizes itself to ruled lines starts with its own rect (its `defaultRect`, from the text block's
+      // top-left, over lines that fill it), never the whole text block; any other block fills the text block.
+      const own = b.block.inFolio?.defaultRect?.(params, { w: L.text.w, h: L.text.h });
+      const rect: FolioBlock['rect'] = own && isRect(own) ? own : 'textblock';
       folio = {
         ...folio,
-        // A block that sizes itself to ruled lines starts with its own rect (its `defaultRect`, from the text block's
-        // top-left, over lines that fill it), never the whole text block; any other block fills the text block.
-        blocks: [...folio.blocks, { id, type: b.block.type, anchor: 'text', rect: newRect(b), params }],
+        blocks: [...folio.blocks, { id, type: b.block.type, anchor: 'text', rect, params }],
       };
       select(id, true);
       // The last block allowed disables every add button, this one included: focus the new block's entry rather than losing it.
@@ -254,6 +252,10 @@ export function mountFolioPage(blocks: readonly Placeable[], seeds: Seeds): () =
     if (m.kind === 'custom') for (const f of CUSTOM_FIELDS) show(f, Number.isFinite(m[f]) ? fmt(m[f], page.unit) : '');
   };
 
+  /** The selected block's own stats parts (trusted HTML, see BlockType.statsLines): none when it has errors. */
+  const blockStats = (pb: PlacedBlock): string[] =>
+    pb.errors.length ? [] : (pb.block.inFolio?.statsLines ?? pb.block.statsLines)(pb.params, pb.box, page.unit);
+
   /** A placed block's rect relative to its anchor (what the fields show), mm. */
   const shownRect = (pb: PlacedBlock): Rect =>
     pb.fb.anchor === 'page' && pb.fb.rect !== 'textblock'
@@ -318,11 +320,17 @@ export function mountFolioPage(blocks: readonly Placeable[], seeds: Seeds): () =
     $('rectNote').textContent = pb.fb.rect === 'textblock' && !pl ? FOLIO_UI.fillsText : followed ? FOLIO_UI.looksIn : '';
     const placeNote = $('placeNote');
     placeNote.hidden = !pl;
-    // Names and numbers only (trusted, as the stats line): the block's own size wording after "Follows …" or "Free".
-    placeNote.innerHTML = pl
-      ? [followed ? FOLIO_UI.follows(FOLIO_COPY.name(followed.index, followed.block.tab)) : FOLIO_UI.free, ...(pb.errors.length ? [] : (pb.block.inFolio?.statsLines ?? pb.block.statsLines)(pb.params, pb.box, page.unit))].join(' ')
-      : '';
-    $<HTMLButtonElement>('fillText').disabled = pb.fb.rect === 'textblock' || !!pb.block.inFolio?.place;
+    // Names and numbers only (trusted, as the stats line): "Follows …" or "Free", then the block's own stats (its
+    // placed size), shown here beside the rect rather than in the stats line.
+    placeNote.innerHTML = pl ? [followed ? FOLIO_UI.follows(FOLIO_COPY.name(followed.index, followed.block.tab)) : FOLIO_UI.free, ...blockStats(pb)].join(' ') : '';
+    const fill = $<HTMLButtonElement>('fillText');
+    fill.disabled = pb.fb.rect === 'textblock' || !!pb.block.inFolio?.place;
+    // Off because the block sizes itself to ruled lines: say why, beside the button and as its description.
+    const why = pb.block.inFolio?.place ? FOLIO_UI.noFillText : '';
+    $('fillTextNote').textContent = why;
+    $('fillTextNote').hidden = !why;
+    if (why) fill.setAttribute('aria-description', why);
+    else fill.removeAttribute('aria-description');
     // Up = a higher layer (drawn later); each is off at its end of the list.
     const at = selectedIndex();
     $<HTMLButtonElement>('moveUp').disabled = at === folio.blocks.length - 1;
@@ -357,7 +365,8 @@ export function mountFolioPage(blocks: readonly Placeable[], seeds: Seeds): () =
     const parts = L.errors.length ? [] : [FOLIO_UI.stats(u(L.pw), u(L.ph), u(L.text.w), u(L.text.h))];
     if (L.snap && L.snap.grew > 0) parts.push(FOLIO_UI.grew(u(L.snap.grew)));
     const pb = placedOf(selected);
-    if (pb && !pb.errors.length) parts.push(...(pb.block.inFolio?.statsLines ?? pb.block.statsLines)(pb.params, pb.box, page.unit));
+    // A block that places itself shows its stats in its place note instead (once).
+    if (pb && !pb.place) parts.push(...blockStats(pb));
     $('stats').innerHTML = parts.join(' · ');
 
     // Margin errors: the layout may hold NaN, so keep the last valid preview (or none) beside the error.

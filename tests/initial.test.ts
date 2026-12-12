@@ -43,7 +43,7 @@ import { INITIAL_COPY } from '../src/core/initial-copy.ts';
 import { INITIAL_DEFAULTS, parseInitialParams, type InitialParams } from '../src/core/initial-params.ts';
 import { EDGE_PAD, initialShapes, letterBox, ownPage, sampleLineCount } from '../src/core/initial.ts';
 import { PAGE_DEFAULTS, type PageSettings } from '../src/core/page.ts';
-import type { RulingParams } from '../src/core/ruling-params.ts';
+import { applyPreset, type RulingParams } from '../src/core/ruling-params.ts';
 import { ASC_DESC_DASH, LINE_STYLE, linePitch, rulingLines } from '../src/core/ruling.ts';
 import { folioSvg } from '../src/render/folio-output.ts';
 
@@ -624,5 +624,22 @@ describe('letter box: Free, its default rect, and unvalidated params', () => {
       expect(initial.shapes(p, { w: 190, h: 260 })).toEqual([]);
       expect(letterBox(p, [{ asc: 0, waist: 1, base: 5, desc: 6 }], 0, 3)).toBeNull();
     }
+  });
+});
+
+describe('letter box: default rect clamp and presets', () => {
+  it('the default rect never exceeds the text block it is given', () => {
+    expect(initial.inFolio!.defaultRect!(I, { w: 20, h: 10 })).toEqual({ x: 0, y: 0, w: 20, h: 10 });
+    expect(initial.inFolio!.defaultRect!(I, { w: 500, h: 500 })).toEqual({ x: 0, y: 0, w: 39, h: 36 });
+  });
+
+  it('applyPreset works on the letter box’s params (no slant key added) as on the ruling’s (slant turned off)', () => {
+    const p = applyPreset(I, 'insular');
+    expect(p).toEqual({ ...I, xNibs: 3.5, ascNibs: 1, descNibs: 1, interlineNibs: 3.5 });
+    expect('slant' in p).toBe(false);
+    expect(Object.keys(p)).toEqual(Object.keys(I));
+    const r = applyPreset({ ...ruling.defaults(), slant: true }, 'uncial');
+    expect(r.slant).toBe(false);
+    expect(Object.keys(r)).toEqual(Object.keys(ruling.defaults()));
   });
 });

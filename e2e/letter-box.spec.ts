@@ -199,14 +199,22 @@ test('a new letter box starts at the text block’s top-left, square on 2 lines;
   await add(page, initial.tab);
   await expect(list(page)).toHaveText([name(1, initial.tab), name(0, ruling.tab)]);
   const box = JSON.parse((await stored(page))!).blocks[1];
-  expect(box.rect).toEqual(initial.inFolio!.defaultRect!(initial.defaults(), { w: 1, h: 1 }));
+  expect(box.rect).toEqual(initial.inFolio!.defaultRect!(initial.defaults(), { w: 1000, h: 1000 }));
   expect(box.anchor).toBe('text');
   await expect(fo(page, 'fillText')).toBeDisabled();
+  // Why it is off: beside the button, and as its accessible description.
+  await expect(fo(page, 'fillTextNote')).toBeVisible();
+  await expect(fo(page, 'fillTextNote')).toHaveText(UI.noFillText);
+  await expect(fo(page, 'fillText')).toHaveAccessibleDescription(UI.noFillText);
   await expect(fo(page, 'x')).toHaveValue('0');
   await expect(fo(page, 'placeNote')).toContainText(UI.follows(name(0, ruling.tab)));
   await expect(fo(page, 'rectNote')).toHaveText(UI.looksIn);
   await expect(field(page, 'freeBox')).toBeVisible();
   await expect(fo(page, 'warn')).toBeHidden();
+  // Another block: no reason shown, no description.
+  await list(page).nth(1).click();
+  await expect(fo(page, 'fillTextNote')).toBeHidden();
+  await expect(fo(page, 'fillText')).not.toHaveAttribute('aria-description');
 });
 
 test('the owner’s example: page-filling plait, offset ruling, letter box at the ruling’s top-left', async ({ page }) => {
