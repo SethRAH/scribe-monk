@@ -378,5 +378,9 @@ change needs a new key/version, not a silent reinterpretation of v1.
 
 - `README.md` — what it is, how to print (100% / Actual size), dev commands.
 - `dev-log/` — dated decision log, one file per entry (see `dev-log/README.md`).
+- `docs/` — design notes and reference, not implemented (index: `docs/README.md`).
+  `knotwork-thread-count.md`: thread counting for breaks / missing tiles; before
+  implementing, check its break mapping (along ↔ contract, across ↔ delete) against
+  the rendering.
 - `prototype/` — kept as the parity reference for now; to be removed in a
   follow-up once parity is signed off. Don't edit it.
