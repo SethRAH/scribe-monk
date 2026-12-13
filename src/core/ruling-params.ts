@@ -46,15 +46,16 @@ export const PRESETS: Readonly<Record<PresetId, Pick<RulingParams, 'xNibs' | 'as
 };
 
 /** Start from a preset: its proportions, interline one x-height, no slant. Everything stays editable. */
-export const applyPreset = (p: RulingParams, id: PresetId): RulingParams => ({
+export const applyPreset = <T extends Pick<RulingParams, 'xNibs' | 'ascNibs' | 'descNibs' | 'interlineNibs'> & { slant?: boolean }>(p: T, id: PresetId): T => ({
   ...p,
   ...PRESETS[id],
   interlineNibs: PRESETS[id].xNibs,
-  slant: false,
+  // Params with slant lines (the ruling's) start without them.
+  ...('slant' in p ? { slant: false } : {}),
 });
 
 /** The preset whose proportions these are, or 'custom'. */
-export const presetOf = (p: RulingParams): PresetId | 'custom' =>
+export const presetOf = <T extends Pick<RulingParams, 'xNibs' | 'ascNibs' | 'descNibs'>>(p: T): PresetId | 'custom' =>
   PRESET_IDS.find((id) => {
     const q = PRESETS[id];
     return q.xNibs === p.xNibs && q.ascNibs === p.ascNibs && q.descNibs === p.descNibs;

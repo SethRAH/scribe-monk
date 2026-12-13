@@ -43,7 +43,8 @@ export interface LetterBox {
 /** The box sized to `lines` (at least one), lines starting at `x0`, with a gap of gapNibs × `nib`. */
 export function letterBox(p: InitialParams, lines: readonly GuideLine[], x0: number, nib: number): LetterBox | null {
   const n = lines.length;
-  if (!n) return null;
+  // Unvalidated params (a start line or line count below 1) never index past the lines.
+  if (!n || !(Number.isInteger(p.startLine) && Number.isInteger(p.lines) && p.startLine >= 1 && p.lines >= 1)) return null;
   const first = Math.min(p.startLine, n) - 1;
   const last = Math.min(first + p.lines - 1, n - 1);
   const top = p.top === 'asc' ? lines[first]!.asc : lines[first]!.waist;
@@ -87,6 +88,7 @@ export const sampleLineCount = (p: Pick<InitialParams, 'startLine' | 'lines'>): 
  */
 export function ownPage(p: InitialParams, box: Box): { lines: GuideLine[]; box: LetterBox } | null {
   if (!(Number.isFinite(box.w) && Number.isFinite(box.h) && box.w > 0 && box.h > 0)) return null;
+  if (!(Number.isInteger(p.startLine) && Number.isInteger(p.lines) && p.startLine >= 1 && p.lines >= 1)) return null;
   const n = sampleLineCount(p);
   const ruledBox = { w: box.w - p.hang, h: (n - 1) * linePitch(p) + lineHeight(p) };
   if (!(ruledBox.w > 0) || ruledBox.h > box.h + EPS) return null;

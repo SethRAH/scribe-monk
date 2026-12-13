@@ -148,6 +148,7 @@ describe('plait block code', () => {
     'src/blocks/initial.ts',
     'src/core/initial.ts',
     'src/core/initial-params.ts',
+    'src/ui/initial-form.ts',
   ])(
     '%s never reads paper or orientation (the page supplies avail)',
     (file) => {
@@ -160,15 +161,15 @@ describe('plait block code', () => {
 describe('tools', () => {
   it('the plait is the first tool (the default route); types are unique', async () => {
     const { TOOLS } = await import('../src/ui/tools.ts'); // only builds objects: no DOM on import
-    expect(TOOLS.map((t) => t.type)).toEqual(['plait', 'ruling']);
-    expect(TOOLS.map((t) => t.tab)).toEqual([plait.tab, 'Ruling lines']);
+    expect(TOOLS.map((t) => t.type)).toEqual(['plait', 'ruling', 'initial']);
+    expect(TOOLS.map((t) => t.tab)).toEqual([plait.tab, 'Ruling lines', 'Letter box']);
   });
 
   it('the tabs are the tools, then the folio (its own shell); the tools alone seed the page settings', async () => {
     const { TABS, TOOLS } = await import('../src/ui/tools.ts');
     expect(TABS.slice(0, TOOLS.length)).toEqual(TOOLS);
-    expect(TABS.map((t) => t.type)).toEqual(['plait', 'ruling', 'folio']);
-    expect(TABS.map((t) => t.shell)).toEqual(['tool', 'tool', 'folio']);
+    expect(TABS.map((t) => t.type)).toEqual(['plait', 'ruling', 'initial', 'folio']);
+    expect(TABS.map((t) => t.shell)).toEqual(['tool', 'tool', 'tool', 'folio']);
     const main = readFileSync(new URL('../src/main.ts', import.meta.url), 'utf8');
     expect(main).toMatch(/startRouter\(TABS, nav, TOOLS\)/);
   });

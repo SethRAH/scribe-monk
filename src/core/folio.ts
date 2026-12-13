@@ -175,6 +175,8 @@ export interface Placing {
   unusable: number | null;
   /** It had lines to follow, but the rect it asked for can't be used (`isRect`), so it is a free box. */
   unfit: boolean;
+  /** Free by its own choice (`Placed.free`), though it had lines to follow: nothing to warn about. */
+  chosen: boolean;
   /** The block's own warnings about its placing (its words; the folio adds its name). */
   warnings: string[];
 }
@@ -301,7 +303,7 @@ export function folioLayout(folio: Folio, page: Pick<PageSettings, 'paper' | 'or
   for (const [k, pb] of blocks.entries()) {
     const place = pb.block.inFolio?.place;
     if (!place) continue;
-    const placing: Placing = { follows: null, unusable: null, unfit: false, warnings: [] };
+    const placing: Placing = { follows: null, unusable: null, unfit: false, chosen: false, warnings: [] };
     pb.place = placing;
     if (pb.errors.length) continue;
     let guides: Guides | null = null;
@@ -328,6 +330,7 @@ export function folioLayout(folio: Folio, page: Pick<PageSettings, 'paper' | 'or
       pb.rect = { ...r.rect };
       pb.params = r.params;
       placing.warnings = [...(r.warnings ?? [])];
+      if (r.free) Object.assign(placing, { follows: null, unusable: null, chosen: true });
     }
     pb.box = boxOf(pb.block, pb.params, pb.rect);
   }
@@ -422,11 +425,11 @@ export function folioWarnings(L: FolioLayout, unit: Unit): string[] {
     const unusable = byIndex(pl.unusable);
     // Free, with a block with lines above it, under its stored rect: it is the wrong way up (said instead of the
     // overlap warning). A box that follows lines lower down is where it should be.
-    const aboveIt = followed ? [] : wrongWayUp(L, i);
+    const aboveIt = followed || pl.chosen ? [] : wrongWayUp(L, i);
     for (const up of aboveIt) out.push(FOLIO_COPY.placeBelow(name, nameOf(up)));
     if (pl.unfit) out.push(FOLIO_COPY.placeUnfit(name));
     else if (unusable) out.push(FOLIO_COPY.placeUnusable(name, nameOf(unusable)));
-    else if (!followed && !aboveIt.length) out.push(FOLIO_COPY.placeFree(name));
+    else if (!followed && !aboveIt.length && !pl.chosen) out.push(FOLIO_COPY.placeFree(name));
     for (const w of pl.warnings) out.push(FOLIO_COPY.blockSays(name, w));
     // A block between them that covers the lines it follows, where it is.
     if (followed)
@@ -440,7 +443,7 @@ export function folioWarnings(L: FolioLayout, unit: Unit): string[] {
   for (let i = 0; i < L.blocks.length; i++)
     for (let j = i + 1; j < L.blocks.length; j++) {
       const [lo, up] = [L.blocks[i]!, L.blocks[j]!];
-      if (lo.place && lo.place.follows === null && !lo.errors.length && wrongWayUp(L, i).includes(up)) continue;
+      if (lo.place && lo.place.follows === null && !lo.place.chosen && !lo.errors.length && wrongWayUp(L, i).includes(up)) continue;
       if (!lo.block.inFolio?.hide && overlaps(extent[i]!, extent[j]!)) out.push(FOLIO_COPY.overlap(nameOf(lo), nameOf(up)));
     }
   if (L.blocks.filter((pb) => snaps(pb.fb, pb.block)).length > 1) {

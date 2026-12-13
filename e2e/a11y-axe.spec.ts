@@ -48,6 +48,27 @@ const STATES: Record<string, (page: Page) => Promise<void>> = {
     await toolField(page, 'nib').fill('0.000000001');
     await expect(page.locator('#err')).not.toBeEmpty();
   },
+  'letter box: first load': async (page) => {
+    await page.goto('./#/initial');
+    await expect(page.locator('#preview svg')).toBeVisible();
+  },
+  'letter box: lines don’t fit (downloads off)': async (page) => {
+    await page.goto('./#/initial');
+    await toolField(page, 'nib').fill('25');
+    await toolField(page, 'lines').fill('20');
+    await expect(page.locator('#dlSvg')).toBeDisabled();
+  },
+  'folio: letter box following a ruling, selected': async (page) => {
+    await openFolio(page, {
+      v: 1,
+      blocks: [
+        { type: 'ruling', anchor: 'text', rect: 'textblock' },
+        { type: 'initial', anchor: 'text', rect: { x: 2, y: 2, w: 10, h: 10 } },
+      ],
+    });
+    await expect(fo(page, 'placeNote')).toBeVisible();
+    await expect(fo(page, 'blockForm').locator('[data-f="free"]')).toBeVisible();
+  },
   'folio: no blocks': async (page) => {
     await openFolio(page);
     await expect(list(page)).toHaveCount(0);

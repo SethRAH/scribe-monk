@@ -219,7 +219,7 @@ describe('1. lines it can’t use: fallback or clamp, the warning, finite output
           const w = folioWarnings(L, unit);
           // Assert
           expect(box.rect, `${unit} ${k}`).toEqual(box.stored);
-          expect(box.place).toEqual({ follows: null, unusable: 0, unfit: false, warnings: [] });
+          expect(box.place).toEqual({ follows: null, unusable: 0, unfit: false, chosen: false, warnings: [] });
           expect(w).toContain(FOLIO_COPY.placeUnusable(name(1), rname(0)));
           expect(w).not.toContain(FOLIO_COPY.placeFree(name(1)));
           expect(finiteBlock(box)).toBe(true);
@@ -243,7 +243,7 @@ describe('1. lines it can’t use: fallback or clamp, the warning, finite output
       expect(o.y).toBeCloseTo(lines[0]!.waist + EDGE_PAD - EDGE_PAD, 9);
       expect(Math.abs(o.y - lines[0]!.waist)).toBeLessThanOrEqual(10 * EPS);
       expect(Math.abs(o.y + o.h - lines[n - 1]!.base)).toBeLessThanOrEqual(10 * EPS);
-      expect(box.place).toEqual({ follows: 0, unusable: null, unfit: false, warnings: [INITIAL_COPY.endPast(n)] });
+      expect(box.place).toEqual({ follows: 0, unusable: null, unfit: false, chosen: false, warnings: [INITIAL_COPY.endPast(n)] });
       expect(folioWarnings(L, 'mm').filter((w) => w.startsWith(`${name(1)}: `))).toEqual([FOLIO_COPY.blockSays(name(1), INITIAL_COPY.endPast(n))]);
       expectFiniteOutput(f, L);
     }
@@ -252,7 +252,7 @@ describe('1. lines it can’t use: fallback or clamp, the warning, finite output
   it('k lines exactly available: no warning (the boundary of "end past")', () => {
     const h = 2 * linePitch(R) + R.nib * R.xNibs; // 3 lines
     const L = lay(folio([fb('ruling', { x: 0, y: 10, w: 120, h }), fb('initial', { x: 2, y: 12, w: 10, h: 10 }, ip({ lines: 3 }))]));
-    expect(box1(L).place).toEqual({ follows: 0, unusable: null, unfit: false, warnings: [] });
+    expect(box1(L).place).toEqual({ follows: 0, unusable: null, unfit: false, chosen: false, warnings: [] });
     expect(folioWarnings(L, 'mm').filter((w) => w.includes(name(1)))).toEqual([]);
   });
 });
@@ -271,7 +271,7 @@ describe('2. start line', () => {
       expect(box.errors, String(startLine)).toEqual([INITIAL_COPY.wholeRange(INITIAL_COPY.labels.startLine, RANGES.startLine.min, RANGES.startLine.max)]);
       expect(box.shapes).toEqual([]);
       expect(box.rect).toEqual(box.stored);
-      expect(box.place).toEqual({ follows: null, unusable: null, unfit: false, warnings: [] });
+      expect(box.place).toEqual({ follows: null, unusable: null, unfit: false, chosen: false, warnings: [] });
       expect(placingWarnings(folioWarnings(L, 'mm'), name(1), [rname(0)])).toEqual([]);
       // (The check would see one: the same box with a valid start line far past the end is warned.)
       expect(placingWarnings(folioWarnings(lay(folio([fb('ruling', 'textblock'), fb('initial', corner, ip({ startLine: 400 }))])), 'mm'), name(1), [rname(0)])).toHaveLength(1);
@@ -394,7 +394,7 @@ describe('4. a letter box below its ruling', () => {
     const ref = lay(folio([lower, fb('initial', corner)]));
     const w = folioWarnings(L, 'mm');
     // Assert
-    expect(box1(L).place).toEqual({ follows: 0, unusable: null, unfit: false, warnings: [] });
+    expect(box1(L).place).toEqual({ follows: 0, unusable: null, unfit: false, chosen: false, warnings: [] });
     expect(box1(L).rect).toEqual(box1(ref).rect);
     // c56caaf: "move it above" only for a free box; one that follows lines lower down gets the overlap warning.
     expect(w).not.toContain(FOLIO_COPY.placeBelow(name(1), rname(2)));
@@ -406,7 +406,7 @@ describe('4. a letter box below its ruling', () => {
     const L = lay(folio([fb('initial', corner), fb('ruling', 'textblock'), fb('ruling', { x: 0, y: 0, w: 60, h: 60 })]));
     const w = folioWarnings(L, 'mm');
     expect(box1(L).rect).toEqual(box1(L).stored);
-    expect(box1(L).place).toEqual({ follows: null, unusable: null, unfit: false, warnings: [] });
+    expect(box1(L).place).toEqual({ follows: null, unusable: null, unfit: false, chosen: false, warnings: [] });
     expect(w.filter((s) => s === FOLIO_COPY.placeBelow(name(0), rname(1)) || s === FOLIO_COPY.placeBelow(name(0), rname(2)))).toHaveLength(2);
     expect(w).not.toContain(FOLIO_COPY.placeFree(name(0)));
     expect(w).not.toContain(FOLIO_COPY.overlap(name(0), rname(1)));
@@ -446,7 +446,7 @@ describe('5. a block between it and its ruling', () => {
   it('a ruling with errors between: passed over, the lower ruling is followed, the rect is as without it, and no "covers" warning (it draws nothing)', () => {
     const L = lay(folio([r1, fb('ruling', { x: 0, y: 0, w: 60, h: 60 }, rp({ nib: -1 })), lb]));
     const w = folioWarnings(L, 'mm');
-    expect(box1(L).place).toEqual({ follows: 0, unusable: null, unfit: false, warnings: [] });
+    expect(box1(L).place).toEqual({ follows: 0, unusable: null, unfit: false, chosen: false, warnings: [] });
     expect(box1(L).rect).toEqual(ref().rect);
     expect(w).not.toContain(FOLIO_COPY.placeCovered(rname(1), name(2), rname(0)));
     expect(w).not.toContain(FOLIO_COPY.placeUnusable(name(2), rname(1)));
@@ -461,7 +461,7 @@ describe('5. a block between it and its ruling', () => {
       const L = lay(folio([r1, mid, lb]));
       const w = folioWarnings(L, 'mm');
       // Assert
-      expect(box1(L).place).toEqual({ follows: 0, unusable: null, unfit: false, warnings: [] });
+      expect(box1(L).place).toEqual({ follows: 0, unusable: null, unfit: false, chosen: false, warnings: [] });
       expect(box1(L).rect).toEqual(ref().rect);
       expect(w.includes(FOLIO_COPY.placeCovered(rname(1), name(2), rname(0))), `h ${h}`).toBe(covers);
       expect(w).not.toContain(FOLIO_COPY.placeUnusable(name(2), rname(1)));

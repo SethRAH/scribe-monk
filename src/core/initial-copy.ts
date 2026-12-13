@@ -19,12 +19,44 @@ export const INITIAL_COPY = {
   blurb: 'A box for an initial letter, sized to a number of ruled lines, with the lines beside it.',
   hint: 'The box spans the ruled lines it is set to; the lines under it and the gap to its right are left blank.',
 
+  // ---- form labels (the form fills template#form-initial's `data-l` slots from these) ----
   labels: {
+    boxLegend: 'The box',
     lines: 'Lines it spans',
     startLine: 'Start line',
+    top: 'Top sits on',
+    waist: 'The waistline',
+    asc: 'The ascender line',
+    bottom: 'Bottom sits on',
+    base: 'The baseline',
+    desc: 'The descender line',
+    widthMode: 'Width',
+    square: 'Square (as wide as it is tall)',
+    set: 'A set width',
+    gapNibs: 'Gap to its right, in nib widths',
+    outline: 'Draw the box’s outline (off: leave it blank)',
+    free: 'Free: keep it where you put its box, even over ruled lines',
+    preset: 'Hand',
+    presetCustom: 'Custom',
+    nibLegend: 'Nib',
+    nib: 'Nib width, mm (measure a full-width stroke)',
+    heightsLegend: 'Letter heights, in nib widths',
     xNibs: 'x-height',
     ascNibs: 'Ascender',
     descNibs: 'Descender',
+    interlineNibs: 'Space between lines (baseline to next waistline)',
+    styleLegend: 'Line style',
+    lineStyle: 'Print as',
+    thin: 'Thin grey (to write on this sheet)',
+    bold: 'Bold black (a guide sheet under vellum or layout paper)',
+  },
+  /** Labels that name the page unit. */
+  widthLabel: (unit: Unit) => `Set width, ${unit}`,
+  hangLabel: (unit: Unit) => `Hangs into the margin, ${unit}`,
+  /** Under the pen fields, by where the form is. */
+  penNote: {
+    page: 'The lines beside the box are ruled with this nib and these heights.',
+    folio: 'Over ruled lines, the box takes their nib (for the gap) and their line style; when it’s free, it uses its own.',
   },
 
   // ---- validation ----
