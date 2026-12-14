@@ -273,7 +273,8 @@ that serves from the root).
 
 ## Roadmap
 
-See [`dev-log/`](dev-log/) for decisions so far.
+See [`dev-log/`](dev-log/) for decisions so far, and [`docs/`](docs/) for
+design notes on ideas not built yet.
 
 ## Licence
 
